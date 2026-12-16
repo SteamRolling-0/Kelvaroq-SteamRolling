@@ -18,7 +18,7 @@ fn supported([w, h]: [u32; 2]) -> bool {
     (720..=SCREEN_LINES).contains(&h)
         && (1280..=SCREEN_WIDTH_MAX).contains(&w)
         && w.is_multiple_of(8)
-        && w * 9 >= h * 16
+        && (w as u64) * 10 >= (h as u64) * 16
         && w * 9 <= h * 32
 }
 
@@ -147,4 +147,34 @@ pub(super) fn place(
         [x + dx, y + dy, pw, ph]
     };
     Layout { buffers, picture }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::{Output, plan, supported};
+    use crate::presentation::display::{Config, Shape};
+
+    #[test]
+    fn supports_native_16_10_resolution() {
+        assert!(supported([2560, 1600]));
+        assert!(supported([1920, 1200]));
+        assert!(!supported([1920, 1080]));
+    }
+
+    #[test]
+    fn plans_native_16_10_screen_output_without_letterboxing() {
+        let config = Config {
+            size: Some([2560, 1600]),
+            shape: Some(Shape::Screen),
+            ..Config::default()
+        };
+        assert_eq!(
+            plan(&config, Shape::Screen, None, true, true, true),
+            Output::Wide {
+                stage: [3456, 2160],
+                scene: [2560, 1600],
+            }
+        );
+    }
 }
