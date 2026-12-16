@@ -378,7 +378,7 @@ const SCREEN_WIDTH_MAX: u32 = 7680;
 
 pub fn screen_output_size(monitor: [u32; 2]) -> Option<[u32; 2]> {
     let [w, h] = monitor.map(u64::from);
-    if w == 0 || h == 0 || shapes_match(monitor, [16, 9]) || w * 9 < h * 16 {
+    if w == 0 || h == 0 || shapes_match(monitor, [16, 9]) || w * 10 < h * 16 {
         return None;
     }
     let lines = u64::from(SCREEN_LINES);
@@ -1071,5 +1071,22 @@ fn go_borderless(hwnd: HWND) {
             height = m.bottom - m.top,
             "display: the window covers its monitor, without a frame"
         );
+    }
+}
+
+
+#[cfg(test)]
+mod screen_output_tests {
+    use super::screen_output_size;
+
+    #[test]
+    fn screen_output_accepts_native_16_10_monitors() {
+        assert_eq!(screen_output_size([2560, 1600]), Some([3456, 2160]));
+        assert_eq!(screen_output_size([1920, 1200]), Some([3456, 2160]));
+    }
+
+    #[test]
+    fn screen_output_keeps_existing_16_9_bypass() {
+        assert_eq!(screen_output_size([1920, 1080]), None);
     }
 }
