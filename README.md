@@ -26,6 +26,13 @@ You need your own copy of the Xbox Series version of a game you own. Kelvaroq ne
 
 In game, **F10** opens the in-game menu. The user documentation is in [`launcher/docs/`](launcher/docs/overview.md); it is also shipped in `bin/docs/`.
 
+### AMD graphics cards
+
+On AMD Radeon cards, 0.3.1-test.46 turns on the engine's "indirect guard", a safety barrier that can cost a lot of
+frames per second. [`bin/amd-fps-fix.bat`](bin/amd-fps-fix.bat) switches it off for your Windows account
+(`KELVAROQ_INDIRECT_GUARD=0`), switches it back on, or checks whether the last game used it. It changes no Kelvaroq or
+game file. If the game starts crashing with the fix on, run it again and choose 2.
+
 ### Command line and MCP
 
 ```powershell
