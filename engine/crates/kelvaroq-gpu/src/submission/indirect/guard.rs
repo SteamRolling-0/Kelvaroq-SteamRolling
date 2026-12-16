@@ -71,7 +71,7 @@ pub(crate) fn decided() -> bool {
             if vendor_profile::asked(value.as_deref()).is_some() {
                 "KELVAROQ_INDIRECT_GUARD set"
             } else {
-                "auto: on Radeon cards, off on the others; KELVAROQ_INDIRECT_GUARD=0 or 1 decides"
+                "auto: off on every card; KELVAROQ_INDIRECT_GUARD=1 turns it on"
             }
         );
         on

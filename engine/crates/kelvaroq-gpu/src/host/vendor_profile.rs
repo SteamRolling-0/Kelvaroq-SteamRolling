@@ -103,7 +103,7 @@ pub(crate) const TABLE: [Row; 20] = [
     row(Lever::AmdSkipUnbuilt, "KELVAROQ_AMD_SKIP_UNBUILT", [On, On, On, On]),
     row(Lever::Dred, "KELVAROQ_D3D12_DRED", [Auto, Auto, Auto, Auto]),
     row(Lever::SendEarly, "KELVAROQ_SEND_EARLY", [Off, Off, Off, Off]),
-    row(Lever::IndirectGuard, "KELVAROQ_INDIRECT_GUARD", [On, Off, Off, Off]),
+    row(Lever::IndirectGuard, "KELVAROQ_INDIRECT_GUARD", [Off, Off, Off, Off]),
     row(Lever::HeapReleaseThread, "KELVAROQ_HEAP_RELEASE_THREAD", [On, On, On, On]),
     row(Lever::EvacuationApart, "KELVAROQ_EVACUATION_APART", [On, On, On, On]),
     row(Lever::BarrierBracketInto, "KELVAROQ_BARRIER_BRACKET_INTO", [On, On, On, On]),

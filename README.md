@@ -28,10 +28,12 @@ In game, **F10** opens the in-game menu. The user documentation is in [`launcher
 
 ### AMD graphics cards
 
-On AMD Radeon cards, 0.3.1-test.46 turns on the engine's "indirect guard", a safety barrier that can cost a lot of
-frames per second. [`bin/amd-fps-fix.bat`](bin/amd-fps-fix.bat) switches it off for your Windows account
-(`KELVAROQ_INDIRECT_GUARD=0`), switches it back on, or checks whether the last game used it. It changes no Kelvaroq or
-game file. If the game starts crashing with the fix on, run it again and choose 2.
+The engine's "indirect guard" is a safety barrier that can cost a lot of frames per second on AMD Radeon cards. The
+source in this repository turns it off by default on every card (`KELVAROQ_INDIRECT_GUARD=1` turns it back on).
+The prebuilt engine in `bin/` was built before that change and still turns it on for Radeon cards:
+[`bin/amd-fps-fix.bat`](bin/amd-fps-fix.bat) switches it off for your Windows account (`KELVAROQ_INDIRECT_GUARD=0`),
+switches it back on, or checks whether the last game used it. It changes no Kelvaroq or game file. If the game
+starts crashing with the fix on, run it again and choose 2. An engine built from this source needs no fix.
 
 ### Command line and MCP
 
