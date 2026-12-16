@@ -1,0 +1,381 @@
+{
+ "version": "0.3.1-test.15",
+ "benchmark_runs": [
+  {
+   "run": 1,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 19.71,
+     "p50_ms": 50.64,
+     "p95_ms": 59.88,
+     "p99_ms": 63.58,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 19.69,
+    "zones": [
+     {
+      "fps": 22.17,
+      "p50_ms": 45.01,
+      "p95_ms": 52.2,
+      "p99_ms": 55.17,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.18,
+      "p50_ms": 49.36,
+      "p95_ms": 55.72,
+      "p99_ms": 64.66,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 19.73,
+      "p50_ms": 50.59,
+      "p95_ms": 57.09,
+      "p99_ms": 58.95,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.93,
+      "p50_ms": 53.1,
+      "p95_ms": 58.03,
+      "p99_ms": 61.02,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 17.44,
+      "p50_ms": 57.49,
+      "p95_ms": 63.08,
+      "p99_ms": 65.33,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 9,
+    "pipelines_first_draw_ms": 153.4
+   }
+  },
+  {
+   "run": 2,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "quality",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "default",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "failed",
+    "overall": {
+     "fps": 34.91,
+     "p50_ms": 28.34,
+     "p95_ms": 34.49,
+     "p99_ms": 39.5,
+     "generated_fps": 34.9,
+     "over_100ms": 0
+    },
+    "fps_of_zones": null,
+    "zones": [
+     {
+      "fps": 34.91,
+      "p50_ms": 28.34,
+      "p95_ms": 34.49,
+      "p99_ms": 39.5,
+      "generated_fps": 34.9,
+      "over_100ms": 0
+     },
+     null,
+     null,
+     null,
+     null
+    ],
+    "pipelines_first_draw": 9,
+    "pipelines_first_draw_ms": 76.9
+   }
+  },
+  {
+   "run": 3,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "quality",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "failed",
+    "overall": {
+     "fps": 29.9,
+     "p50_ms": 31.12,
+     "p95_ms": 47.43,
+     "p99_ms": 52.97,
+     "generated_fps": 29.9,
+     "over_100ms": 1
+    },
+    "fps_of_zones": null,
+    "zones": [
+     {
+      "fps": 35.9,
+      "p50_ms": 27.66,
+      "p95_ms": 33.96,
+      "p99_ms": 37.74,
+      "generated_fps": 35.9,
+      "over_100ms": 0
+     },
+     {
+      "fps": 23.89,
+      "p50_ms": 41.12,
+      "p95_ms": 50.39,
+      "p99_ms": 57.5,
+      "generated_fps": 23.89,
+      "over_100ms": 1
+     },
+     null,
+     null,
+     null
+    ],
+    "pipelines_first_draw": 3,
+    "pipelines_first_draw_ms": 67.8
+   }
+  },
+  {
+   "run": 4,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "quality",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "default",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "failed",
+    "overall": {
+     "fps": 34.51,
+     "p50_ms": 28.55,
+     "p95_ms": 35.89,
+     "p99_ms": 40.64,
+     "generated_fps": 34.51,
+     "over_100ms": 0
+    },
+    "fps_of_zones": null,
+    "zones": [
+     {
+      "fps": 34.51,
+      "p50_ms": 28.55,
+      "p95_ms": 35.89,
+      "p99_ms": 40.64,
+      "generated_fps": 34.51,
+      "over_100ms": 0
+     },
+     null,
+     null,
+     null,
+     null
+    ],
+    "pipelines_first_draw": 0,
+    "pipelines_first_draw_ms": 0
+   }
+  },
+  {
+   "run": 5,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "quality",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "failed",
+    "overall": {
+     "fps": 34.58,
+     "p50_ms": 28.39,
+     "p95_ms": 35.74,
+     "p99_ms": 43.36,
+     "generated_fps": 34.59,
+     "over_100ms": 0
+    },
+    "fps_of_zones": null,
+    "zones": [
+     {
+      "fps": 34.58,
+      "p50_ms": 28.39,
+      "p95_ms": 35.74,
+      "p99_ms": 43.36,
+      "generated_fps": 34.59,
+      "over_100ms": 0
+     },
+     null,
+     null,
+     null,
+     null
+    ],
+    "pipelines_first_draw": 1,
+    "pipelines_first_draw_ms": 3.7
+   }
+  }
+ ],
+ "measured_sessions": []
+}

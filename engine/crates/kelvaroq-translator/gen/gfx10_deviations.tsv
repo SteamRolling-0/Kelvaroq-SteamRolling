@@ -1,0 +1,147 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+SOP1	0x35	s_mov_fed_b32	engine
+SOPP	0x22	s_wait_idle	xml rdna1
+SMEM	0x05	s_scratch_load_dword	xml rdna1
+SMEM	0x06	s_scratch_load_dwordx2	xml rdna1
+SMEM	0x07	s_scratch_load_dwordx4	xml rdna1
+SMEM	0x10	s_store_dword	xml cdna1
+SMEM	0x11	s_store_dwordx2	xml cdna1
+SMEM	0x12	s_store_dwordx4	xml cdna1
+SMEM	0x15	s_scratch_store_dword	xml cdna1
+SMEM	0x16	s_scratch_store_dwordx2	xml cdna1
+SMEM	0x17	s_scratch_store_dwordx4	xml cdna1
+SMEM	0x18	s_buffer_store_dword	xml cdna1
+SMEM	0x19	s_buffer_store_dwordx2	xml cdna1
+SMEM	0x1A	s_buffer_store_dwordx4	xml cdna1
+SMEM	0x21	s_dcache_wb	xml cdna1
+SMEM	0x26	s_atc_probe	xml rdna1
+SMEM	0x27	s_atc_probe_buffer	xml rdna1
+SMEM	0x28	s_dcache_discard	xml cdna1
+SMEM	0x29	s_dcache_discard_x2	xml cdna1
+SMEM	0x2A	s_get_waveid_in_workgroup	xml rdna1
+SMEM	0x40	s_buffer_atomic_swap	xml cdna1
+SMEM	0x41	s_buffer_atomic_cmpswap	xml cdna1
+SMEM	0x42	s_buffer_atomic_add	xml cdna1
+SMEM	0x43	s_buffer_atomic_sub	xml cdna1
+SMEM	0x44	s_buffer_atomic_smin	xml cdna1
+SMEM	0x45	s_buffer_atomic_umin	xml cdna1
+SMEM	0x46	s_buffer_atomic_smax	xml cdna1
+SMEM	0x47	s_buffer_atomic_umax	xml cdna1
+SMEM	0x48	s_buffer_atomic_and	xml cdna1
+SMEM	0x49	s_buffer_atomic_or	xml cdna1
+SMEM	0x4A	s_buffer_atomic_xor	xml cdna1
+SMEM	0x4B	s_buffer_atomic_inc	xml cdna1
+SMEM	0x4C	s_buffer_atomic_dec	xml cdna1
+SMEM	0x60	s_buffer_atomic_swap_x2	xml cdna1
+SMEM	0x61	s_buffer_atomic_cmpswap_x2	xml cdna1
+SMEM	0x62	s_buffer_atomic_add_x2	xml cdna1
+SMEM	0x63	s_buffer_atomic_sub_x2	xml cdna1
+SMEM	0x64	s_buffer_atomic_smin_x2	xml cdna1
+SMEM	0x65	s_buffer_atomic_umin_x2	xml cdna1
+SMEM	0x66	s_buffer_atomic_smax_x2	xml cdna1
+SMEM	0x67	s_buffer_atomic_umax_x2	xml cdna1
+SMEM	0x68	s_buffer_atomic_and_x2	xml cdna1
+SMEM	0x69	s_buffer_atomic_or_x2	xml cdna1
+SMEM	0x6A	s_buffer_atomic_xor_x2	xml cdna1
+SMEM	0x6B	s_buffer_atomic_inc_x2	xml cdna1
+SMEM	0x6C	s_buffer_atomic_dec_x2	xml cdna1
+SMEM	0x80	s_atomic_swap	xml cdna1
+SMEM	0x81	s_atomic_cmpswap	xml cdna1
+SMEM	0x82	s_atomic_add	xml cdna1
+SMEM	0x83	s_atomic_sub	xml cdna1
+SMEM	0x84	s_atomic_smin	xml cdna1
+SMEM	0x85	s_atomic_umin	xml cdna1
+SMEM	0x86	s_atomic_smax	xml cdna1
+SMEM	0x87	s_atomic_umax	xml cdna1
+SMEM	0x88	s_atomic_and	xml cdna1
+SMEM	0x89	s_atomic_or	xml cdna1
+SMEM	0x8A	s_atomic_xor	xml cdna1
+SMEM	0x8B	s_atomic_inc	xml cdna1
+SMEM	0x8C	s_atomic_dec	xml cdna1
+SMEM	0xA0	s_atomic_swap_x2	xml cdna1
+SMEM	0xA1	s_atomic_cmpswap_x2	xml cdna1
+SMEM	0xA2	s_atomic_add_x2	xml cdna1
+SMEM	0xA3	s_atomic_sub_x2	xml cdna1
+SMEM	0xA4	s_atomic_smin_x2	xml cdna1
+SMEM	0xA5	s_atomic_umin_x2	xml cdna1
+SMEM	0xA6	s_atomic_smax_x2	xml cdna1
+SMEM	0xA7	s_atomic_umax_x2	xml cdna1
+SMEM	0xA8	s_atomic_and_x2	xml cdna1
+SMEM	0xA9	s_atomic_or_x2	xml cdna1
+SMEM	0xAA	s_atomic_xor_x2	xml cdna1
+SMEM	0xAB	s_atomic_inc_x2	xml cdna1
+SMEM	0xAC	s_atomic_dec_x2	xml cdna1
+VOP2	0x06	v_mac_legacy_f32	xml rdna1
+VOP2	0x1F	v_mac_f32	xml rdna1
+VOP2	0x20	v_madmk_f32	xml rdna1
+VOP2	0x21	v_madak_f32	xml rdna1
+VOP3	0x106	v_mac_legacy_f32	xml rdna1
+VOP3	0x11F	v_mac_f32	xml rdna1
+VOP3	0x120	v_madmk_f32	xml rdna1
+VOP3	0x121	v_madak_f32	xml rdna1
+VOP3	0x140	v_mad_legacy_f32	xml rdna1
+VOP3	0x141	v_mad_f32	xml rdna1
+VOP3	0x16B	v_mul_lo_i32	guide Southern Islands p. 12-27	VDST:32 SRC0:32 SRC1:32
+VOP3	0x200	-	guide RDNA 2.0 p. 260
+VOP3	0x201	-	guide RDNA 2.0 p. 260
+VOP3	0x202	-	guide RDNA 2.0 p. 260
+VOP3P	0x18	-	engine
+DS	0x80	ds_add_src2_u32	guide Vega p. 272
+DS	0x81	ds_sub_src2_u32	guide Vega p. 272
+DS	0x82	ds_rsub_src2_u32	guide Vega p. 272
+DS	0x83	ds_inc_src2_u32	guide Vega p. 272
+DS	0x84	ds_dec_src2_u32	guide Vega p. 272
+DS	0x85	ds_min_src2_i32	guide Vega p. 272
+DS	0x86	ds_max_src2_i32	guide Vega p. 272
+DS	0x87	ds_min_src2_u32	guide Vega p. 272
+DS	0x88	ds_max_src2_u32	guide Vega p. 272
+DS	0x89	ds_and_src2_b32	guide Vega p. 272
+DS	0x8A	ds_or_src2_b32	guide Vega p. 272
+DS	0x8B	ds_xor_src2_b32	guide Vega p. 272
+DS	0x8D	ds_write_src2_b32	guide Vega p. 272
+DS	0x92	ds_min_src2_f32	guide Vega p. 272
+DS	0x93	ds_max_src2_f32	guide Vega p. 272
+DS	0x95	ds_add_src2_f32	guide Vega p. 272
+DS	0xC0	ds_add_src2_u64	guide Vega p. 272
+DS	0xC1	ds_sub_src2_u64	guide Vega p. 272
+DS	0xC2	ds_rsub_src2_u64	guide Vega p. 272
+DS	0xC3	ds_inc_src2_u64	guide Vega p. 272
+DS	0xC4	ds_dec_src2_u64	guide Vega p. 272
+DS	0xC5	ds_min_src2_i64	guide Vega p. 272
+DS	0xC6	ds_max_src2_i64	guide Vega p. 272
+DS	0xC7	ds_min_src2_u64	guide Vega p. 273
+DS	0xC8	ds_max_src2_u64	guide Vega p. 273
+DS	0xC9	ds_and_src2_b64	guide Vega p. 273
+DS	0xCA	ds_or_src2_b64	guide Vega p. 273
+DS	0xCB	ds_xor_src2_b64	guide Vega p. 273
+DS	0xCD	ds_write_src2_b64	guide Vega p. 273
+DS	0xD2	ds_min_src2_f64	guide Vega p. 273
+DS	0xD3	ds_max_src2_f64	guide Vega p. 273
+MIMG	0x42	-	guide RDNA 2.0 p. 278
+MIMG	0x43	-	guide RDNA 2.0 p. 278
+MIMG	0x4A	-	guide RDNA 2.0 p. 278
+MIMG	0x4B	-	guide RDNA 2.0 p. 278
+MIMG	0x52	-	guide RDNA 2.0 p. 278
+MIMG	0x53	-	guide RDNA 2.0 p. 278
+MIMG	0x5A	-	guide RDNA 2.0 p. 278
+MIMG	0x5B	-	guide RDNA 2.0 p. 278
+MIMG	0x61	-	engine
+MIMG	0x62	-	guide RDNA 2.0 p. 278
+MIMG	0x63	-	guide RDNA 2.0 p. 278
+MIMG	0x70	-	guide RDNA 2.0 p. 278
+MIMG	0x71	-	guide RDNA 2.0 p. 278
+MIMG	0x73	-	guide RDNA 2.0 p. 278
+MIMG	0x74	-	guide RDNA 2.0 p. 278
+MIMG	0x76	-	guide RDNA 2.0 p. 278
+MIMG	0x77	-	guide RDNA 2.0 p. 278
+MIMG	0x79	-	guide RDNA 2.0 p. 278
+MIMG	0x7A	-	guide RDNA 2.0 p. 278
+MIMG	0xE8	-	guide RDNA 2.0 p. 279
+MIMG	0xE9	-	guide RDNA 2.0 p. 279
+MIMG	0xEA	-	guide RDNA 2.0 p. 279
+MIMG	0xEB	-	guide RDNA 2.0 p. 279
+MIMG	0xEC	-	guide RDNA 2.0 p. 279
+MIMG	0xED	-	guide RDNA 2.0 p. 279
+MIMG	0xEE	-	guide RDNA 2.0 p. 279
+MIMG	0xEF	-	guide RDNA 2.0 p. 279

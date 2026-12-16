@@ -1,0 +1,35 @@
+AMD FidelityFX / FSR SDK runtime (DX12), as AMD publishes it: signed prebuilt DLLs, taken unchanged.
+
+Release:      FSR SDK v2.4.0 (tag v2.4.0, commit 7539ae8b6568ad29ed78a753404351daf3b5cca7, published 2026-10-28)
+Release page: https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/releases/tag/v2.4.0
+Download:     https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/archive/refs/tags/v2.4.0.zip
+              (the release's "Minimal package", the only download it offers: it has no separate assets;
+              served by codeload.github.com, 254235565 bytes,
+              SHA256 27120e3bbe0d0b30213825ad40f19077563f04f04572e252109a392d5fb522cb)
+Path in zip:  FidelityFX-SDK-2.4.0/Kits/FidelityFX/signedbin/
+Fetched:      2026-12-06
+Git blobs:    each DLL's git blob hash equals the one in the repository tree at v2.4.0 (GitHub API).
+
+File                                     File version   Product version  Size      SHA256
+amd_fidelityfx_loader_dx12.dll           2.3.0.4555     2.3.0.0          39184     e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb
+amd_fidelityfx_upscaler_dx12.dll         4.1.2.4555     4.1.2.0          57664272  aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace
+amd_fidelityfx_framegeneration_dx12.dll  4.0.2.4555     4.0.2.0          29679376  e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6
+
+Upscaler DLL: FSR Upscaling 4.1.2 plus FSR 3.1.6 / FSR 2; frame generation DLL: FSR Frame Generation 4.0.2 plus FSR 3.1.6
+(and the swapchain providers). The loader (file version 2.3.0 in this 2.4.0 release, as AMD ships it) finds the effect
+DLLs in the exe's folder, then in its own folder (release notes 2.4.0; Kits/FidelityFX/docs/getting-started/ffx-api.md).
+Not taken: amd_fidelityfx_denoiser_dx12.dll, amd_fidelityfx_radiancecache_dx12.dll (optional effects the loader names
+but the engine does not use), the _vk DLLs and the .lib files.
+Needs on the host: the Microsoft Visual C++ 2015-2022 runtime (MSVCP140, VCRUNTIME140, VCRUNTIME140_1).
+
+Authenticode (PowerShell Get-AuthenticodeSignature, 2026-12-06), the same for all three files:
+  Status:      Valid
+  Signer:      CN=Advanced Micro Devices, O=Advanced Micro Devices, S=California, C=US
+  Issuer:      CN=Sectigo Public Code Signing CA R36, O=Sectigo Limited, C=GB
+  Thumbprint:  33D35682079E201671B738B7209B4586103BC271 (valid to 2027-04-27)
+  Timestamp:   CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+
+Licence: LICENSE-FidelityFX.txt is Kits/FidelityFX/docs/license.md of the same zip, byte for byte. Its MIT section lists
+Kits\FidelityFX\signedbin\amd_fidelityfx_{loader,upscaler,framegeneration}_dx12.dll among the files under MIT
+("Copyright (C)  Advanced Micro Devices, Inc. All rights reserved."); the binary-only licence at its top applies only to
+files it does not list.

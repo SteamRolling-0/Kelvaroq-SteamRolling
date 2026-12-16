@@ -1,0 +1,8 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-cpu=x86-64-v3"]
+
+[env]
+TRACY_CLIENT_SYS_CXXFLAGS = "-DTRACY_NO_CALLSTACK"

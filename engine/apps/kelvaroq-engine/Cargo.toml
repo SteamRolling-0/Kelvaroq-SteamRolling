@@ -1,0 +1,72 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-engine"
+description = "The Kelvaroq engine's executable: runs the title, precompiles its pipelines, and hosts the tools that inspect its files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# aws-lc-rs served the tester package's launch check up to test.45. The engine no longer checks any launch since
+# test.46; the dependency stays in the 46 so that the crate graph, Cargo.lock and the PGO profile recorded on the
+# measured build are unchanged. To drop in the 47.
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+kelvaroq-core.workspace = true
+kelvaroq-image.workspace = true
+kelvaroq-loader.workspace = true
+kelvaroq-hle.workspace = true
+kelvaroq-shader = { workspace = true, features = ["host"] }
+# The rewritten translator, for its diagnostics: `kelvaroq-gpu` runs it with
+# `KELVAROQ_TRANSLATOR=next` (`pipeline/translator.rs`).
+kelvaroq-translator.workspace = true
+kelvaroq-game.workspace = true
+anyhow.workspace = true
+blake3.workspace = true
+memchr.workspace = true
+object.workspace = true
+clap.workspace = true
+walkdir.workspace = true
+kelvaroq-tracy.workspace = true
+tracing.workspace = true
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_System_Registry",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+# Executable pages for the tests that run the density stubs (`hooks::density`).
+windows-sys = { workspace = true, features = ["Win32_System_Memory"] }
+
+[features]
+# Debug-level logging and the debug-only switches (frame captures, stack
+# dumps, the D3D12 debug layer, scripted keys); a release build has none.
+diagnostics = [
+    "kelvaroq-core/diagnostics",
+    "kelvaroq-hle/diagnostics",
+    "kelvaroq-loader/diagnostics",
+    "kelvaroq-shader/diagnostics",
+    "kelvaroq-translator/diagnostics",
+    "kelvaroq-tracy/diag",
+]
+# Builds in the Tracy client (`kelvaroq-telemetry`) so that `tracy-profiler` or
+# `tracy-capture` see zones, frames, plots and thread names; neither the
+# release nor the diag build has it.
+tracy = ["kelvaroq-tracy/tracy"]
+# NVIDIA Aftermath crash dumps (`kelvaroq-gpu`'s `diag/aftermath.rs`, switched on at run time
+# by `KELVAROQ_AFTERMATH`), compiled in only with `--features aftermath`.
+aftermath = ["kelvaroq-hle/aftermath"]
+
+[lints]
+workspace = true

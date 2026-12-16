@@ -1,0 +1,32 @@
+// Copyright (C) 2026 the Kelvaroq contributors.
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+&[
+    0x3c196d81eca7ff15,
+    0xacf14a70f37fb012,
+    0xf79824724d8e2daf,
+    0xf0aa2b1e79275592,
+    0x71883e40620a567a,
+    0x0a5ecfee6b79e13b,
+    0xbc76c37f9fa3672b,
+    0x12b0005a30bc18a9,
+    0x2cc4c197ee29e291,
+    0x5b2ce592c3a5dd09,
+    0x03e3e26783a5799b,
+    0x119ee96f602f1668,
+    0x55679a0547649d0b,
+    0x647443e8b7b68415,
+    0x7168dd781ca7efb9,
+    0x78c04f8d197a2904,
+    0x7c4002c5baa28f33,
+    0x89d08e561897d4e5,
+    0xd2b169b82f67ec5b,
+    0xdd411d22d78b3625,
+    0xdf3cf10a274e26ca,
+    0xe24dff38794241ab,
+    0xeae3498e6553afa8,
+    0xe798cc38df9dabc0,
+    0xf8f50ab85e7b10bb,
+    0x5dc3b25986622949,
+    0x6f225b641c5b0708,
+]

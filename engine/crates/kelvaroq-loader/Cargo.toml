@@ -1,0 +1,43 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-loader"
+description = "Loads the title's x86-64 executable into the engine's process and runs it there, unchanged and natively."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+kelvaroq-core.workspace = true
+kelvaroq-image.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+blake3.workspace = true
+iced-x86.workspace = true
+windows-sys = { workspace = true, features = [
+    "Wdk_System_Threading",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Kernel",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Performance",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+[features]
+# Debug-only switches, timed stack dumps among them.
+diagnostics = []
+
+[lints]
+workspace = true

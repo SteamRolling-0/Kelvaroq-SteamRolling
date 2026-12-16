@@ -1,0 +1,27 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-base"
+description = "Kelvaroq's common ground: where the player's files live, the logs, names kept out of reports, and the rule that no title data is written into the repository."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+# The contract's tests emit events through the subscriber this crate installs.
+tracing.workspace = true
+
+[features]
+# Debug and trace levels become available through `KELVAROQ_LOG`.
+diagnostics = []
+
+[lints]
+workspace = true

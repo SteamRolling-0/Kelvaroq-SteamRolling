@@ -1,0 +1,958 @@
+{
+  "_about": "natives of the title's script engine used by the benchmark plugins",
+  "build": {
+    "exe": "game_scarlett_master.exe",
+    "version": "1.0.2.1",
+    "pe_timestamp": 1794606036
+  },
+  "natives": {
+    "GET_CLOCK_DAY_OF_WEEK": {
+      "rva": "0x3CD0DC0",
+      "id": "0x804CFF89B22FD2B3",
+      "args": 0,
+      "ret": "int",
+      "confidence": "medium",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "GET_CLOCK_DAY_OF_MONTH": {
+      "rva": "0x3CD0D70",
+      "id": "0x3ABB7F5A20D02869",
+      "args": 0,
+      "ret": "int",
+      "confidence": "high",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "GET_CLOCK_MONTH": {
+      "rva": "0x3CD0EB0",
+      "id": "0x86154E53D2BB1703",
+      "args": 0,
+      "ret": "int",
+      "confidence": "high",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "GET_CLOCK_YEAR": {
+      "rva": "0x3CD0F50",
+      "id": "0x73B5B7451EC9235D",
+      "args": 0,
+      "ret": "int",
+      "confidence": "high",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "GET_CLOCK_HOURS": {
+      "rva": "0x3CD0E10",
+      "id": "0x3D4E6E6637D30DF7",
+      "args": 0,
+      "ret": "int",
+      "confidence": "high",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "GET_CLOCK_MINUTES": {
+      "rva": "0x3CD0E60",
+      "id": "0x47DC2440B1E9DDCE",
+      "args": 0,
+      "ret": "int",
+      "confidence": "high",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "GET_CLOCK_SECONDS": {
+      "rva": "0x3CD0F00",
+      "id": "0x9D4A0F7F49EFE541",
+      "args": 0,
+      "ret": "int",
+      "confidence": "high",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "VI_GET_CLOCK_EPOCH_SECONDS": {
+      "rva": "0x3CD3220",
+      "id": "0xED1BC94D87027417",
+      "args": 0,
+      "ret": "int",
+      "confidence": "descriptive",
+      "params": [],
+      "namespace": "CLOCK"
+    },
+    "_GET_ASPECT_RATIO": {
+      "rva": "0x3C0C510",
+      "id": "0xF9F0FE6C20641BA6",
+      "args": 0,
+      "ret": "float",
+      "confidence": "medium",
+      "params": [],
+      "namespace": "GRAPHICS"
+    },
+    "PRINTBOOL": {
+      "rva": "0x3CCFC80",
+      "id": "0x62632AEC5980F4FC",
+      "args": 1,
+      "ret": null,
+      "confidence": "medium",
+      "params": [
+        "bool"
+      ],
+      "namespace": "DEBUG"
+    },
+    "PRINTINT": {
+      "rva": "0x3CCFD20",
+      "id": "0xCF25848518D1DCB4",
+      "args": 1,
+      "ret": null,
+      "confidence": "medium",
+      "params": [
+        "int"
+      ],
+      "namespace": "DEBUG"
+    },
+    "PRINTFLOAT": {
+      "rva": "0x3CCFCD0",
+      "id": "0x9610EA9C780FFA36",
+      "args": 1,
+      "ret": null,
+      "confidence": "medium",
+      "params": [
+        "float"
+      ],
+      "namespace": "DEBUG"
+    },
+    "PRINTVECTOR": {
+      "rva": "0x3CCFD70",
+      "id": "0xBF463411DC335470",
+      "args": 2,
+      "ret": null,
+      "confidence": "medium",
+      "params": [
+        "vector3"
+      ],
+      "namespace": "DEBUG"
+    },
+    "PRINTSTRING": {
+      "rva": "0x3CCFDD0",
+      "id": "0x5B0F1F5A271C2DD5",
+      "args": 1,
+      "ret": null,
+      "confidence": "medium",
+      "params": [
+        "string"
+      ],
+      "namespace": "DEBUG"
+    },
+    "VI_CRASH_NOW_INT": {
+      "rva": "0x3CCFB90",
+      "id": "0x8FF02DDB3D89C6BE",
+      "args": 1,
+      "ret": null,
+      "confidence": "descriptive",
+      "deny": true,
+      "params": [
+        "int"
+      ],
+      "namespace": "DEBUG"
+    },
+    "VI_CRASH_NOW_STRING": {
+      "rva": "0x3CCFBE0",
+      "id": "0x2F379AA0F02C1306",
+      "args": 1,
+      "ret": null,
+      "confidence": "descriptive",
+      "deny": true,
+      "params": [
+        "string"
+      ],
+      "namespace": "DEBUG"
+    },
+    "PLAYER_PED_ID": {
+      "rva": "0x4504480",
+      "id": "0x6471F11FF69D8A77",
+      "args": 0,
+      "ret": "entity",
+      "confidence": "medium",
+      "params": [],
+      "namespace": "PLAYER"
+    },
+    "GET_PLAYERS_LAST_VEHICLE": {
+      "rva": "0x4501530",
+      "id": "0xF4F4E615D069188D",
+      "args": 0,
+      "ret": "entity",
+      "confidence": "medium",
+      "params": [],
+      "namespace": "PLAYER"
+    },
+    "VI_GET_PLAYERS_LAST_VEHICLE_B": {
+      "rva": "0x4A83E40",
+      "id": "0x4696A1E656B0C1F5",
+      "args": 0,
+      "ret": "entity",
+      "confidence": "descriptive",
+      "params": [],
+      "namespace": "PLAYER"
+    },
+    "GET_ENTITY_COORDS": {
+      "rva": "0x3C09D00",
+      "id": "0x6C660BB25792A0F9",
+      "args": 3,
+      "ret": "vector3",
+      "confidence": "medium",
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY"
+    },
+    "GET_ENTITY_ROTATION": {
+      "rva": "0x3C0A7B0",
+      "id": "0x3CD34B701F635079",
+      "args": 3,
+      "ret": "vector3",
+      "confidence": "medium",
+      "params": [
+        "entity",
+        "int"
+      ],
+      "namespace": "ENTITY"
+    },
+    "GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS": {
+      "rva": "0x3C0BD10",
+      "id": "0x4F1ED7B7E7660CD7",
+      "args": 4,
+      "ret": "vector3",
+      "confidence": "high",
+      "params": [
+        "entity",
+        "vector3"
+      ],
+      "namespace": "ENTITY"
+    },
+    "GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS": {
+      "rva": "0x3C0BC90",
+      "id": "0xD3651963B68394E5",
+      "args": 4,
+      "ret": "vector3",
+      "confidence": "high",
+      "params": [
+        "entity",
+        "vector3"
+      ],
+      "namespace": "ENTITY"
+    },
+    "GET_ENTITY_UPRIGHT_VALUE": {
+      "rva": "0x3C0AA40",
+      "id": "0xAE9F3C41A9C67419",
+      "args": 2,
+      "ret": "float",
+      "confidence": "medium",
+      "params": [
+        "entity"
+      ],
+      "namespace": "ENTITY"
+    },
+    "GET_ENTITY_HEIGHT_ABOVE_GROUND": {
+      "rva": "0x3C09FB0",
+      "id": "0x5F709C16F2C4A451",
+      "args": 3,
+      "ret": "float",
+      "confidence": "medium",
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY"
+    },
+    "VI_GET_ENTITY_BONE_POSITION_PACKED": {
+      "rva": "0x3C0AAB0",
+      "id": "0x27306B56B7FA2D4E",
+      "args": 3,
+      "ret": "vector3",
+      "confidence": "descriptive",
+      "params": [
+        "entity",
+        "int"
+      ],
+      "namespace": "ENTITY"
+    },
+    "GET_ENTITY_HEALTH": {
+      "rva": "0x3C09F50",
+      "id": "0x158C3F087DC97878",
+      "args": 2,
+      "ret": "int",
+      "params": [
+        "entity"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "high"
+    },
+    "GET_ENTITY_MAX_HEALTH": {
+      "rva": "0x3C0A3E0",
+      "id": "0x92E8F3C3EA28A89F",
+      "args": 3,
+      "ret": "int",
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "high"
+    },
+    "SET_ENTITY_HEALTH": {
+      "rva": "0x3C13BE0",
+      "id": "0x742054EA53D89812",
+      "args": 7,
+      "ret": null,
+      "params": [
+        "entity",
+        "int",
+        "entity",
+        "bool",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "medium"
+    },
+    "SET_ENTITY_INVINCIBLE": {
+      "rva": "0x3C14370",
+      "id": "0x3BD903475A3C78C9",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "medium"
+    },
+    "SET_ENTITY_COORDS": {
+      "rva": "0x3C13760",
+      "id": "0xF9F5FD94F97BC258",
+      "args": 9,
+      "ret": null,
+      "params": [
+        "entity",
+        "vector3",
+        "bool",
+        "bool",
+        "bool",
+        "bool",
+        "float"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "medium"
+    },
+    "DISABLE_CONTROL_ACTION": {
+      "rva": "0x4BC94F0",
+      "id": "0xF863094301664992",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "int",
+        "uint",
+        "bool"
+      ],
+      "namespace": "PAD",
+      "confidence": "high"
+    },
+    "ENABLE_CONTROL_ACTION": {
+      "rva": "0x4BC9A60",
+      "id": "0xA29B3EAACAEDDFDA",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "int",
+        "uint",
+        "bool"
+      ],
+      "namespace": "PAD",
+      "confidence": "high"
+    },
+    "IS_CONTROL_PRESSED": {
+      "rva": "0x4BCF600",
+      "id": "0x6A8DA5B50C5DE432",
+      "args": 2,
+      "ret": "bool",
+      "params": [
+        "int",
+        "uint"
+      ],
+      "namespace": "PAD",
+      "confidence": "high"
+    },
+    "IS_CONTROL_JUST_PRESSED": {
+      "rva": "0x4BCF540",
+      "id": "0xE224B6D0A7FBE8EF",
+      "args": 2,
+      "ret": "bool",
+      "params": [
+        "int",
+        "uint"
+      ],
+      "namespace": "PAD",
+      "confidence": "high"
+    },
+    "GET_GAME_TIMER": {
+      "rva": "0x3E85810",
+      "id": "0x582C0998B0981713",
+      "args": 0,
+      "ret": "int",
+      "params": [],
+      "namespace": "MISC",
+      "confidence": "high"
+    },
+    "GET_FRAME_TIME": {
+      "rva": "0x3E85740",
+      "id": "0xEB31C3C7A18DFDD6",
+      "args": 0,
+      "ret": "float",
+      "params": [],
+      "namespace": "MISC",
+      "confidence": "high"
+    },
+    "GET_PLAYER_WANTED_LEVEL": {
+      "rva": "0x3E885A0",
+      "id": "0xF6740262543ACD06",
+      "args": 2,
+      "ret": "int",
+      "params": [
+        "entity"
+      ],
+      "namespace": "PLAYER",
+      "confidence": "medium"
+    },
+    "CLEAR_PLAYER_WANTED_LEVEL": {
+      "rva": "0x3E83400",
+      "id": "0x6D738559B1B46693",
+      "args": 2,
+      "ret": null,
+      "params": [
+        "entity"
+      ],
+      "namespace": "PLAYER",
+      "confidence": "medium"
+    },
+    "SET_MAX_WANTED_LEVEL": {
+      "rva": "0x3E90B70",
+      "id": "0x11DC91E6D75B42D3",
+      "args": 1,
+      "ret": null,
+      "params": [
+        "int"
+      ],
+      "namespace": "PLAYER",
+      "confidence": "high"
+    },
+    "SET_CLOCK_TIME": {
+      "rva": "0x3CD69A0",
+      "id": "0x04D21127C5AD3A60",
+      "args": 4,
+      "ret": null,
+      "params": [
+        "int",
+        "int",
+        "int",
+        "bool"
+      ],
+      "namespace": "CLOCK",
+      "confidence": "high"
+    },
+    "SET_WEATHER_TYPE": {
+      "rva": "0x3E920D0",
+      "id": "0x01F6A4A5A6E8B0E5",
+      "args": 7,
+      "ret": null,
+      "params": [
+        "uint",
+        "bool",
+        "bool",
+        "bool",
+        "float",
+        "bool",
+        "bool"
+      ],
+      "namespace": "MISC",
+      "confidence": "high"
+    },
+    "_GET_NUM_FREE_SLOTS_IN_PED_POOL": {
+      "rva": "0x4BCB700",
+      "id": "0x356EA71DCEC88712",
+      "args": 0,
+      "ret": "int",
+      "params": [],
+      "namespace": "PED",
+      "confidence": "high"
+    },
+    "IS_SCREEN_FADED_IN": {
+      "rva": "0x3CD48C0",
+      "id": "0x0430B50DC8065BD9",
+      "args": 0,
+      "ret": "bool",
+      "params": [],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "IS_GAMEPLAY_CAM_RENDERING": {
+      "rva": "0x3CD4260",
+      "id": "0xB7CB1BED799F158E",
+      "args": 0,
+      "ret": "bool",
+      "params": [],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "IS_PLAYER_PLAYING": {
+      "rva": "0x4503310",
+      "id": "0x93551A734004CA67",
+      "args": 1,
+      "ret": "bool",
+      "params": [
+        "int"
+      ],
+      "namespace": "PLAYER",
+      "confidence": "corroborated"
+    },
+    "GET_GAMEPLAY_CAM_ROT": {
+      "rva": "0x3CD1FC0",
+      "id": "0xA7D6A859FDAD2D4A",
+      "args": 1,
+      "ret": "vector3",
+      "params": [
+        "int"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "GET_FINAL_RENDERED_CAM_COORD": {
+      "rva": "0x3CD2F10",
+      "id": "0x13D4BE90ACAD1FDA",
+      "args": 0,
+      "ret": "vector3",
+      "params": [],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "FREEZE_ENTITY_POSITION": {
+      "rva": "0x3C08A00",
+      "id": "0x294E68AB82610485",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "GET_NEXT_WEATHER_TYPE_HASH_NAME": {
+      "rva": "0x3E86810",
+      "id": "0x09D5557CAEFDE2C9",
+      "args": 0,
+      "ret": "uint",
+      "params": [],
+      "namespace": "MISC",
+      "confidence": "corroborated"
+    },
+    "SET_PED_DENSITY_MULTIPLIER_THIS_FRAME": {
+      "rva": "0x4BD8960",
+      "id": "0x20E10293D13ADD21",
+      "args": 1,
+      "ret": null,
+      "params": [
+        "float"
+      ],
+      "namespace": "PED",
+      "confidence": "inferred-medium"
+    },
+    "SET_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME": {
+      "rva": "0x4A92990",
+      "id": "0x03D84ECC9F9C8B14",
+      "args": 1,
+      "ret": null,
+      "params": [
+        "float"
+      ],
+      "namespace": "VEHICLE",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_COORDS_NO_OFFSET": {
+      "rva": "0x3C136D0",
+      "id": "0x53E25C7ADC65CCAE",
+      "args": 8,
+      "ret": null,
+      "params": [
+        "entity",
+        "vector3",
+        "bool",
+        "bool",
+        "bool",
+        "float"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "IS_PED_IN_ANY_VEHICLE": {
+      "rva": "0x4BF5E90",
+      "id": "0xE2DA35F466854298",
+      "args": 5,
+      "ret": "bool",
+      "params": [
+        "entity",
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "namespace": "PED",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_COLLISION": {
+      "rva": "0x3C134D0",
+      "id": "0xF6BAC47309907DF6",
+      "args": 5,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "GET_ENTITY_COLLISION_DISABLED": {
+      "rva": "0x3C09CA0",
+      "id": "0xF0BA562555D0522C",
+      "args": 2,
+      "ret": "bool",
+      "params": [
+        "entity"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "START_PLAYER_TELEPORT": {
+      "rva": "0x4509330",
+      "id": "0xA12259A42077DD3A",
+      "args": 10,
+      "ret": null,
+      "params": [
+        "int",
+        "vector3",
+        "float",
+        "bool",
+        "bool",
+        "bool",
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "namespace": "PLAYER",
+      "confidence": "corroborated"
+    },
+    "GET_PLAYER_INDEX": {
+      "rva": "0x4501320",
+      "id": "0x26A8372BB81C7A4F",
+      "args": 0,
+      "ret": "int",
+      "params": [],
+      "namespace": "PLAYER",
+      "confidence": "corroborated"
+    },
+    "GET_ENTITY_HEADING": {
+      "rva": "0x3C09ED0",
+      "id": "0x91D0AAF83DCF226A",
+      "args": 2,
+      "ret": "float",
+      "params": [
+        "entity"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "TASK_FLY_TO_COORD": {
+      "rva": "0x44C5350",
+      "id": "0x6258DFBD29303D2A",
+      "args": 7,
+      "ret": null,
+      "params": [
+        "entity",
+        "float",
+        "vector3",
+        "bool",
+        "bool"
+      ],
+      "namespace": "TASK",
+      "confidence": "corroborated"
+    },
+    "SET_PED_GRAVITY": {
+      "rva": "0x4BD8F40",
+      "id": "0x495269F5600BB849",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "PED",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_HAS_GRAVITY": {
+      "rva": "0x3C13B20",
+      "id": "0x5EF7C058F31248D7",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_ROTATION": {
+      "rva": "0x3C14D00",
+      "id": "0x0121BBE16337CEB2",
+      "args": 6,
+      "ret": null,
+      "params": [
+        "entity",
+        "vector3",
+        "int",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_HEADING": {
+      "rva": "0x3C13B80",
+      "id": "0xBA3B9AE430D463F9",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "entity",
+        "float"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "SET_CONTROL_VALUE_NEXT_FRAME": {
+      "rva": "0x4BD5E70",
+      "id": "0x045C4FA1175DA798",
+      "args": 3,
+      "ret": "bool",
+      "params": [
+        "int",
+        "uint",
+        "float"
+      ],
+      "namespace": "PAD",
+      "confidence": "corroborated"
+    },
+    "GET_FINAL_RENDERED_CAM_ROT": {
+      "rva": "0x3CD3090",
+      "id": "0x7A22D9359FD97A42",
+      "args": 1,
+      "ret": "vector3",
+      "params": [
+        "int"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "CREATE_CAMERA_WITH_PARAMS": {
+      "rva": "0x3CCFEE0",
+      "id": "0xD81D29F467466460",
+      "args": 8,
+      "ret": "int",
+      "params": [
+        "uint",
+        "vector3",
+        "vector3",
+        "float",
+        "bool",
+        "int"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "ATTACH_CAM_TO_ENTITY": {
+      "rva": "0x3CCD8E0",
+      "id": "0x904F5A6D023F2080",
+      "args": 6,
+      "ret": null,
+      "params": [
+        "int",
+        "entity",
+        "vector3",
+        "bool"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "SET_CAM_ROT": {
+      "rva": "0x3CD67E0",
+      "id": "0xF52878E69C20597E",
+      "args": 5,
+      "ret": null,
+      "params": [
+        "int",
+        "vector3",
+        "int",
+        "bool"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "SET_CAM_ACTIVE": {
+      "rva": "0x3CD64A0",
+      "id": "0x9EC7FF3778D6A435",
+      "args": 2,
+      "ret": null,
+      "params": [
+        "int",
+        "bool"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "RENDER_SCRIPT_CAMS": {
+      "rva": "0x3CD5EE0",
+      "id": "0x1B6BD1B0CCD7EE98",
+      "args": 6,
+      "ret": null,
+      "params": [
+        "bool",
+        "bool",
+        "int",
+        "bool",
+        "bool",
+        "int"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "DESTROY_CAM": {
+      "rva": "0x3CD00E0",
+      "id": "0x2802AEBAB1981F49",
+      "args": 2,
+      "ret": null,
+      "params": [
+        "int",
+        "bool"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "SET_CAM_COORD": {
+      "rva": "0x3CD6540",
+      "id": "0x611B6219061182BE",
+      "args": 4,
+      "ret": null,
+      "params": [
+        "int",
+        "vector3",
+        "bool"
+      ],
+      "namespace": "CAM",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_VISIBLE": {
+      "rva": "0x3C14F80",
+      "id": "0x37B27ED0E86B4B03",
+      "args": 3,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "SET_FOCUS_POS_AND_VEL": {
+      "rva": "0x446A220",
+      "id": "0x99BABF1DDA091077",
+      "args": 4,
+      "ret": null,
+      "params": [
+        "vector3",
+        "vector3"
+      ],
+      "namespace": "STREAMING",
+      "confidence": "corroborated"
+    },
+    "CLEAR_FOCUS": {
+      "rva": "0x445C750",
+      "id": "0x1B6C104179335083",
+      "args": 0,
+      "ret": null,
+      "params": [],
+      "namespace": "STREAMING",
+      "confidence": "corroborated"
+    },
+    "GET_ENTITY_MODEL": {
+      "rva": "0x3C0A460",
+      "id": "0x6DEF2C9A2589560C",
+      "args": 2,
+      "ret": "uint",
+      "params": [
+        "entity"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    },
+    "SET_PED_INTO_VEHICLE": {
+      "rva": "0x4BF8EA0",
+      "id": "0x61E3F9C208A4F29D",
+      "args": 5,
+      "ret": null,
+      "params": [
+        "entity",
+        "entity",
+        "int"
+      ],
+      "namespace": "PED",
+      "confidence": "corroborated"
+    },
+    "SET_VEHICLE_ENGINE_ON": {
+      "rva": "0x4A93160",
+      "id": "0x3465D18749B305EB",
+      "args": 5,
+      "ret": null,
+      "params": [
+        "entity",
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "namespace": "VEHICLE",
+      "confidence": "corroborated"
+    },
+    "IS_PED_IN_VEHICLE": {
+      "rva": "0x4BF5FA0",
+      "id": "0xD86446245C11B5F8",
+      "args": 7,
+      "ret": "bool",
+      "params": [
+        "entity",
+        "entity",
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "namespace": "PED",
+      "confidence": "corroborated"
+    },
+    "SET_ENTITY_VELOCITY": {
+      "rva": "0x3C14F10",
+      "id": "0x91692E90E3664484",
+      "args": 4,
+      "ret": null,
+      "params": [
+        "entity",
+        "vector3"
+      ],
+      "namespace": "ENTITY",
+      "confidence": "corroborated"
+    }
+  }
+}

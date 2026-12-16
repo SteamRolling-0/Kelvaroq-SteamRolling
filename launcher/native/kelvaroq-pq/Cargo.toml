@@ -1,0 +1,16 @@
+[package]
+name = "kelvaroq-pq"
+description = "The launcher's hybrid signatures (Ed25519 and ML-DSA-65) behind a stable C ABI"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "kelvaroq_pq"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }

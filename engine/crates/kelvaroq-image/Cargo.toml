@@ -1,0 +1,22 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-image"
+description = "Reads x86-64 PE32+ images and COFF import libraries through the `object` crate; never writes them."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+object.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# Fingerprints the corpus test's outcomes.
+blake3.workspace = true
+
+[lints]
+workspace = true

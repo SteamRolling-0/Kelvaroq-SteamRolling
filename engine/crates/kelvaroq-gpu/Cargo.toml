@@ -1,0 +1,80 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-gpu"
+description = "Kelvaroq's graphics layer: the console's D3D12.X work and memory, carried out with the PC's D3D12."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+blake3.workspace = true
+zlib-rs.workspace = true
+tracing.workspace = true
+kelvaroq-tracy.workspace = true
+anyhow.workspace = true
+kelvaroq-formats.workspace = true
+kelvaroq-core.workspace = true
+kelvaroq-shader.workspace = true
+# The rewritten translator, which `pipeline/translator.rs` runs with `KELVAROQ_TRANSLATOR=next`,
+# and the conversions of its results into the current translator's types.
+kelvaroq-translator.workspace = true
+kelvaroq-translator-bridge.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_WinTrust", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Environment", "Win32_System_JobObjects", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Performance", "Win32_System_ProcessStatus", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+# mimalloc (MIT), built into the engine from its C sources, for the engine's own heap blocks on PCs
+# with memory to spare (`src/heap.rs`, `KELVAROQ_ALLOCATOR`).
+libmimalloc-sys.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Devices_Display",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct3D12",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Imaging",
+    "Win32_Globalization",
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_UI_HiDpi",
+    "Win32_Security",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# The translator's proof (`tests/translator_proof.rs`) finds the containers the cache lacks in the
+# title's shader records.
+[dev-dependencies]
+kelvaroq-shader = { workspace = true, features = ["test-kernels"] }
+windows-sys = { workspace = true, features = ["Wdk_System_SystemInformation", "Win32_System_RemoteDesktop", "Win32_System_WindowsProgramming"] }
+kelvaroq-game.workspace = true
+# The facade's tests compare the two translators program by program.
+kelvaroq-translator-bridge = { workspace = true, features = ["compare"] }
+
+# Compiles AMD's D3D12 Memory Allocator and its C shim (`d3d12ma/`), and digests the
+# code the caches' keys take (`build.rs`).
+[build-dependencies]
+cc = "1"
+blake3.workspace = true
+
+[features]
+menu-captures = []
+# Debug-only switches: frame captures, the D3D12 debug layer, data kept per draw; with them the
+# recorders of `kelvaroq-telemetry` that only diagnostics builds use.
+diagnostics = ["kelvaroq-tracy/diag"]
+# NVIDIA Aftermath crash dumps (`diag/aftermath.rs`), only in builds that ask for it.
+aftermath = []
+
+[lints]
+workspace = true

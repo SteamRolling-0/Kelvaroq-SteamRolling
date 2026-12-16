@@ -1,0 +1,26 @@
+// Copyright (C) 2026 the Kelvaroq contributors.
+// SPDX-License-Identifier: GPL-3.0-or-later
+1 ICON "@ICON@"
+1 VERSIONINFO
+FILEVERSION @NUMS@
+PRODUCTVERSION @NUMS@
+FILEOS 0x40004L
+FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "Kelvaroq\0"
+   VALUE "ProductName", "Kelvaroq\0"
+   VALUE "FileDescription", "Kelvaroq\0"
+   VALUE "FileVersion", "@VERSION@\0"
+   VALUE "ProductVersion", "@VERSION@\0"
+   VALUE "OriginalFilename", "Kelvaroq.exe\0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x0409, 1200
+ END
+END

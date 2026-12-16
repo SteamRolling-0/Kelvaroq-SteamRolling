@@ -1,0 +1,23 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-translator-bridge"
+description = "Kelvaroq's two shader translators side by side: the rewritten translator's results in the current translator's types, and, for the tests, one program translated by each."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+kelvaroq-shader.workspace = true
+kelvaroq-translator.workspace = true
+
+[features]
+# The tests' access (`native`): console programs converted both ways, one program translated by
+# each translator and the two translations compared. Only dev-dependencies turn it on.
+compare = []
+
+[lints]
+workspace = true

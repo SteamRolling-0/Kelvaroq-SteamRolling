@@ -1,0 +1,46 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-translator"
+description = "Kelvaroq's rewritten shader translator: the console's shader containers and their GFX10 code, made into DXIL for the PC."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+zlib-rs.workspace = true
+# BLAKE3: the hash each program is known by, and the digest of the rules that apply to it.
+blake3.workspace = true
+kelvaroq-tracy.workspace = true
+windows-sys = { workspace = true, features = ["Win32_System_LibraryLoader"] }
+windows = { workspace = true, optional = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D12",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+] }
+
+# The engine's facade conversions and the two translators' comparison, which the seeded corpora
+# of the contracts go through. It links this crate's library, which a test binary then holds
+# beside the crate under test.
+[dev-dependencies]
+kelvaroq-translator-bridge = { workspace = true, features = ["compare"] }
+
+# The build script digests the crate's code into the translator's fingerprint.
+[build-dependencies]
+blake3.workspace = true
+
+[features]
+# Builds D3D12 pipelines from emitted shaders to check that the host driver accepts them.
+host = ["dep:windows"]
+# Debugging aids: the loop limit and loop report switches, ray query site counters and
+# extra self-checks.
+diagnostics = []
+
+[lints]
+workspace = true

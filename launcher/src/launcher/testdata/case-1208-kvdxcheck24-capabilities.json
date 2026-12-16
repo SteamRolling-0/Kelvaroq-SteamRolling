@@ -1,0 +1,330 @@
+{
+  "base_fps": {
+    "judged": 36.8,
+    "last_minute": 36.8,
+    "run_average": 35.2,
+    "seconds": 69,
+    "stable_minute": null
+  },
+  "card": {
+    "tier": "rtx50",
+    "video_memory_mb": 15977
+  },
+  "driver_cache_views": {
+    "at_utc": "2026-12-08T12:52:02Z",
+    "checked": [
+      {
+        "at_s": 0.0,
+        "at_utc": "2026-12-08T12:51:02Z",
+        "files": [],
+        "when": "start"
+      },
+      {
+        "at_s": 0.3,
+        "at_utc": "2026-12-08T12:51:02Z",
+        "files": [
+          {
+            "bytes": 65536,
+            "kind": "nvph",
+            "mapped_mb": 1,
+            "name": "1c68a91c415ef499.nvph"
+          }
+        ],
+        "when": "device"
+      },
+      {
+        "at_s": 60.7,
+        "at_utc": "2026-12-08T12:52:02Z",
+        "files": [
+          {
+            "bytes": 17179869184,
+            "kind": "nvph",
+            "mapped_mb": 16384,
+            "name": "0002a91c415ef499.nvph"
+          },
+          {
+            "bytes": 65536,
+            "kind": "nvph",
+            "mapped_mb": 1,
+            "name": "1c68a91c415ef499.nvph"
+          }
+        ],
+        "when": "later"
+      }
+    ],
+    "dir": "%LOCALAPPDATA%\\NVIDIA\\DXCache",
+    "files": [
+      {
+        "bytes": 17179869184,
+        "kind": "nvph",
+        "mapped_mb": 16384,
+        "name": "0002a91c415ef499.nvph"
+      },
+      {
+        "bytes": 65536,
+        "kind": "nvph",
+        "mapped_mb": 1,
+        "name": "1c68a91c415ef499.nvph"
+      }
+    ]
+  },
+  "format": "kelvaroq-capabilities",
+  "frame_generation": {
+    "engine_choice": "dlss",
+    "generators": {
+      "dlss": {
+        "available": true,
+        "most": "6x",
+        "multipliers": {
+          "2x": {
+            "accepted": true,
+            "reason": null,
+            "warning": true,
+            "warnings": [
+              "low_base_fps"
+            ]
+          },
+          "3x": {
+            "accepted": true,
+            "reason": null,
+            "warning": true,
+            "warnings": [
+              "low_base_fps"
+            ]
+          },
+          "4x": {
+            "accepted": true,
+            "reason": null,
+            "warning": true,
+            "warnings": [
+              "low_base_fps"
+            ]
+          },
+          "6x": {
+            "accepted": true,
+            "reason": null,
+            "warning": true,
+            "warnings": [
+              "low_base_fps"
+            ]
+          },
+          "8x": {
+            "accepted": false,
+            "reason": "DLSS offers at most 6x on this card",
+            "warning": false,
+            "warnings": []
+          },
+          "dynamic": {
+            "accepted": true,
+            "reason": null,
+            "warning": true,
+            "warnings": [
+              "low_base_fps"
+            ]
+          }
+        },
+        "reason": null,
+        "reason_id": null,
+        "runtime_max_generated": 5,
+        "versions": null
+      },
+      "fsr": {
+        "available": true,
+        "most": "2x",
+        "multipliers": {
+          "2x": {
+            "accepted": true,
+            "reason": null,
+            "warning": true,
+            "warnings": [
+              "low_base_fps"
+            ]
+          },
+          "3x": {
+            "accepted": false,
+            "reason": "FSR offers at most 2x on this card",
+            "warning": false,
+            "warnings": []
+          },
+          "4x": {
+            "accepted": false,
+            "reason": "FSR offers at most 2x on this card",
+            "warning": false,
+            "warnings": []
+          },
+          "6x": {
+            "accepted": false,
+            "reason": "FSR offers at most 2x on this card",
+            "warning": false,
+            "warnings": []
+          },
+          "8x": {
+            "accepted": false,
+            "reason": "FSR offers at most 2x on this card",
+            "warning": false,
+            "warnings": []
+          },
+          "dynamic": {
+            "accepted": false,
+            "reason": "dynamic needs 3x or more, and FSR offers 2x on this card",
+            "warning": false,
+            "warnings": []
+          }
+        },
+        "reason": null,
+        "reason_id": null,
+        "runtime_max_generated": null,
+        "versions": [
+          "3.1.6"
+        ]
+      }
+    },
+    "reflex_forced": true,
+    "running": null
+  },
+  "mfg_unlocker": {
+    "loaded": false,
+    "most": null,
+    "reason": "an RTX 50 runs multi frame generation natively: nothing to unlock",
+    "reason_id": "rtx50_native",
+    "setting": true,
+    "tier": "rtx50",
+    "version": null
+  },
+  "os": {
+    "agility": {
+      "loaded": true,
+      "requested": 620
+    },
+    "build": 26300,
+    "checks": {
+      "byte_offset_views": true,
+      "d3d12_device": true,
+      "enhanced_barriers": true,
+      "gpu_upload_heap": true,
+      "hags": true,
+      "heap_from_address": true,
+      "media_foundation": true,
+      "mesh_shaders": true,
+      "placeholder_memory": true,
+      "raytracing_1_1": true,
+      "resource_binding_tier_3": true,
+      "shader_model_6_6": true,
+      "tearing": true,
+      "tiled_resources": true
+    },
+    "edition": "Professional",
+    "hags": {
+      "enabled": true,
+      "supported": true
+    },
+    "hags_enabled": true,
+    "minimum": "19041.789",
+    "missing": [],
+    "missing_imports": [],
+    "n_edition": false,
+    "release": "26H2",
+    "revision": 9974,
+    "supported": true,
+    "unsupported": false,
+    "unsupported_reason": null,
+    "windows11": true
+  },
+  "title_own": {
+    "console": "series-x",
+    "values": {
+      "alpha_transmission": "high",
+      "async_compute_enabled": "on",
+      "bvh_quality": "high",
+      "damage_models_enabled": "on",
+      "decal_quality": "high",
+      "decoration_resolution_shift": "0",
+      "deepsurface_quality": "high",
+      "desired_fps": "30",
+      "directional_screen_space_shadow_quality": "0",
+      "directional_shadow_quality": "high",
+      "frame_rate": "30",
+      "fur_display_quality": "medium",
+      "gamma": "15",
+      "global_illumination_quality": "medium",
+      "graphics_quality_preset": "0",
+      "grass_lod": "1",
+      "hair_gpu_memory_budget": "high",
+      "hair_simulation_quality": "high",
+      "imposter_quality": "medium",
+      "lens_flares_screen_res_div_exponent": "2",
+      "lighting_quality": "medium",
+      "local_shadow_quality": "high",
+      "lod_scale": "1",
+      "manual_mip_bias": "0",
+      "map_msaa": "off",
+      "max_tex_upgrades_per_frame": "5",
+      "mirror_quality": "high",
+      "motion_blur": "on",
+      "motion_blur_limit": "16",
+      "motion_blur_scale": "1",
+      "particle_quality": "medium",
+      "ped_max_texture_quality": "ultra",
+      "ped_prop_max_texture_quality": "ultra",
+      "pom_quality": "medium",
+      "reflection_quality": "low",
+      "resolution": "3840x2160",
+      "rt_directional_shadows": "low",
+      "rt_dynamic_shadows": "on",
+      "rt_local_shadows": "low",
+      "rt_lod_light_shadows": "off",
+      "scaling_mode": "1/1",
+      "shadow_alpha_shadow_quality": "medium",
+      "shadow_alpha_tinted_shadows": "on",
+      "shadow_grass_shadows": "medium",
+      "shadow_long_shadows": "off",
+      "shadow_particle_shadows": "on",
+      "shadow_soft_shadows": "high",
+      "sharpen_intensity": "1",
+      "small_cull_threshold": "1",
+      "ssro_sample_count": "2",
+      "subsurface_scatter_quality": "medium",
+      "sync_interval": "2",
+      "taa": "2",
+      "tessellation": "high",
+      "tex_lod_scale_buildings": "1",
+      "tex_lod_scale_global": "1",
+      "tex_lod_scale_hd": "1",
+      "tex_lod_scale_lod": "2",
+      "tex_lod_scale_mat_high": "0.25",
+      "tex_lod_scale_mat_low": "1",
+      "tex_lod_scale_mat_med": "0.5",
+      "tex_lod_scale_objects": "1",
+      "tex_lod_scale_orphan_hd": "1",
+      "tex_lod_scale_slod1": "4",
+      "tex_lod_scale_slod2": "8",
+      "tex_lod_scale_slod3": "16",
+      "tex_lod_scale_slod4": "32",
+      "texture_quality": "high",
+      "texture_streaming_quality": "medium",
+      "timecycle_quality": "medium",
+      "transfer_queues_enabled": "on",
+      "tree_quality": "medium",
+      "tree_tessellation_enabled": "off",
+      "vehicle_hd_count": "2",
+      "vehicle_lod_bias": "0",
+      "vehicle_max_texture_quality": "ultra",
+      "volumetrics_lighting_quality": "medium",
+      "volumetrics_quality": "4",
+      "volumetrics_raymarch_resolution_unclamped": "off",
+      "vrs_enabled": "off",
+      "water_lighting_quality": "high",
+      "water_quality": "4",
+      "water_reflection_res_x": "512",
+      "water_reflection_res_y": "256",
+      "water_reflection_ssr": "on",
+      "water_simulation_quality": "high",
+      "water_surface_wave_sim_quality": "high",
+      "water_tessellation_quality": "low",
+      "weapon_max_texture_quality": "medium",
+      "world_height_shadow_quality": "0"
+    }
+  },
+  "updated_at": "2026-12-08T12:59:25Z",
+  "version": 1
+}

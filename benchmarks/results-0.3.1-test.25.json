@@ -1,0 +1,1253 @@
+{
+ "version": "0.3.1-test.25",
+ "benchmark_runs": [
+  {
+   "run": 1,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "quality",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 2560,
+    "output_height": 1440,
+    "mfg_unlocker": false
+   },
+   "output": {
+    "width": 2560,
+    "height": 1440,
+    "mode": "borderless"
+   },
+   "render_settings": {
+    "dlss_mode": "quality",
+    "dlss_preset": "l",
+    "frame_generation": "off",
+    "frame_generator": "dlss",
+    "frame_rate_cap": 30,
+    "quality": "balanced",
+    "ray_tracing_mode": "dxr",
+    "reflex": "boost",
+    "sharpen": 0,
+    "upscaler": "dlss"
+   },
+   "title_settings": {
+    "frame_rate": "60",
+    "resolution": "2560x1440",
+    "taa": "0",
+    "volumetrics_quality": "low",
+    "water_reflection_res_x": "1024",
+    "water_reflection_res_y": "512"
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 30.09,
+     "p50_ms": 33.61,
+     "p95_ms": 40.98,
+     "p99_ms": 43.43,
+     "generated_fps": 0,
+     "over_100ms": 3
+    },
+    "fps_of_zones": 29.96,
+    "zones": [
+     {
+      "fps": 38.36,
+      "p50_ms": 26.04,
+      "p95_ms": 29.81,
+      "p99_ms": 32.01,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 25.79,
+      "p50_ms": 38.64,
+      "p95_ms": 42.61,
+      "p99_ms": 44.56,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 28.38,
+      "p50_ms": 34.98,
+      "p95_ms": 39.21,
+      "p99_ms": 41.72,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 25.92,
+      "p50_ms": 38.29,
+      "p95_ms": 42.54,
+      "p99_ms": 45.94,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 31.37,
+      "p50_ms": 31.87,
+      "p95_ms": 35.28,
+      "p99_ms": 37.18,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 0,
+    "pipelines_first_draw_ms": 0,
+    "pipelines": {
+     "total": {
+      "made": 0,
+      "made_by_title_threads": 0,
+      "loaded": 0,
+      "compiled": 0,
+      "compiled_compute": 0,
+      "compiled_graphics": 0,
+      "compiled_mesh": 0,
+      "compiled_ms": 0,
+      "compiled_max_ms": 0,
+      "title_waits": 0,
+      "title_wait_ms": 0,
+      "title_wait_max_ms": 0,
+      "queued_at_end": 0,
+      "render_width": 1706,
+      "render_height": 960,
+      "render_least_width": 1706,
+      "render_most_width": 1706,
+      "render_moved": false
+     },
+     "zones": [
+      {
+       "zone": 1,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 2,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 3,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 4,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 5,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "run": 2,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 2060",
+    "vram_mb": 12061,
+    "driver": "32.0.16.1088"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 5700",
+    "cores": 8,
+    "threads": 16,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 16235
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 1920,
+    "height": 1080,
+    "refresh_hz": 100
+   },
+   "settings": {
+    "console": "series-s",
+    "upscaler": "dlss",
+    "upscaler_mode": "dlaa",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 1920,
+    "output_height": 1080,
+    "mfg_unlocker": false
+   },
+   "output": {
+    "width": 1920,
+    "height": 1080,
+    "mode": "borderless"
+   },
+   "render_settings": {
+    "alias_share": "off",
+    "dlss_mode": "dlaa",
+    "frame_generation": "off",
+    "frame_rate_cap": 30,
+    "lod_bias": "off",
+    "quality": "balanced",
+    "ray_tracing_mode": "dxr",
+    "reflex": "on",
+    "sharpen": 0.4,
+    "texture_detail": 0,
+    "upscaler": "dlss",
+    "vram_limit_mb": 12288
+   },
+   "title_settings": {
+    "directional_shadow_quality": "medium",
+    "frame_rate": "60",
+    "hair_gpu_memory_budget": "low",
+    "hair_simulation_quality": "low",
+    "local_shadow_quality": "low",
+    "motion_blur": "on",
+    "resolution": "1920x1080",
+    "taa": "2"
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 14.2,
+     "p50_ms": 70.63,
+     "p95_ms": 81.46,
+     "p99_ms": 109.47,
+     "generated_fps": 0,
+     "over_100ms": 57
+    },
+    "fps_of_zones": 14.2,
+    "zones": [
+     {
+      "fps": 16.51,
+      "p50_ms": 60.29,
+      "p95_ms": 68.58,
+      "p99_ms": 76.43,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 13.32,
+      "p50_ms": 73.6,
+      "p95_ms": 84.7,
+      "p99_ms": 125.03,
+      "generated_fps": 0,
+      "over_100ms": 23
+     },
+     {
+      "fps": 13.38,
+      "p50_ms": 73.66,
+      "p95_ms": 81.75,
+      "p99_ms": 109.47,
+      "generated_fps": 0,
+      "over_100ms": 13
+     },
+     {
+      "fps": 14.08,
+      "p50_ms": 70.63,
+      "p95_ms": 77.02,
+      "p99_ms": 100.92,
+      "generated_fps": 0,
+      "over_100ms": 9
+     },
+     {
+      "fps": 13.69,
+      "p50_ms": 71.86,
+      "p95_ms": 82.44,
+      "p99_ms": 101.98,
+      "generated_fps": 0,
+      "over_100ms": 10
+     }
+    ],
+    "pipelines_first_draw": 1,
+    "pipelines_first_draw_ms": 23.6,
+    "pipelines": {
+     "total": {
+      "made": 1,
+      "made_by_title_threads": 0,
+      "loaded": 1,
+      "compiled": 0,
+      "compiled_compute": 0,
+      "compiled_graphics": 0,
+      "compiled_mesh": 0,
+      "compiled_ms": 0,
+      "compiled_max_ms": 0,
+      "title_waits": 2,
+      "title_wait_ms": 7.38,
+      "title_wait_max_ms": 3.93,
+      "queued_at_end": 0,
+      "render_width": 1920,
+      "render_height": 1080,
+      "render_least_width": 1920,
+      "render_most_width": 1920,
+      "render_moved": false
+     },
+     "zones": [
+      {
+       "zone": 1,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 2,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 3,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 4,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 5,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      }
+     ]
+    }
+   },
+   "problems": [
+    "black_zones"
+   ]
+  },
+  {
+   "run": 3,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4080 SUPER",
+    "vram_mb": 16045,
+    "driver": "32.0.16.1742"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31801
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 1920,
+    "height": 1080,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 1920,
+    "output_height": 1080,
+    "mfg_unlocker": true
+   },
+   "output": {
+    "width": 1920,
+    "height": 1080,
+    "mode": "borderless"
+   },
+   "render_settings": {
+    "dlss_mode": "performance",
+    "frame_generator": "dlss",
+    "frame_rate_cap": 30,
+    "quality": "balanced",
+    "ray_tracing_mode": "dxr",
+    "reflex": "on",
+    "texture_detail": 0,
+    "upscaler": "dlss"
+   },
+   "title_settings": {
+    "frame_rate": "60",
+    "resolution": "default"
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 35.36,
+     "p50_ms": 28.15,
+     "p95_ms": 32.6,
+     "p99_ms": 36.46,
+     "generated_fps": 35.35,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 35.36,
+    "zones": [
+     {
+      "fps": 39.09,
+      "p50_ms": 25.58,
+      "p95_ms": 28.94,
+      "p99_ms": 31.26,
+      "generated_fps": 39.06,
+      "over_100ms": 0
+     },
+     {
+      "fps": 34.33,
+      "p50_ms": 28.83,
+      "p95_ms": 33.16,
+      "p99_ms": 39.04,
+      "generated_fps": 34.34,
+      "over_100ms": 0
+     },
+     {
+      "fps": 33.09,
+      "p50_ms": 29.94,
+      "p95_ms": 33.6,
+      "p99_ms": 37.95,
+      "generated_fps": 33.1,
+      "over_100ms": 0
+     },
+     {
+      "fps": 35.65,
+      "p50_ms": 27.92,
+      "p95_ms": 30.24,
+      "p99_ms": 35.84,
+      "generated_fps": 35.66,
+      "over_100ms": 0
+     },
+     {
+      "fps": 34.66,
+      "p50_ms": 28.75,
+      "p95_ms": 32.02,
+      "p99_ms": 34.96,
+      "generated_fps": 34.66,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 1,
+    "pipelines_first_draw_ms": 14.4,
+    "pipelines": {
+     "total": {
+      "made": 1,
+      "made_by_title_threads": 0,
+      "loaded": 1,
+      "compiled": 0,
+      "compiled_compute": 0,
+      "compiled_graphics": 0,
+      "compiled_mesh": 0,
+      "compiled_ms": 0,
+      "compiled_max_ms": 0,
+      "title_waits": 2,
+      "title_wait_ms": 41.08,
+      "title_wait_max_ms": 20.65,
+      "queued_at_end": 0,
+      "render_width": 1920,
+      "render_height": 1080,
+      "render_least_width": 1920,
+      "render_most_width": 1920,
+      "render_moved": false
+     },
+     "zones": [
+      {
+       "zone": 1,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 2,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 3,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 4,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      },
+      {
+       "zone": 5,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1920,
+       "render_height": 1080,
+       "render_least_width": 1920,
+       "render_most_width": 1920,
+       "render_moved": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "run": 4,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "amd",
+    "name": "AMD Radeon RX 6600",
+    "vram_mb": 8146,
+    "driver": "32.0.21045.29003"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 5 7500F 6-Core Processor",
+    "cores": 6,
+    "threads": 12,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32373
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 1920,
+    "height": 1080,
+    "refresh_hz": 60
+   },
+   "settings": {
+    "console": "series-s",
+    "upscaler": "fsr",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 1920,
+    "output_height": 1080,
+    "mfg_unlocker": false
+   },
+   "output": {
+    "width": 1920,
+    "height": 1080,
+    "mode": "borderless"
+   },
+   "render_settings": {
+    "dlss_mode": "performance",
+    "frame_generation": "off",
+    "frame_rate_cap": 30,
+    "quality": "balanced",
+    "ray_tracing_mode": "dxr",
+    "reflex": "off",
+    "texture_detail": 0,
+    "upscaler": "fsr"
+   },
+   "title_settings": {
+    "frame_rate": "30"
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 24.86,
+     "p50_ms": 40.93,
+     "p95_ms": 46.9,
+     "p99_ms": 51.62,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 24.81,
+    "zones": [
+     {
+      "fps": 30,
+      "p50_ms": 33.33,
+      "p95_ms": 34.04,
+      "p99_ms": 34.49,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 22.44,
+      "p50_ms": 45.26,
+      "p95_ms": 48.68,
+      "p99_ms": 61.32,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 23.69,
+      "p50_ms": 42.11,
+      "p95_ms": 45.74,
+      "p99_ms": 54.41,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 23.06,
+      "p50_ms": 43.14,
+      "p95_ms": 46.37,
+      "p99_ms": 59.82,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 24.85,
+      "p50_ms": 40.08,
+      "p95_ms": 42.77,
+      "p99_ms": 47.96,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 0,
+    "pipelines_first_draw_ms": 0,
+    "pipelines": {
+     "total": {
+      "made": 0,
+      "made_by_title_threads": 0,
+      "loaded": 0,
+      "compiled": 0,
+      "compiled_compute": 0,
+      "compiled_graphics": 0,
+      "compiled_mesh": 0,
+      "compiled_ms": 0,
+      "compiled_max_ms": 0,
+      "title_waits": 0,
+      "title_wait_ms": 0,
+      "title_wait_max_ms": 0,
+      "queued_at_end": 0,
+      "render_width": 960,
+      "render_height": 540,
+      "render_least_width": 960,
+      "render_most_width": 960,
+      "render_moved": false
+     },
+     "zones": [
+      {
+       "zone": 1,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 960,
+       "render_height": 540,
+       "render_least_width": 960,
+       "render_most_width": 960,
+       "render_moved": false
+      },
+      {
+       "zone": 2,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 960,
+       "render_height": 540,
+       "render_least_width": 960,
+       "render_most_width": 960,
+       "render_moved": false
+      },
+      {
+       "zone": 3,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 960,
+       "render_height": 540,
+       "render_least_width": 960,
+       "render_most_width": 960,
+       "render_moved": false
+      },
+      {
+       "zone": 4,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 960,
+       "render_height": 540,
+       "render_least_width": 960,
+       "render_most_width": 960,
+       "render_moved": false
+      },
+      {
+       "zone": 5,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 960,
+       "render_height": 540,
+       "render_least_width": 960,
+       "render_most_width": 960,
+       "render_moved": false
+      }
+     ]
+    }
+   },
+   "problems": [
+    "flicker"
+   ]
+  },
+  {
+   "run": 5,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "quality",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 2560,
+    "output_height": 1440,
+    "mfg_unlocker": false
+   },
+   "output": {
+    "width": 2560,
+    "height": 1440,
+    "mode": "borderless"
+   },
+   "render_settings": {
+    "dlss_mode": "quality",
+    "dlss_preset": "l",
+    "frame_generation": "off",
+    "frame_generator": "dlss",
+    "frame_rate_cap": 30,
+    "quality": "balanced",
+    "ray_tracing_mode": "dxr",
+    "reflex": "boost",
+    "sharpen": 0,
+    "upscaler": "dlss"
+   },
+   "title_settings": {
+    "frame_rate": "60",
+    "resolution": "2560x1440",
+    "taa": "0",
+    "volumetrics_quality": "low",
+    "water_reflection_res_x": "1024",
+    "water_reflection_res_y": "512"
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 30.28,
+     "p50_ms": 33.38,
+     "p95_ms": 41.07,
+     "p99_ms": 44.31,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 30.15,
+    "zones": [
+     {
+      "fps": 38.83,
+      "p50_ms": 25.77,
+      "p95_ms": 30.15,
+      "p99_ms": 32.7,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 25.85,
+      "p50_ms": 38.41,
+      "p95_ms": 43.13,
+      "p99_ms": 46.87,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 28.58,
+      "p50_ms": 34.69,
+      "p95_ms": 39.25,
+      "p99_ms": 41.25,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 25.82,
+      "p50_ms": 38.34,
+      "p95_ms": 42.84,
+      "p99_ms": 47.6,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 31.66,
+      "p50_ms": 31.44,
+      "p95_ms": 35.12,
+      "p99_ms": 37.5,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 0,
+    "pipelines_first_draw_ms": 0,
+    "pipelines": {
+     "total": {
+      "made": 0,
+      "made_by_title_threads": 0,
+      "loaded": 0,
+      "compiled": 0,
+      "compiled_compute": 0,
+      "compiled_graphics": 0,
+      "compiled_mesh": 0,
+      "compiled_ms": 0,
+      "compiled_max_ms": 0,
+      "title_waits": 0,
+      "title_wait_ms": 0,
+      "title_wait_max_ms": 0,
+      "queued_at_end": 0,
+      "render_width": 1706,
+      "render_height": 960,
+      "render_least_width": 1706,
+      "render_most_width": 1706,
+      "render_moved": false
+     },
+     "zones": [
+      {
+       "zone": 1,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 2,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 3,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 4,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      },
+      {
+       "zone": 5,
+       "made": 0,
+       "made_by_title_threads": 0,
+       "loaded": 0,
+       "compiled": 0,
+       "compiled_compute": 0,
+       "compiled_graphics": 0,
+       "compiled_mesh": 0,
+       "compiled_ms": 0,
+       "compiled_max_ms": 0,
+       "title_waits": 0,
+       "title_wait_ms": 0,
+       "title_wait_max_ms": 0,
+       "queued_at_end": 0,
+       "render_width": 1706,
+       "render_height": 960,
+       "render_least_width": 1706,
+       "render_most_width": 1706,
+       "render_moved": false
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "measured_sessions": []
+}

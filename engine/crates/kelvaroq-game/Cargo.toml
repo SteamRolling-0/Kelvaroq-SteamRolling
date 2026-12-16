@@ -1,0 +1,19 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-game"
+description = "What only this title needs: its file containers, the builds Kelvaroq knows, its code patches and settings."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+kelvaroq-formats.workspace = true
+memchr.workspace = true
+zlib-rs.workspace = true
+
+[lints]
+workspace = true

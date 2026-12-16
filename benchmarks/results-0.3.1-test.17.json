@@ -1,0 +1,774 @@
+{
+ "version": "0.3.1-test.17",
+ "benchmark_runs": [
+  {
+   "run": 1,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 29.95,
+     "p50_ms": 33,
+     "p95_ms": 42.14,
+     "p99_ms": 45.56,
+     "generated_fps": 0,
+     "over_100ms": 4
+    },
+    "fps_of_zones": 29.86,
+    "zones": [
+     {
+      "fps": 36.62,
+      "p50_ms": 27.15,
+      "p95_ms": 32.16,
+      "p99_ms": 35.22,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 24.6,
+      "p50_ms": 40.33,
+      "p95_ms": 45.29,
+      "p99_ms": 48.1,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 28.27,
+      "p50_ms": 35.23,
+      "p95_ms": 39.61,
+      "p99_ms": 41.71,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 27.05,
+      "p50_ms": 36.75,
+      "p95_ms": 41.33,
+      "p99_ms": 45.03,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 32.76,
+      "p50_ms": 30.43,
+      "p95_ms": 33.96,
+      "p99_ms": 36.92,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 12,
+    "pipelines_first_draw_ms": 1347.3
+   }
+  },
+  {
+   "run": 2,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA Quadro RTX 4000",
+    "vram_mb": 7995,
+    "driver": "32.0.15.9716"
+   },
+   "cpu": {
+    "name": "Intel(R) Xeon(R) W-2265 CPU @ 3.50GHz",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32482
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-s",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "2x",
+    "frame_generator": "fsr",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 20.27,
+     "p50_ms": 49.2,
+     "p95_ms": 58.44,
+     "p99_ms": 76.36,
+     "generated_fps": 20.27,
+     "over_100ms": 21
+    },
+    "fps_of_zones": 20.25,
+    "zones": [
+     {
+      "fps": 22.99,
+      "p50_ms": 43.65,
+      "p95_ms": 51.01,
+      "p99_ms": 63.54,
+      "generated_fps": 22.99,
+      "over_100ms": 2
+     },
+     {
+      "fps": 20.43,
+      "p50_ms": 48.38,
+      "p95_ms": 56.6,
+      "p99_ms": 79.82,
+      "generated_fps": 20.43,
+      "over_100ms": 4
+     },
+     {
+      "fps": 18.9,
+      "p50_ms": 52.17,
+      "p95_ms": 60.28,
+      "p99_ms": 83.2,
+      "generated_fps": 18.9,
+      "over_100ms": 6
+     },
+     {
+      "fps": 19.59,
+      "p50_ms": 50.68,
+      "p95_ms": 57.35,
+      "p99_ms": 75.15,
+      "generated_fps": 19.59,
+      "over_100ms": 5
+     },
+     {
+      "fps": 19.36,
+      "p50_ms": 51.39,
+      "p95_ms": 59.35,
+      "p99_ms": 82.56,
+      "generated_fps": 19.36,
+      "over_100ms": 4
+     }
+    ],
+    "pipelines_first_draw": 5,
+    "pipelines_first_draw_ms": 1337.3
+   }
+  },
+  {
+   "run": 3,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4060 Ti",
+    "vram_mb": 7949,
+    "driver": "32.0.16.1088"
+   },
+   "cpu": {
+    "name": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+    "cores": 6,
+    "threads": 12,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 16304
+   },
+   "windows": {
+    "version": "22H2",
+    "build": 22621
+   },
+   "display": {
+    "width": 1920,
+    "height": 1080,
+    "refresh_hz": 100
+   },
+   "settings": {
+    "console": "series-s",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 22.87,
+     "p50_ms": 42.68,
+     "p95_ms": 57.47,
+     "p99_ms": 75.76,
+     "generated_fps": 22.87,
+     "over_100ms": 8
+    },
+    "fps_of_zones": 22.79,
+    "zones": [
+     {
+      "fps": 27.38,
+      "p50_ms": 35.98,
+      "p95_ms": 43.51,
+      "p99_ms": 47.77,
+      "generated_fps": 27.37,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.82,
+      "p50_ms": 49.76,
+      "p95_ms": 62.69,
+      "p99_ms": 78.56,
+      "generated_fps": 19.82,
+      "over_100ms": 1
+     },
+     {
+      "fps": 20.56,
+      "p50_ms": 47.84,
+      "p95_ms": 59.34,
+      "p99_ms": 74.72,
+      "generated_fps": 20.56,
+      "over_100ms": 1
+     },
+     {
+      "fps": 20.02,
+      "p50_ms": 49.1,
+      "p95_ms": 70.42,
+      "p99_ms": 86.94,
+      "generated_fps": 20.02,
+      "over_100ms": 4
+     },
+     {
+      "fps": 26.16,
+      "p50_ms": 37.73,
+      "p95_ms": 43.23,
+      "p99_ms": 54.03,
+      "generated_fps": 26.16,
+      "over_100ms": 2
+     }
+    ],
+    "pipelines_first_draw": 2,
+    "pipelines_first_draw_ms": 63.2
+   }
+  },
+  {
+   "run": 4,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "vram_mb": 16050,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "12th Gen Intel(R) Core(TM) i5-12400F",
+    "cores": 6,
+    "threads": 12,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32581
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "balanced",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 18.83,
+     "p50_ms": 52.1,
+     "p95_ms": 64.03,
+     "p99_ms": 86.95,
+     "generated_fps": 18.83,
+     "over_100ms": 20
+    },
+    "fps_of_zones": 18.84,
+    "zones": [
+     {
+      "fps": 20.83,
+      "p50_ms": 48.03,
+      "p95_ms": 55.93,
+      "p99_ms": 78.45,
+      "generated_fps": 20.83,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.41,
+      "p50_ms": 53.2,
+      "p95_ms": 67.07,
+      "p99_ms": 85.74,
+      "generated_fps": 18.4,
+      "over_100ms": 5
+     },
+     {
+      "fps": 18.43,
+      "p50_ms": 53.65,
+      "p95_ms": 63.05,
+      "p99_ms": 75,
+      "generated_fps": 18.43,
+      "over_100ms": 4
+     },
+     {
+      "fps": 18.86,
+      "p50_ms": 51.8,
+      "p95_ms": 66.53,
+      "p99_ms": 87.38,
+      "generated_fps": 18.86,
+      "over_100ms": 5
+     },
+     {
+      "fps": 17.64,
+      "p50_ms": 56.79,
+      "p95_ms": 64.11,
+      "p99_ms": 92.49,
+      "generated_fps": 17.64,
+      "over_100ms": 6
+     }
+    ],
+    "pipelines_first_draw": 30,
+    "pipelines_first_draw_ms": 589.1
+   }
+  },
+  {
+   "run": 5,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4060 Ti",
+    "vram_mb": 7949,
+    "driver": "32.0.16.1088"
+   },
+   "cpu": {
+    "name": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+    "cores": 6,
+    "threads": 12,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 16304
+   },
+   "windows": {
+    "version": "22H2",
+    "build": 22621
+   },
+   "display": {
+    "width": 1920,
+    "height": 1080,
+    "refresh_hz": 100
+   },
+   "settings": {
+    "console": "series-s",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.9,
+     "p50_ms": 43.93,
+     "p95_ms": 62.76,
+     "p99_ms": 81.14,
+     "generated_fps": 21.79,
+     "over_100ms": 12
+    },
+    "fps_of_zones": 21.81,
+    "zones": [
+     {
+      "fps": 27,
+      "p50_ms": 36.3,
+      "p95_ms": 46.25,
+      "p99_ms": 58.25,
+      "generated_fps": 26.41,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.3,
+      "p50_ms": 53.51,
+      "p95_ms": 67.89,
+      "p99_ms": 83.41,
+      "generated_fps": 18.3,
+      "over_100ms": 4
+     },
+     {
+      "fps": 19.86,
+      "p50_ms": 49.45,
+      "p95_ms": 64.32,
+      "p99_ms": 82.99,
+      "generated_fps": 19.88,
+      "over_100ms": 1
+     },
+     {
+      "fps": 18.6,
+      "p50_ms": 52.74,
+      "p95_ms": 76.92,
+      "p99_ms": 86.21,
+      "generated_fps": 18.61,
+      "over_100ms": 4
+     },
+     {
+      "fps": 25.27,
+      "p50_ms": 38.92,
+      "p95_ms": 45.12,
+      "p99_ms": 56.72,
+      "generated_fps": 25.27,
+      "over_100ms": 3
+     }
+    ],
+    "pipelines_first_draw": 10,
+    "pipelines_first_draw_ms": 1768.7
+   }
+  },
+  {
+   "run": 6,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-s",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 32.36,
+     "p50_ms": 29.98,
+     "p95_ms": 38.62,
+     "p99_ms": 41.36,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 32.25,
+    "zones": [
+     {
+      "fps": 40.11,
+      "p50_ms": 24.92,
+      "p95_ms": 27.72,
+      "p99_ms": 28.84,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 27.05,
+      "p50_ms": 36.82,
+      "p95_ms": 41.17,
+      "p99_ms": 43.17,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 30.67,
+      "p50_ms": 32.83,
+      "p95_ms": 37.37,
+      "p99_ms": 39.15,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 28.65,
+      "p50_ms": 34.85,
+      "p95_ms": 38.81,
+      "p99_ms": 40.79,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 34.78,
+      "p50_ms": 28.6,
+      "p95_ms": 30.9,
+      "p99_ms": 35.95,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 3,
+    "pipelines_first_draw_ms": 96.2
+   }
+  },
+  {
+   "run": 7,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4090",
+    "vram_mb": 24138,
+    "driver": "32.0.16.1714"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 7950X 16-Core Processor",
+    "cores": 16,
+    "threads": 32,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 31860
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 240
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 33.12,
+     "p50_ms": 29.8,
+     "p95_ms": 38.67,
+     "p99_ms": 43.43,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 33.1,
+    "zones": [
+     {
+      "fps": 36.74,
+      "p50_ms": 26.98,
+      "p95_ms": 33.86,
+      "p99_ms": 38.43,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 28.88,
+      "p50_ms": 33.83,
+      "p95_ms": 43.38,
+      "p99_ms": 48.95,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 33.49,
+      "p50_ms": 29.76,
+      "p95_ms": 37.15,
+      "p99_ms": 39.98,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 32.24,
+      "p50_ms": 30.99,
+      "p95_ms": 36.87,
+      "p99_ms": 40.57,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 34.14,
+      "p50_ms": 29.29,
+      "p95_ms": 34.51,
+      "p99_ms": 38.04,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 2,
+    "pipelines_first_draw_ms": 32.7
+   }
+  },
+  {
+   "run": 8,
+   "date": "2026-12-07",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mb": 15995,
+    "driver": "32.0.16.2147"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 9 5900X 12-Core Processor",
+    "cores": 12,
+    "threads": 24,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 32692
+   },
+   "windows": {
+    "version": "25H2",
+    "build": 26200
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 59
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "2x",
+    "frame_generator": "dlss",
+    "frame_multiplier": 2,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 27.78,
+     "p50_ms": 35.89,
+     "p95_ms": 45.11,
+     "p99_ms": 51.39,
+     "generated_fps": 27.78,
+     "over_100ms": 18
+    },
+    "fps_of_zones": 27.7,
+    "zones": [
+     {
+      "fps": 34.3,
+      "p50_ms": 29.24,
+      "p95_ms": 35.59,
+      "p99_ms": 39.91,
+      "generated_fps": 34.3,
+      "over_100ms": 1
+     },
+     {
+      "fps": 23.67,
+      "p50_ms": 41.22,
+      "p95_ms": 48.32,
+      "p99_ms": 64.8,
+      "generated_fps": 23.66,
+      "over_100ms": 6
+     },
+     {
+      "fps": 26.82,
+      "p50_ms": 36.68,
+      "p95_ms": 43.12,
+      "p99_ms": 49.93,
+      "generated_fps": 26.82,
+      "over_100ms": 3
+     },
+     {
+      "fps": 25.08,
+      "p50_ms": 39.23,
+      "p95_ms": 46.1,
+      "p99_ms": 56.41,
+      "generated_fps": 25.08,
+      "over_100ms": 7
+     },
+     {
+      "fps": 28.62,
+      "p50_ms": 34.27,
+      "p95_ms": 41.92,
+      "p99_ms": 47.83,
+      "generated_fps": 28.63,
+      "over_100ms": 1
+     }
+    ],
+    "pipelines_first_draw": 9,
+    "pipelines_first_draw_ms": 1470.8
+   }
+  }
+ ],
+ "measured_sessions": []
+}

@@ -1,0 +1,1 @@
+Supplement to SOURCE.txt. This package also includes the AMD-signed amd_fidelityfx_denoiser_dx12.dll 1.2.1.4555 from the same SDK 2.4.0 signedbin folder. See the MIT section of LICENSE-FidelityFX.txt.

@@ -1,0 +1,50 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-telemetry"
+description = "The engine's measurements: Tracy zones, frames, plots, messages and GPU timelines (compiled out unless the `tracy` feature is on), the frame file, frame timing and the submission path's zones."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Log lines of the recorders, under the targets that measurement scripts match.
+tracing.workspace = true
+# Tracy 0.14.1 speaks the protocol of the profiler that reads our captures.
+# tracy-client 0.19.0 with tracy-client-sys 0.30.1 is the pair built on it
+# (TracyVersion.hpp in the sys crate). The sys crate is named only to hold
+# that pin: left to the client's range, it could resolve to an older Tracy.
+#
+# Client features: on, on demand (nothing is queued before a profiler
+# connects), listening on 127.0.0.1 only, announced to a local profiler.
+# Left out: system tracing, context switches, sampling, call stacks (they
+# need ETW), the crash handler (the loader owns exceptions) and code
+# transfer.
+tracy-client = { version = "=0.19.0", default-features = false, optional = true, features = [
+    "enable",
+    "ondemand",
+    "only-localhost",
+    "broadcast",
+] }
+tracy-client-sys = { version = "=0.30.1", default-features = false, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# Thread descriptions for Tracy, and the performance counter of the frame file.
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Performance", "Win32_System_Threading"] }
+
+[dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Threading"] }
+
+[features]
+# Makes the process a Tracy client (crate documentation in `src/lib.rs`).
+tracy = ["dep:tracy-client", "dep:tracy-client-sys"]
+# The place of recorders that only diagnostics builds use; no module needs it at present. The
+# `diagnostics` features of `kelvaroq-gpu` and `kelvaroq-engine` turn it on; a player build has
+# none of it.
+diag = []
+
+[lints]
+workspace = true

@@ -1,0 +1,1123 @@
+use super::recording::Recording;
+use super::*;
+use crate::host::vendor_profile::{self, Lever};
+use crate::submission::barriers::{GlobalBarrier, TextureBarrier};
+use crate::submission::record_workers;
+use std::collections::VecDeque;
+use std::panic::Location;
+use std::sync::{Arc, Condvar, MutexGuard};
+use windows::core::Interface;
+
+pub(crate) type Call = Box<dyn Fn(&ID3D12GraphicsCommandList7) + Send>;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Pipe {
+    Graphics,
+    Compute,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Arg {
+    Srv,
+    Cbv,
+    Uav,
+    Table,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Span {
+    from: u32,
+    count: u32,
+}
+
+pub(super) enum Command {
+    Heaps(Vec<Option<ID3D12DescriptorHeap>>),
+    InlineHeaps([Option<ID3D12DescriptorHeap>; 2], usize),
+    Root(Pipe, ID3D12RootSignature),
+    Pipeline(ID3D12PipelineState),
+    View(Pipe, Arg, u32, u64),
+    Constants(Pipe, u32, Span, u32),
+    Word(Pipe, u32, u32, u32),
+    Dispatch(u32, u32, u32),
+    Draw(u32, u32, u32, u32),
+    DrawIndexed(u32, u32, u32, i32, u32),
+    Mesh(u32, u32, u32),
+    Topology(i32),
+    VertexBuffers(u32, Span),
+    IndexBuffer(D3D12_INDEX_BUFFER_VIEW),
+    Viewports(Span),
+    Scissors(Span),
+    BlendFactor(Option<[f32; 4]>),
+    StencilRef(u32),
+    DepthBounds(f32, f32),
+    Global(GlobalBarrier),
+    Barriers(Box<Enhanced>),
+    Copy(ID3D12Resource, u64, ID3D12Resource, u64, u64),
+    Transition(ID3D12Resource, D3D12_RESOURCE_STATES, D3D12_RESOURCE_STATES),
+    Call(Call),
+}
+
+impl Command {
+    fn heaps(heaps: &[Option<ID3D12DescriptorHeap>], inline: bool) -> Self {
+        if inline && heaps.len() <= 2 {
+            let mut pair = [None, None];
+            pair[..heaps.len()].clone_from_slice(heaps);
+            Self::InlineHeaps(pair, heaps.len())
+        } else {
+            Self::Heaps(heaps.to_vec())
+        }
+    }
+
+    pub(super) fn work(&self) -> u8 {
+        use super::recording::work;
+        match self {
+            Command::Heaps(_)
+            | Command::InlineHeaps(..)
+            | Command::Root(..)
+            | Command::Pipeline(_)
+            | Command::View(..)
+            | Command::Constants(..)
+            | Command::Word(..)
+            | Command::Topology(_)
+            | Command::VertexBuffers(..)
+            | Command::IndexBuffer(_)
+            | Command::Viewports(_)
+            | Command::Scissors(_)
+            | Command::BlendFactor(_)
+            | Command::StencilRef(_)
+            | Command::DepthBounds(..) => 0,
+            Command::Dispatch(..) | Command::Draw(..) | Command::DrawIndexed(..) | Command::Mesh(..) => work::DRAW,
+            Command::Copy(..) => work::COPY,
+            Command::Global(_) | Command::Barriers(_) | Command::Transition(..) => work::BARRIER,
+            Command::Call(_) => work::OTHER,
+        }
+    }
+}
+
+pub(super) struct Enhanced {
+    globals: Vec<GlobalBarrier>,
+    textures: Vec<TextureBarrier>,
+    _pins: Vec<ID3D12Resource>,
+}
+
+unsafe impl Send for Enhanced {}
+
+impl Enhanced {
+    pub(super) fn new(globals: &[GlobalBarrier], textures: &[TextureBarrier]) -> Self {
+        let pins = textures
+            .iter()
+            .filter_map(|t| unsafe { ID3D12Resource::from_raw_borrowed(&t.resource) }.cloned())
+            .collect();
+        Self { globals: globals.to_vec(), textures: textures.to_vec(), _pins: pins }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Chunk {
+    commands: Vec<Command>,
+    data: Vec<u64>,
+}
+
+impl Chunk {
+    pub(super) fn stash<T: Copy>(&mut self, items: &[T]) -> Span {
+        const { assert!(align_of::<T>() <= 8) };
+        let from = self.data.len();
+        let bytes = size_of_val(items);
+        self.data.resize(from + bytes.div_ceil(8), 0);
+        unsafe {
+            std::ptr::copy_nonoverlapping(items.as_ptr().cast::<u8>(), self.data.as_mut_ptr().add(from).cast::<u8>(), bytes)
+        };
+        Span { from: from as u32, count: items.len() as u32 }
+    }
+
+    fn items<T: Copy>(&self, span: Span) -> &[T] {
+        unsafe { std::slice::from_raw_parts(self.data.as_ptr().add(span.from as usize).cast::<T>(), span.count as usize) }
+    }
+
+    fn issue(&self, list: &ID3D12GraphicsCommandList7) {
+        for command in &self.commands {
+            self.issue_one(command, list);
+        }
+    }
+
+    fn issue_one(&self, command: &Command, l: &ID3D12GraphicsCommandList7) {
+        use Command::*;
+        unsafe {
+            match command {
+                Heaps(heaps) => l.SetDescriptorHeaps(heaps),
+                InlineHeaps(heaps, n) => l.SetDescriptorHeaps(&heaps[..*n]),
+                Root(Pipe::Compute, root) => l.SetComputeRootSignature(root),
+                Root(Pipe::Graphics, root) => l.SetGraphicsRootSignature(root),
+                Pipeline(pso) => l.SetPipelineState(pso),
+                View(pipe, kind, p, v) => match (pipe, kind) {
+                    (Pipe::Compute, Arg::Srv) => l.SetComputeRootShaderResourceView(*p, *v),
+                    (Pipe::Compute, Arg::Cbv) => l.SetComputeRootConstantBufferView(*p, *v),
+                    (Pipe::Compute, Arg::Uav) => l.SetComputeRootUnorderedAccessView(*p, *v),
+                    (Pipe::Compute, Arg::Table) => {
+                        l.SetComputeRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
+                    }
+                    (Pipe::Graphics, Arg::Srv) => l.SetGraphicsRootShaderResourceView(*p, *v),
+                    (Pipe::Graphics, Arg::Cbv) => l.SetGraphicsRootConstantBufferView(*p, *v),
+                    (Pipe::Graphics, Arg::Uav) => l.SetGraphicsRootUnorderedAccessView(*p, *v),
+                    (Pipe::Graphics, Arg::Table) => {
+                        l.SetGraphicsRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
+                    }
+                },
+                Constants(pipe, p, span, at) => {
+                    let words = self.items::<u32>(*span);
+                    match pipe {
+                        Pipe::Compute => l.SetComputeRoot32BitConstants(*p, words.len() as u32, words.as_ptr().cast(), *at),
+                        Pipe::Graphics => l.SetGraphicsRoot32BitConstants(*p, words.len() as u32, words.as_ptr().cast(), *at),
+                    }
+                }
+                Word(Pipe::Compute, p, v, at) => l.SetComputeRoot32BitConstant(*p, *v, *at),
+                Word(Pipe::Graphics, p, v, at) => l.SetGraphicsRoot32BitConstant(*p, *v, *at),
+                Dispatch(x, y, z) => l.Dispatch(*x, *y, *z),
+                Draw(count, instances, first, first_instance) => l.DrawInstanced(*count, *instances, *first, *first_instance),
+                DrawIndexed(count, instances, first, base, first_instance) => {
+                    l.DrawIndexedInstanced(*count, *instances, *first, *base, *first_instance)
+                }
+                Mesh(x, y, z) => l.DispatchMesh(*x, *y, *z),
+                Topology(t) => l.IASetPrimitiveTopology(windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY(*t)),
+                VertexBuffers(start, span) => l.IASetVertexBuffers(*start, Some(self.items::<D3D12_VERTEX_BUFFER_VIEW>(*span))),
+                IndexBuffer(view) => l.IASetIndexBuffer(Some(view)),
+                Viewports(span) => l.RSSetViewports(self.items::<D3D12_VIEWPORT>(*span)),
+                Scissors(span) => l.RSSetScissorRects(self.items::<windows::Win32::Foundation::RECT>(*span)),
+                BlendFactor(factor) => l.OMSetBlendFactor(factor.as_ref()),
+                StencilRef(reference) => l.OMSetStencilRef(*reference),
+                DepthBounds(min, max) => l.OMSetDepthBounds(*min, *max),
+                Global(barrier) => crate::submission::barriers::record_global(l, *barrier),
+                Barriers(b) => crate::submission::barriers::record_groups(l, &b.globals, &b.textures),
+                Copy(dst, at, src, from, len) => l.CopyBufferRegion(dst, *at, src, *from, *len),
+                Transition(resource, before, after) => {
+                    l.ResourceBarrier(&[crate::host::transition(resource, *before, *after)])
+                }
+                Call(call) => call(l),
+            }
+        }
+    }
+
+    fn clear(&mut self) {
+        self.commands.clear();
+        self.data.clear();
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+enum Mode {
+    #[default]
+    Direct,
+    Capturing,
+    Closing,
+}
+
+#[derive(Default)]
+struct Front {
+    mode: Mode,
+    open: Chunk,
+    captured: u64,
+    native: u32,
+}
+
+#[derive(Default)]
+enum Close {
+    #[default]
+    None,
+    Asked,
+    Done(windows::core::Result<()>),
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) struct Owner {
+    busy: bool,
+    draining: bool,
+}
+
+impl Owner {
+    pub(super) fn handed(&mut self) -> bool {
+        let start = !self.busy;
+        self.busy = true;
+        start
+    }
+
+    pub(super) fn worker_takes(&mut self) -> bool {
+        let take = self.busy && !self.draining;
+        self.draining |= take;
+        take
+    }
+
+    pub(super) fn waiter_takes(&mut self, helps: bool) -> bool {
+        let take = helps && self.busy && !self.draining;
+        self.draining |= take;
+        take
+    }
+
+    pub(super) fn drained(&mut self) {
+        *self = Self::default();
+    }
+
+    pub(super) fn busy(self) -> bool {
+        self.busy
+    }
+}
+
+pub(crate) fn helps() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        helps_of(
+            std::env::var(Lever::SubmitHelps.switch()).ok().as_deref(),
+            vendor_profile::vendor(),
+        )
+    })
+}
+
+pub(super) fn helps_of(value: Option<&str>, vendor: u32) -> bool {
+    vendor_profile::state(Lever::SubmitHelps, value, vendor) == Some(true)
+}
+
+pub(crate) fn longest_first(waiting: &[(usize, usize)]) -> Vec<usize> {
+    let mut order: Vec<(usize, usize)> = waiting.iter().copied().filter(|&(_, n)| n > 0).collect();
+    order.sort_by_key(|&(at, n)| (std::cmp::Reverse(n), at));
+    order.into_iter().map(|(at, _)| at).collect()
+}
+
+#[derive(Default)]
+struct Back {
+    queued: VecDeque<Chunk>,
+    owner: Owner,
+    drainer: Option<usize>,
+    close: Close,
+    closed: Option<Box<dyn FnOnce() + Send>>,
+    retained: Vec<Chunk>,
+    spare: Vec<Chunk>,
+}
+
+impl Back {
+    fn restock(&mut self, mut empty: Vec<Chunk>) {
+        let room = SPARE_CHUNKS.saturating_sub(self.spare.len());
+        self.spare.extend(empty.drain(..).take(room));
+        if self.retained.is_empty() && empty.capacity() <= 64 {
+            self.retained = empty;
+        }
+    }
+}
+
+const SPARE_CHUNKS: usize = 4;
+
+pub(super) struct Stream {
+    list: ID3D12GraphicsCommandList7,
+    front: Mutex<Front>,
+    back: Mutex<Back>,
+    idle: Condvar,
+    sensitive: std::sync::atomic::AtomicBool,
+    failed: std::sync::atomic::AtomicBool,
+    #[cfg(test)]
+    fail_next: std::sync::atomic::AtomicBool,
+}
+
+unsafe impl Send for Stream {}
+unsafe impl Sync for Stream {}
+
+impl Stream {
+    pub(super) fn new(list: ID3D12GraphicsCommandList7) -> Arc<Self> {
+        Arc::new(Self {
+            list,
+            front: Mutex::default(),
+            back: Mutex::default(),
+            idle: Condvar::new(),
+            sensitive: std::sync::atomic::AtomicBool::new(false),
+            failed: std::sync::atomic::AtomicBool::new(false),
+            #[cfg(test)]
+            fail_next: std::sync::atomic::AtomicBool::new(false),
+        })
+    }
+
+    fn front(&self) -> MutexGuard<'_, Front> {
+        self.front.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn back(&self) -> MutexGuard<'_, Back> {
+        self.back.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn wait_idle<'a>(&'a self, mut back: MutexGuard<'a, Back>) -> MutexGuard<'a, Back> {
+        while back.owner.busy() {
+            if back.owner.waiter_takes(helps()) {
+                record_workers::helped();
+                self.drain_taken(back);
+                back = self.back();
+                continue;
+            }
+            if let Some(slot) = back.drainer
+                && record_workers::demand_priority()
+            {
+                record_workers::raise_drainer(slot);
+            }
+            back = self.idle.wait(back).unwrap_or_else(|e| e.into_inner());
+        }
+        back
+    }
+
+    pub(super) fn waiting_commands(&self) -> usize {
+        let back = self.back();
+        if back.owner.busy && !back.owner.draining {
+            back.queued.iter().map(|c| c.commands.len()).sum::<usize>().max(1)
+        } else {
+            0
+        }
+    }
+
+    pub(super) fn help(&self) {
+        let mut back = self.back();
+        if back.owner.waiter_takes(helps()) {
+            record_workers::helped();
+            self.drain_taken(back);
+        }
+    }
+
+    pub(super) fn begin(&self) {
+        let mut front = self.front();
+        self.settle(&mut front);
+        front.mode = Mode::Capturing;
+        front.captured = 0;
+        front.native = 0;
+        front.open.clear();
+        self.sensitive.store(false, std::sync::atomic::Ordering::Relaxed);
+        record_workers::begun();
+    }
+
+    pub(super) fn capturing(&self) -> bool {
+        let front = self.front();
+        front.mode == Mode::Capturing && front.native == 0
+    }
+
+    pub(super) fn mark_sensitive(&self) {
+        if !self.sensitive.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            record_workers::kept_on_title();
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn sensitive(&self) -> bool {
+        self.sensitive.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    pub(super) fn capture(self: &Arc<Self>, make: impl FnOnce(&mut Chunk) -> Command) -> bool {
+        let mut front = self.front();
+        if front.mode != Mode::Capturing || front.native > 0 {
+            return false;
+        }
+        let command = make(&mut front.open);
+        front.open.commands.push(command);
+        front.captured += 1;
+        if front.open.commands.len() >= record_workers::chunk() {
+            self.hand(&mut front, false);
+        }
+        true
+    }
+
+    fn hand(self: &Arc<Self>, front: &mut Front, close: bool) {
+        let start = {
+            let mut back = self.back();
+            let next = back.spare.pop().unwrap_or_default();
+            let chunk = std::mem::replace(&mut front.open, next);
+            if !chunk.commands.is_empty() {
+                back.queued.push_back(chunk);
+            } else {
+                back.spare.push(chunk);
+            }
+            if close {
+                back.close = Close::Asked;
+            }
+            (!back.queued.is_empty() || matches!(back.close, Close::Asked)) && back.owner.handed()
+        };
+        if start {
+            let stream = Arc::clone(self);
+            record_workers::streams().run(move || stream.drain());
+        }
+    }
+
+    fn drain(&self) {
+        let mut back = self.back();
+        if back.owner.worker_takes() {
+            self.drain_taken(back);
+            record_workers::drain_ended();
+        }
+    }
+
+    fn drain_taken<'a>(&'a self, mut back: MutexGuard<'a, Back>) {
+        let on_worker = record_workers::on_stream_worker();
+        back.drainer = if on_worker { record_workers::worker_slot() } else { None };
+        loop {
+            if let Some(chunk) = back.queued.pop_front() {
+                drop(back);
+                let started = std::time::Instant::now();
+                chunk.issue(&self.list);
+                if on_worker {
+                    record_workers::issued(chunk.commands.len(), started);
+                } else {
+                    record_workers::inline(chunk.commands.len());
+                }
+                back = self.back();
+                Self::keep(&mut back, chunk);
+                continue;
+            }
+            if matches!(back.close, Close::Asked) {
+                drop(back);
+                let result = unsafe { self.list.Close() };
+                #[cfg(test)]
+                let result = if self.fail_next.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                    Err(windows::Win32::Foundation::E_OUTOFMEMORY.into())
+                } else {
+                    result
+                };
+                back = self.back();
+                if result.is_ok()
+                    && let Some(closed) = back.closed.take()
+                {
+                    closed();
+                }
+                back.close = Close::Done(result);
+                continue;
+            }
+            back.owner.drained();
+            back.drainer = None;
+            drop(back);
+            self.idle.notify_all();
+            return;
+        }
+    }
+
+    fn keep(back: &mut Back, mut chunk: Chunk) {
+        if record_workers::keep_objects() {
+            back.retained.push(chunk);
+        } else {
+            chunk.clear();
+            back.spare.push(chunk);
+        }
+    }
+
+    fn sync(&self, front: &mut Front) {
+        let started = std::time::Instant::now();
+        let mut back = self.wait_idle(self.back());
+        let next = back.spare.pop().unwrap_or_default();
+        drop(back);
+        let chunk = std::mem::replace(&mut front.open, next);
+        if !chunk.commands.is_empty() {
+            chunk.issue(&self.list);
+            record_workers::inline(chunk.commands.len());
+        }
+        Self::keep(&mut self.back(), chunk);
+        record_workers::synced(started);
+    }
+
+    fn settle(&self, front: &mut Front) {
+        if front.mode == Mode::Closing {
+            drop(self.wait_idle(self.back()));
+        }
+    }
+
+    pub(super) fn native(&self, site: &'static Location<'static>) {
+        let mut front = self.front();
+        match front.mode {
+            Mode::Capturing if front.native == 0 => {
+                self.sync(&mut front);
+                front.mode = Mode::Direct;
+                record_workers::fallback(site, front.captured);
+            }
+            Mode::Closing => self.settle(&mut front),
+            _ => {}
+        }
+    }
+
+    pub(super) fn enter_native(&self, site: &'static Location<'static>) -> bool {
+        let mut front = self.front();
+        match front.mode {
+            Mode::Capturing => {
+                if front.native == 0 {
+                    self.sync(&mut front);
+                    record_workers::native_section(site);
+                }
+                front.native += 1;
+                true
+            }
+            Mode::Closing => {
+                self.settle(&mut front);
+                false
+            }
+            Mode::Direct => false,
+        }
+    }
+
+    pub(super) fn leave_native(&self) {
+        let mut front = self.front();
+        front.native = front.native.saturating_sub(1);
+    }
+
+    pub(super) fn close(self: &Arc<Self>, closed: Option<Box<dyn FnOnce() + Send>>) -> bool {
+        let mut front = self.front();
+        if front.mode != Mode::Capturing || front.native > 0 {
+            return false;
+        }
+        if front.captured == 0 {
+            front.mode = Mode::Direct;
+            return false;
+        }
+        self.back().closed = closed;
+        self.hand(&mut front, true);
+        front.mode = Mode::Closing;
+        record_workers::closed_deferred();
+        true
+    }
+
+    pub(super) fn join(&self) -> bool {
+        let mut front = self.front();
+        match front.mode {
+            Mode::Closing => {
+                let closed = std::mem::take(&mut self.wait_idle(self.back()).close);
+                front.mode = Mode::Direct;
+                if let Close::Done(Err(e)) = closed {
+                    if !crate::host::close_refused(&e, "a deferred command list") {
+                        crate::host::fail(format_args!("a deferred command list did not close ({e})"));
+                    }
+                    self.failed.store(true, std::sync::atomic::Ordering::Relaxed);
+                }
+                true
+            }
+            Mode::Capturing if front.native == 0 => {
+                self.sync(&mut front);
+                front.mode = Mode::Direct;
+                false
+            }
+            _ => false,
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn fail_next_close(&self) {
+        self.fail_next.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    pub(super) fn failed(&self) -> bool {
+        self.failed.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    pub(super) fn clear(&self) {
+        self.join();
+        self.failed.store(false, std::sync::atomic::Ordering::Relaxed);
+        let mut retained = std::mem::take(&mut self.back().retained);
+        if crate::submission::recycling::enabled() {
+            retained.iter_mut().for_each(Chunk::clear);
+            retained.truncate(SPARE_CHUNKS);
+            self.back().restock(retained);
+            return;
+        }
+        let mut emptied = Vec::with_capacity(retained.len().min(SPARE_CHUNKS));
+        for mut chunk in retained {
+            chunk.clear();
+            if emptied.len() < SPARE_CHUNKS {
+                emptied.push(chunk);
+            }
+        }
+        let mut back = self.back();
+        let room = SPARE_CHUNKS.saturating_sub(back.spare.len());
+        back.spare.extend(emptied.into_iter().take(room));
+    }
+
+    pub(super) fn quiesce(&self) {
+        let _front = self.front();
+        drop(self.wait_idle(self.back()));
+    }
+}
+
+pub(crate) struct NativeSection<'a> {
+    stream: Option<&'a Arc<Stream>>,
+}
+
+impl<'a> NativeSection<'a> {
+    pub(super) fn enter(stream: Option<&'a Arc<Stream>>, site: &'static Location<'static>) -> Self {
+        Self { stream: stream.filter(|s| s.enter_native(site)) }
+    }
+}
+
+impl Drop for NativeSection<'_> {
+    fn drop(&mut self) {
+        if let Some(stream) = self.stream {
+            stream.leave_native();
+        }
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct TargetSet {
+    pub(crate) colours: Vec<(Option<ID3D12Resource>, Option<D3D12_RENDER_TARGET_VIEW_DESC>)>,
+    pub(crate) depth: Option<(ID3D12Resource, Option<D3D12_DEPTH_STENCIL_VIEW_DESC>)>,
+}
+
+impl TargetSet {
+    pub(crate) fn record(&self, l: &ID3D12GraphicsCommandList) {
+        let Some(host) = crate::host::host() else { return };
+        let mut rtvs = [D3D12_CPU_DESCRIPTOR_HANDLE::default(); D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT as usize];
+        let count = self.colours.len().min(rtvs.len());
+        for (slot, (resource, desc)) in self.colours.iter().take(count).enumerate() {
+            rtvs[slot] = host.rtv(slot as u32, resource.as_ref(), desc.as_ref());
+        }
+        let dsv = self.depth.as_ref().map(|(resource, desc)| host.dsv(resource, desc.as_ref()));
+        unsafe {
+            l.OMSetRenderTargets(
+                count as u32,
+                (count > 0).then_some(rtvs.as_ptr()),
+                false,
+                dsv.as_ref().map(std::ptr::from_ref),
+            )
+        };
+    }
+}
+
+impl Recording<ID3D12GraphicsCommandList> {
+    #[track_caller]
+    pub(crate) fn set_heaps(&self, heaps: &[Option<ID3D12DescriptorHeap>], inline: bool) {
+        self.mirror(false, |_| Command::heaps(heaps, inline), |l| unsafe { l.SetDescriptorHeaps(heaps) });
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_root(&self, root: &ID3D12RootSignature) {
+        self.mirror(false, |_| Command::Root(Pipe::Compute, root.clone()), |l| unsafe { l.SetComputeRootSignature(root) });
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_srv(&self, p: u32, v: u64) {
+        self.mirror(false, |_| Command::View(Pipe::Compute, Arg::Srv, p, v), |l| unsafe {
+            l.SetComputeRootShaderResourceView(p, v)
+        });
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_cbv(&self, p: u32, v: u64) {
+        self.mirror(false, |_| Command::View(Pipe::Compute, Arg::Cbv, p, v), |l| unsafe {
+            l.SetComputeRootConstantBufferView(p, v)
+        });
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_uav(&self, p: u32, v: u64) {
+        self.mirror(false, |_| Command::View(Pipe::Compute, Arg::Uav, p, v), |l| unsafe {
+            l.SetComputeRootUnorderedAccessView(p, v)
+        });
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_table(&self, p: u32, v: u64) {
+        if !self.capture(|_| Command::View(Pipe::Compute, Arg::Table, p, v)) {
+            unsafe {
+                self.SetComputeRootDescriptorTable(p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: v })
+            };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_constants(&self, p: u32, words: &[u32], at: u32) {
+        self.mirror(false, |c| Command::Constants(Pipe::Compute, p, c.stash(words), at), |l| unsafe {
+            l.SetComputeRoot32BitConstants(p, words.len() as u32, words.as_ptr().cast(), at)
+        });
+    }
+
+    #[track_caller]
+    pub(crate) fn set_compute_word(&self, p: u32, value: u32, at: u32) {
+        self.mirror(false, |_| Command::Word(Pipe::Compute, p, value, at), |l| unsafe {
+            l.SetComputeRoot32BitConstant(p, value, at)
+        });
+    }
+
+    #[track_caller]
+    pub(crate) fn dispatch_groups(&self, x: u32, y: u32, z: u32) {
+        self.park_mesh();
+        self.mirror(true, |_| Command::Dispatch(x, y, z), |l| unsafe { l.Dispatch(x, y, z) });
+    }
+
+    #[track_caller]
+    pub(crate) fn copy_buffer(
+        &self,
+        dst: &ID3D12Resource,
+        at: u64,
+        src: &ID3D12Resource,
+        from: u64,
+        bytes: u64,
+    ) {
+        self.park_mesh();
+        if !self.capture(|_| Command::Copy(dst.clone(), at, src.clone(), from, bytes)) {
+            unsafe { self.CopyBufferRegion(dst, at, src, from, bytes) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn transition_buffer(
+        &self,
+        resource: &ID3D12Resource,
+        before: D3D12_RESOURCE_STATES,
+        after: D3D12_RESOURCE_STATES,
+    ) {
+        let _kept = self.keep_contents();
+        self.park_mesh();
+        if !self.capture(|_| Command::Transition(resource.clone(), before, after)) {
+            unsafe { self.ResourceBarrier(&[crate::host::transition(resource, before, after)]) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn set_graphics_root(&self, root: &ID3D12RootSignature) {
+        if !self.capture_wide(|_| Command::Root(Pipe::Graphics, root.clone())) {
+            unsafe { self.raw_kept(Location::caller()).SetGraphicsRootSignature(root) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn set_graphics_view(&self, kind: Arg, p: u32, v: u64) {
+        if !self.capture_wide(|_| Command::View(Pipe::Graphics, kind, p, v)) {
+            let l = self.raw_kept(Location::caller());
+            unsafe {
+                match kind {
+                    Arg::Srv => l.SetGraphicsRootShaderResourceView(p, v),
+                    Arg::Cbv => l.SetGraphicsRootConstantBufferView(p, v),
+                    Arg::Uav => l.SetGraphicsRootUnorderedAccessView(p, v),
+                    Arg::Table => l.SetGraphicsRootDescriptorTable(p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: v }),
+                }
+            }
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn set_graphics_constants(&self, p: u32, words: &[u32], at: u32) {
+        if !self.capture_wide(|c| Command::Constants(Pipe::Graphics, p, c.stash(words), at)) {
+            unsafe { self.raw_kept(Location::caller()).SetGraphicsRoot32BitConstants(p, words.len() as u32, words.as_ptr().cast(), at) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn set_graphics_word(&self, p: u32, value: u32, at: u32) {
+        if !self.capture_wide(|_| Command::Word(Pipe::Graphics, p, value, at)) {
+            unsafe { self.raw_kept(Location::caller()).SetGraphicsRoot32BitConstant(p, value, at) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn graphics_pipeline(&self, pso: &ID3D12PipelineState) {
+        self.park_mesh();
+        if !self.capture_wide(|_| Command::Pipeline(pso.clone())) {
+            unsafe { self.raw_kept(Location::caller()).SetPipelineState(pso) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn mesh_pipeline(&self, pso: &ID3D12PipelineState) {
+        if !self.capture_wide(|_| Command::Pipeline(pso.clone())) {
+            unsafe { self.raw_kept(Location::caller()).SetPipelineState(pso) };
+        }
+        self.mesh_bound(pso);
+    }
+
+    #[track_caller]
+    pub(crate) fn topology(&self, topology: i32) {
+        if !self.capture_wide(|_| Command::Topology(topology)) {
+            unsafe {
+                self.raw_kept(Location::caller())
+                    .IASetPrimitiveTopology(windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY(topology))
+            };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn vertex_buffers(&self, start: u32, views: &[D3D12_VERTEX_BUFFER_VIEW]) {
+        if !self.capture_wide(|c| Command::VertexBuffers(start, c.stash(views))) {
+            unsafe { self.raw_kept(Location::caller()).IASetVertexBuffers(start, Some(views)) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn index_buffer(&self, view: &D3D12_INDEX_BUFFER_VIEW) {
+        if !self.capture_wide(|_| Command::IndexBuffer(*view)) {
+            unsafe { self.raw_kept(Location::caller()).IASetIndexBuffer(Some(view)) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn viewports(&self, viewports: &[D3D12_VIEWPORT]) {
+        if !self.capture_wide(|c| Command::Viewports(c.stash(viewports))) {
+            unsafe { self.raw_kept(Location::caller()).RSSetViewports(viewports) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn scissors(&self, rects: &[windows::Win32::Foundation::RECT]) {
+        if !self.capture_wide(|c| Command::Scissors(c.stash(rects))) {
+            unsafe { self.raw_kept(Location::caller()).RSSetScissorRects(rects) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn blend_factor(&self, factor: Option<&[f32; 4]>) {
+        if !self.capture_wide(|_| Command::BlendFactor(factor.copied())) {
+            unsafe { self.raw_kept(Location::caller()).OMSetBlendFactor(factor) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn stencil_ref(&self, reference: u32) {
+        if !self.capture_wide(|_| Command::StencilRef(reference)) {
+            unsafe { self.raw_kept(Location::caller()).OMSetStencilRef(reference) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn depth_bounds(&self, min: f32, max: f32) {
+        if !self.capture_wide(|_| Command::DepthBounds(min, max)) {
+            unsafe { self.seven(Location::caller()).OMSetDepthBounds(min, max) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn draw(&self, count: u32, instances: u32, first: u32, first_instance: u32) {
+        self.park_mesh();
+        if !self.capture_wide(|_| Command::Draw(count, instances, first, first_instance)) {
+            unsafe { self.DrawInstanced(count, instances, first, first_instance) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn draw_indexed(&self, count: u32, instances: u32, first: u32, base: i32, first_instance: u32) {
+        self.park_mesh();
+        if !self.capture_wide(|_| Command::DrawIndexed(count, instances, first, base, first_instance)) {
+            unsafe { self.DrawIndexedInstanced(count, instances, first, base, first_instance) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn dispatch_mesh(&self, x: u32, y: u32, z: u32) {
+        self.mesh_ready();
+        if !self.capture_wide(|_| Command::Mesh(x, y, z)) {
+            unsafe { self.seven(Location::caller()).DispatchMesh(x, y, z) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn targets(&self, set: TargetSet) -> bool {
+        self.guard_sensitive(
+            set.colours.iter().filter_map(|(r, _)| r.as_ref()).chain(set.depth.as_ref().map(|(r, _)| r)).map(Interface::as_raw),
+        );
+        let mut set = Some(set);
+        let captured = self.capture_wide(|_| {
+            let set = set.take().expect("target set");
+            Command::Call(Box::new(move |l| set.record(l)))
+        });
+        if !captured && let Some(set) = set {
+            set.record(self.raw_kept(Location::caller()));
+        }
+        captured
+    }
+
+    #[track_caller]
+    pub(crate) fn barriers(&self, globals: &[GlobalBarrier], textures: &[TextureBarrier]) {
+        if globals.is_empty() && textures.is_empty() {
+            return;
+        }
+        use crate::submission::barriers::twin_scope;
+        if textures
+            .iter()
+            .any(|t| twin_scope::discards(t.layout, t.flags))
+        {
+            self.contents_may_change();
+        }
+        let _kept = self.keep_contents();
+        if let Some(trace) = &self.finish
+            && let Some(last) = textures.last()
+        {
+            trace.texture(last.layout, last.sub);
+        }
+        self.park_mesh();
+        self.guard_sensitive(
+            textures.iter().filter(|t| crate::submission::sensitive::writes_layout(t.layout[1], t.access[1])).map(|t| t.resource),
+        );
+        if !self.capture_wide(|_| Command::Barriers(Box::new(Enhanced::new(globals, textures)))) {
+            crate::submission::barriers::record_groups(self.seven(Location::caller()), globals, textures);
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn resource_barriers(&self, barriers: &[D3D12_RESOURCE_BARRIER]) {
+        if barriers.is_empty() {
+            return;
+        }
+        self.park_mesh();
+        self.guard_sensitive(barriers.iter().map(|b| unsafe {
+            match b.Type {
+                D3D12_RESOURCE_BARRIER_TYPE_TRANSITION if crate::submission::sensitive::writes_state(b.Anonymous.Transition.StateAfter) => {
+                    (*b.Anonymous.Transition.pResource).as_ref()
+                }
+                D3D12_RESOURCE_BARRIER_TYPE_TRANSITION => None,
+                D3D12_RESOURCE_BARRIER_TYPE_ALIASING => (*b.Anonymous.Aliasing.pResourceAfter).as_ref(),
+                _ => (*b.Anonymous.UAV.pResource).as_ref(),
+            }
+            .map_or(std::ptr::null_mut(), Interface::as_raw)
+        }));
+        let captured = self.capture_wide(|_| {
+            let owned = OwnedBarriers::new(barriers);
+            Command::Call(Box::new(move |l| unsafe { l.ResourceBarrier(&owned.barriers) }))
+        });
+        if !captured {
+            unsafe { self.ResourceBarrier(barriers) };
+        }
+    }
+
+    /// # Safety
+    /// Both locations and the box are readable and name live resources.
+    #[track_caller]
+    pub(crate) unsafe fn copy_texture(
+        &self,
+        dst: *const D3D12_TEXTURE_COPY_LOCATION,
+        [x, y, z]: [u32; 3],
+        src: *const D3D12_TEXTURE_COPY_LOCATION,
+        area: Option<*const D3D12_BOX>,
+    ) {
+        self.park_mesh();
+        self.guard_sensitive(unsafe { [(*dst).pResource.as_ref().map_or(std::ptr::null_mut(), Interface::as_raw)] });
+        let captured = self.capture_wide(|_| {
+            let copy = unsafe { OwnedCopy::new(dst, [x, y, z], src, area) };
+            Command::Call(Box::new(move |l| copy.record(l)))
+        });
+        if !captured {
+            unsafe { self.CopyTextureRegion(dst, x, y, z, src, area) };
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn call(&self, call: impl Fn(&ID3D12GraphicsCommandList7) + Send + 'static) {
+        self.park_mesh();
+        self.call_kept(call);
+    }
+
+    #[track_caller]
+    pub(crate) fn call_mesh(&self, call: impl Fn(&ID3D12GraphicsCommandList7) + Send + 'static) {
+        self.mesh_ready();
+        self.call_kept(call);
+    }
+
+    #[track_caller]
+    fn call_kept(&self, call: impl Fn(&ID3D12GraphicsCommandList7) + Send + 'static) {
+        let mut call = Some(call);
+        let captured = self.capture_wide(|_| Command::Call(Box::new(call.take().expect("call"))));
+        if !captured && let Some(call) = call {
+            call(self.seven(Location::caller()));
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn call_lent(&self, direct: impl FnOnce(&ID3D12GraphicsCommandList7), owned: impl FnOnce() -> Call) {
+        self.park_mesh();
+        self.call_lent_kept(direct, owned);
+    }
+
+    #[track_caller]
+    pub(crate) fn call_lent_mesh(&self, direct: impl FnOnce(&ID3D12GraphicsCommandList7), owned: impl FnOnce() -> Call) {
+        self.mesh_ready();
+        self.call_lent_kept(direct, owned);
+    }
+
+    #[track_caller]
+    fn call_lent_kept(&self, direct: impl FnOnce(&ID3D12GraphicsCommandList7), owned: impl FnOnce() -> Call) {
+        let mut owned = Some(owned);
+        let captured = self.capture_wide(|_| Command::Call(owned.take().expect("owned call")()));
+        if !captured {
+            direct(self.seven(Location::caller()));
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn marker(&self, text: Vec<u16>) {
+        const PIX_EVENT_UNICODE_VERSION: u32 = 0;
+        let set = |l: &ID3D12GraphicsCommandList, text: &[u16]| unsafe {
+            l.SetMarker(PIX_EVENT_UNICODE_VERSION, Some(text.as_ptr().cast()), 2 * text.len() as u32)
+        };
+        let _kept = self.keep_contents();
+        self.mirror_wide(
+            false,
+            |_| {
+                let owned = text.clone();
+                Command::Call(Box::new(move |l| {
+                    let l: &ID3D12GraphicsCommandList = l;
+                    set(l, &owned)
+                }))
+            },
+            |l| set(l, &text),
+        );
+    }
+
+    #[track_caller]
+    pub(crate) fn transition(&self, resource: &ID3D12Resource, before: D3D12_RESOURCE_STATES, after: D3D12_RESOURCE_STATES) {
+        let _kept = self.keep_contents();
+        self.park_mesh();
+        if !self.capture_wide(|_| Command::Transition(resource.clone(), before, after)) {
+            unsafe { self.ResourceBarrier(&[crate::host::transition(resource, before, after)]) };
+        }
+    }
+}
+
+struct OwnedBarriers {
+    barriers: Vec<D3D12_RESOURCE_BARRIER>,
+    _pins: Vec<ID3D12Resource>,
+}
+
+unsafe impl Send for OwnedBarriers {}
+
+impl OwnedBarriers {
+    fn new(barriers: &[D3D12_RESOURCE_BARRIER]) -> Self {
+        let mut pins = Vec::with_capacity(barriers.len());
+        let mut copies = Vec::with_capacity(barriers.len());
+        for barrier in barriers {
+            unsafe {
+                match barrier.Type {
+                    D3D12_RESOURCE_BARRIER_TYPE_TRANSITION => {
+                        pins.extend((*barrier.Anonymous.Transition.pResource).clone());
+                    }
+                    D3D12_RESOURCE_BARRIER_TYPE_ALIASING => {
+                        let aliasing = &barrier.Anonymous.Aliasing;
+                        pins.extend((*aliasing.pResourceBefore).clone());
+                        pins.extend((*aliasing.pResourceAfter).clone());
+                    }
+                    _ => pins.extend((*barrier.Anonymous.UAV.pResource).clone()),
+                }
+                copies.push(std::ptr::read(barrier));
+            }
+        }
+        Self { barriers: copies, _pins: pins }
+    }
+}
+
+struct OwnedCopy {
+    dst: D3D12_TEXTURE_COPY_LOCATION,
+    src: D3D12_TEXTURE_COPY_LOCATION,
+    at: [u32; 3],
+    area: Option<D3D12_BOX>,
+    _pins: [Option<ID3D12Resource>; 2],
+}
+
+unsafe impl Send for OwnedCopy {}
+
+impl OwnedCopy {
+    unsafe fn new(
+        dst: *const D3D12_TEXTURE_COPY_LOCATION,
+        at: [u32; 3],
+        src: *const D3D12_TEXTURE_COPY_LOCATION,
+        area: Option<*const D3D12_BOX>,
+    ) -> Self {
+        unsafe {
+            let (dst, src) = (std::ptr::read(dst), std::ptr::read(src));
+            let pins = [(*dst.pResource).clone(), (*src.pResource).clone()];
+            Self { dst, src, at, area: area.map(|b| *b), _pins: pins }
+        }
+    }
+
+    fn record(&self, l: &ID3D12GraphicsCommandList7) {
+        let [x, y, z] = self.at;
+        unsafe { l.CopyTextureRegion(&self.dst, x, y, z, &self.src, self.area.as_ref().map(std::ptr::from_ref)) };
+    }
+}

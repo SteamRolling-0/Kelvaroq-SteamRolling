@@ -1,0 +1,102 @@
+{
+ "version": "0.3.1-test.20",
+ "benchmark_runs": [
+  {
+   "run": 1,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 2060",
+    "vram_mb": 12061,
+    "driver": "32.0.16.1088"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 5700",
+    "cores": 8,
+    "threads": 16,
+    "vcache": false
+   },
+   "memory": {
+    "ram_mb": 16235
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 1920,
+    "height": 1080,
+    "refresh_hz": 100
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 9.9,
+     "p50_ms": 100.05,
+     "p95_ms": 118.76,
+     "p99_ms": 168.74,
+     "generated_fps": 0,
+     "over_100ms": 1449
+    },
+    "fps_of_zones": 9.9,
+    "zones": [
+     {
+      "fps": 11.25,
+      "p50_ms": 89.98,
+      "p95_ms": 100.4,
+      "p99_ms": 140.59,
+      "generated_fps": 0,
+      "over_100ms": 46
+     },
+     {
+      "fps": 9.79,
+      "p50_ms": 101.14,
+      "p95_ms": 114.69,
+      "p99_ms": 158.63,
+      "generated_fps": 0,
+      "over_100ms": 344
+     },
+     {
+      "fps": 9.52,
+      "p50_ms": 102.48,
+      "p95_ms": 125.16,
+      "p99_ms": 200.11,
+      "generated_fps": 0,
+      "over_100ms": 362
+     },
+     {
+      "fps": 9.94,
+      "p50_ms": 101.15,
+      "p95_ms": 110.3,
+      "p99_ms": 163.51,
+      "generated_fps": 0,
+      "over_100ms": 276
+     },
+     {
+      "fps": 9,
+      "p50_ms": 107.79,
+      "p95_ms": 122,
+      "p99_ms": 213.88,
+      "generated_fps": 0,
+      "over_100ms": 421
+     }
+    ],
+    "pipelines_first_draw": 64,
+    "pipelines_first_draw_ms": 8468
+   }
+  }
+ ],
+ "measured_sessions": []
+}

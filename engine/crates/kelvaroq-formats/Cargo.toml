@@ -1,0 +1,21 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "kelvaroq-formats"
+description = "The console's own data formats, independent of any title: texture tiling, packed textures, XMA audio."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+fast-bcpack.workspace = true
+
+# The contract tests digest the decoders' outputs.
+[dev-dependencies]
+blake3.workspace = true
+
+[lints]
+workspace = true

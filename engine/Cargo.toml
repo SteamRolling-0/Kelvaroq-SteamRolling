@@ -1,0 +1,109 @@
+# Copyright (C) 2026 the Kelvaroq contributors.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.3.1"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+# The workspace's own crates
+# The call sites name the common crate `kelvaroq_core`: this key keeps them as
+# they are (and the translator's code, which keys the players' cache) until
+# their own rename.
+kelvaroq-core = { path = "crates/kelvaroq-base", package = "kelvaroq-base" }
+kelvaroq-image = { path = "crates/kelvaroq-image" }
+kelvaroq-loader = { path = "crates/kelvaroq-loader" }
+kelvaroq-hle = { path = "crates/kelvaroq-hle" }
+kelvaroq-gpu = { path = "crates/kelvaroq-gpu" }
+kelvaroq-shader = { path = "crates/kelvaroq-shader" }
+# The shader translator rewritten from its specification, beside `kelvaroq-shader` until it
+# takes its place.
+kelvaroq-translator = { path = "crates/kelvaroq-translator" }
+# The two translators side by side: the rewritten one's results in the current one's types, for
+# the engine's facade, and their comparison, for the tests (feature `compare`).
+kelvaroq-translator-bridge = { path = "crates/kelvaroq-translator-bridge" }
+kelvaroq-formats = { path = "crates/kelvaroq-formats" }
+kelvaroq-game = { path = "crates/kelvaroq-game" }
+# The call sites still name the telemetry crate `kelvaroq_tracy`: this key keeps
+# them as they are until their own rename.
+kelvaroq-tracy = { path = "crates/kelvaroq-telemetry", package = "kelvaroq-telemetry" }
+
+# From crates.io
+anyhow = "1.0.104"
+thiserror = "2.0.21"
+clap = { version = "4.6.9", features = ["derive"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+object = { version = "0.41.0", default-features = false, features = ["read_core", "pe", "coff", "archive", "std"] }
+windows-sys = "0.61.2"
+windows = "0.62.2"
+windows-core = "0.62.2"
+blake3 = "1.8.7"
+# BCPack streams (MIT OR Apache-2.0, THIRD_PARTY.md), pinned: its output is held to the
+# engine's own decoder byte for byte (kelvaroq-formats `bcpack::library_tests`).
+fast-bcpack = "=0.2.0"
+memchr = "2.8.3"
+# Decodes x86-64 instructions when the loader searches the title's code (MIT).
+iced-x86 = { version = "1.22.0", default-features = false, features = ["std", "decoder", "instr_info"] }
+# zlib and deflate in Rust, vectorised and picking AVX2 or SSE4.2 at run time (Zlib licence).
+zlib-rs = { version = "0.6.8", default-features = false, features = ["std"] }
+walkdir = "2.5.1"
+# Decodes Opus for the console's audio decoder, in Rust only (BSD-3-Clause).
+opus-pure = "0.2.4"
+# mimalloc 3.3.2 (MIT, Microsoft), the engine's heap on PCs with memory to spare, built from its C
+# sources by its bindings (MIT); pinned: the version reviewed.
+libmimalloc-sys = { version = "=0.1.49", default-features = false }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+type_complexity = "allow"
+needless_range_loop = "allow"
+chunks_exact_to_as_chunks = "allow"
+sliced_string_as_bytes = "allow"
+collapsible_match = "allow"
+manual_clamp = "allow"
+implicit_saturating_sub = "allow"
+min_max = "allow"
+undocumented_unsafe_blocks = "allow"
+
+[profile.dev.package."*"]
+# Hashing and parsing crates run over gigabytes of the title's data: they
+# stay optimised in debug builds too.
+opt-level = 2
+
+[profile.release]
+debug = "line-tables-only"
+# Fat LTO with one code-generation unit inlines across crates and modules: the
+# title's calls land in `kelvaroq-hle` and go on into `kelvaroq-gpu`, a boundary
+# nothing crosses inlined otherwise. The build is slower; the code is faster.
+lto = "fat"
+codegen-units = 1
+
+# The diagnostics build: optimised like release, with the `diagnostics` feature
+# (`cargo build --profile diag -p kelvaroq-engine --features diagnostics`); its
+# own target folder leaves the release build in place.
+[profile.diag]
+inherits = "release"
+# Thin LTO and the default units, as before: only the shipped release is built fat.
+lto = "thin"
+codegen-units = 16
+
+# The profiling build: optimised like release, with the `tracy` feature
+# (`cargo build --profile tracy -p kelvaroq-engine --features tracy`), in a
+# third target folder next to release and diag.
+[profile.tracy]
+inherits = "release"
+# Thin LTO and the default units, as before: only the shipped release is built fat.
+lto = "thin"
+codegen-units = 16

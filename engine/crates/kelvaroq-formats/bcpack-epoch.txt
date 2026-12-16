@@ -1,0 +1,11 @@
+# Kelvaroq: the output epoch of the BCPack decoder, the key of the players' stores of decoded blocks.
+# The engine keys every block it decodes and keeps on the `key` below (bcpack::IDENTITY). It changes only with a new
+# epoch, and a new epoch empties every player's store once, after which their blocks are decoded again.
+# `proof-goldens` is the BLAKE3 of the golden digests recorded in tests/contract_bcpack.rs (tests/epoch.rs reads and
+# checks them). A golden that changes means the decoder's outputs changed: under the same key the players' stores would
+# keep serving the old blocks, so tests/epoch.rs fails until the outputs come back or the epoch moves on. To move on:
+#   cargo +1.98.1 test --locked --profile diag -p kelvaroq-formats --test epoch -- --ignored --exact new_epoch --nocapture
+# then replace this file with what it prints. Epoch 1 is the key the players' stores have had since test.23.
+epoch 1
+key ca97481345a6d07716681373081cb755c161e43051e24b3750aa20b6058fa870
+proof-goldens 7241817bddf52ac8729e85339962fc4fb78b0d5628ce0e22fad20feee8abc285

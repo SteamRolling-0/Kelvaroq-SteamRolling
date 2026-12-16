@@ -1,0 +1,1521 @@
+{
+ "version": "0.3.1-test.22",
+ "benchmark_runs": [
+  {
+   "run": 1,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 1,
+    "run": 4,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 18.43,
+     "p50_ms": 54.14,
+     "p95_ms": 62.72,
+     "p99_ms": 65.22,
+     "generated_fps": 0,
+     "over_100ms": 6
+    },
+    "fps_of_zones": 18.43,
+    "zones": [
+     {
+      "fps": 20.76,
+      "p50_ms": 46.86,
+      "p95_ms": 52.45,
+      "p99_ms": 53.77,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 17.96,
+      "p50_ms": 55.04,
+      "p95_ms": 63.9,
+      "p99_ms": 67.26,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 17.64,
+      "p50_ms": 57.09,
+      "p95_ms": 63.35,
+      "p99_ms": 64.99,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 18.25,
+      "p50_ms": 54.76,
+      "p95_ms": 60.39,
+      "p99_ms": 67.07,
+      "generated_fps": 0,
+      "over_100ms": 3
+     },
+     {
+      "fps": 17.52,
+      "p50_ms": 56.88,
+      "p95_ms": 62.72,
+      "p99_ms": 64.61,
+      "generated_fps": 0,
+      "over_100ms": 1
+     }
+    ],
+    "pipelines_first_draw": 28,
+    "pipelines_first_draw_ms": 2092
+   }
+  },
+  {
+   "run": 2,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 2,
+    "run": 4,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.49,
+     "p50_ms": 46.82,
+     "p95_ms": 53.37,
+     "p99_ms": 56.47,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 21.48,
+    "zones": [
+     {
+      "fps": 23.97,
+      "p50_ms": 40.66,
+      "p95_ms": 47.88,
+      "p99_ms": 49.85,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.27,
+      "p50_ms": 46.7,
+      "p95_ms": 52.46,
+      "p99_ms": 54.52,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.27,
+      "p50_ms": 47,
+      "p95_ms": 52.15,
+      "p99_ms": 54.06,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.06,
+      "p50_ms": 47.76,
+      "p95_ms": 52.38,
+      "p99_ms": 54.15,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.82,
+      "p50_ms": 50.23,
+      "p95_ms": 56.1,
+      "p99_ms": 58.29,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 19,
+    "pipelines_first_draw_ms": 7972.7
+   }
+  },
+  {
+   "run": 3,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 3,
+    "run": 2,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.58,
+     "p50_ms": 46.53,
+     "p95_ms": 53.68,
+     "p99_ms": 57.07,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 21.56,
+    "zones": [
+     {
+      "fps": 24.11,
+      "p50_ms": 40.84,
+      "p95_ms": 47.56,
+      "p99_ms": 49.62,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.49,
+      "p50_ms": 46.25,
+      "p95_ms": 51.97,
+      "p99_ms": 55.85,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.41,
+      "p50_ms": 46.39,
+      "p95_ms": 52.58,
+      "p99_ms": 55.31,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.01,
+      "p50_ms": 47.66,
+      "p95_ms": 53.91,
+      "p99_ms": 59.97,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.79,
+      "p50_ms": 50.48,
+      "p95_ms": 55.96,
+      "p99_ms": 59.39,
+      "generated_fps": 0,
+      "over_100ms": 1
+     }
+    ],
+    "pipelines_first_draw": 21,
+    "pipelines_first_draw_ms": 10349.5
+   }
+  },
+  {
+   "run": 4,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 2,
+    "run": 5,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.38,
+     "p50_ms": 47.11,
+     "p95_ms": 53.86,
+     "p99_ms": 57,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 21.36,
+    "zones": [
+     {
+      "fps": 23.93,
+      "p50_ms": 41.09,
+      "p95_ms": 47.81,
+      "p99_ms": 49.5,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.4,
+      "p50_ms": 46.25,
+      "p95_ms": 52.64,
+      "p99_ms": 56.57,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.1,
+      "p50_ms": 47.61,
+      "p95_ms": 52.76,
+      "p99_ms": 54.38,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.78,
+      "p50_ms": 48.2,
+      "p95_ms": 52.74,
+      "p99_ms": 56.17,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.62,
+      "p50_ms": 50.87,
+      "p95_ms": 56.27,
+      "p99_ms": 58.78,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 19,
+    "pipelines_first_draw_ms": 7972.7
+   }
+  },
+  {
+   "run": 5,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 2,
+    "run": 3,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.28,
+     "p50_ms": 46.95,
+     "p95_ms": 54.61,
+     "p99_ms": 56.69,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 21.27,
+    "zones": [
+     {
+      "fps": 23.97,
+      "p50_ms": 41.05,
+      "p95_ms": 47.35,
+      "p99_ms": 48.57,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.35,
+      "p50_ms": 46.5,
+      "p95_ms": 52.27,
+      "p99_ms": 54.58,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.3,
+      "p50_ms": 48.99,
+      "p95_ms": 55.21,
+      "p99_ms": 56.34,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.91,
+      "p50_ms": 47.99,
+      "p95_ms": 52.89,
+      "p99_ms": 55.25,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.83,
+      "p50_ms": 50.1,
+      "p95_ms": 56.26,
+      "p99_ms": 58.44,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 19,
+    "pipelines_first_draw_ms": 7972.7
+   }
+  },
+  {
+   "run": 6,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 1,
+    "run": 1,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 19.4,
+     "p50_ms": 51.03,
+     "p95_ms": 60.87,
+     "p99_ms": 63.68,
+     "generated_fps": 0,
+     "over_100ms": 3
+    },
+    "fps_of_zones": 19.38,
+    "zones": [
+     {
+      "fps": 21.94,
+      "p50_ms": 45.11,
+      "p95_ms": 51.41,
+      "p99_ms": 53.02,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.05,
+      "p50_ms": 49.49,
+      "p95_ms": 55.37,
+      "p99_ms": 58.22,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.42,
+      "p50_ms": 53.42,
+      "p95_ms": 61.44,
+      "p99_ms": 63.11,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 19,
+      "p50_ms": 52.37,
+      "p95_ms": 58.86,
+      "p99_ms": 65.2,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 17.51,
+      "p50_ms": 57.02,
+      "p95_ms": 62.8,
+      "p99_ms": 64.28,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 28,
+    "pipelines_first_draw_ms": 2092
+   }
+  },
+  {
+   "run": 7,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 3,
+    "run": 3,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.43,
+     "p50_ms": 46.56,
+     "p95_ms": 53.99,
+     "p99_ms": 56.05,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 21.42,
+    "zones": [
+     {
+      "fps": 23.98,
+      "p50_ms": 41.06,
+      "p95_ms": 47.65,
+      "p99_ms": 50.04,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.54,
+      "p50_ms": 46.16,
+      "p95_ms": 51.62,
+      "p99_ms": 54.66,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.45,
+      "p50_ms": 48.96,
+      "p95_ms": 54.66,
+      "p99_ms": 56.2,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.08,
+      "p50_ms": 47.28,
+      "p95_ms": 52.18,
+      "p99_ms": 55.17,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.06,
+      "p50_ms": 49.83,
+      "p95_ms": 55.29,
+      "p99_ms": 57.61,
+      "generated_fps": 0,
+      "over_100ms": 1
+     }
+    ],
+    "pipelines_first_draw": 21,
+    "pipelines_first_draw_ms": 10349.5
+   }
+  },
+  {
+   "run": 8,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 1,
+    "run": 5,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 18.58,
+     "p50_ms": 54.11,
+     "p95_ms": 62.75,
+     "p99_ms": 65.29,
+     "generated_fps": 0,
+     "over_100ms": 0
+    },
+    "fps_of_zones": 18.56,
+    "zones": [
+     {
+      "fps": 21.29,
+      "p50_ms": 46.95,
+      "p95_ms": 52.7,
+      "p99_ms": 54.45,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 17.98,
+      "p50_ms": 54.72,
+      "p95_ms": 64.09,
+      "p99_ms": 67.45,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.22,
+      "p50_ms": 54.16,
+      "p95_ms": 62.06,
+      "p99_ms": 64.05,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.03,
+      "p50_ms": 55.55,
+      "p95_ms": 61.35,
+      "p99_ms": 65.29,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 17.29,
+      "p50_ms": 57.78,
+      "p95_ms": 64.32,
+      "p99_ms": 65.97,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 28,
+    "pipelines_first_draw_ms": 2092
+   }
+  },
+  {
+   "run": 9,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 3,
+    "run": 5,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.32,
+     "p50_ms": 47.16,
+     "p95_ms": 54.14,
+     "p99_ms": 57.24,
+     "generated_fps": 0,
+     "over_100ms": 3
+    },
+    "fps_of_zones": 21.31,
+    "zones": [
+     {
+      "fps": 24.16,
+      "p50_ms": 40.38,
+      "p95_ms": 47.66,
+      "p99_ms": 49.06,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.17,
+      "p50_ms": 46.94,
+      "p95_ms": 53.72,
+      "p99_ms": 56.28,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.48,
+      "p50_ms": 49.12,
+      "p95_ms": 54.2,
+      "p99_ms": 56.47,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 20.95,
+      "p50_ms": 47.61,
+      "p95_ms": 52.93,
+      "p99_ms": 59.37,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 19.79,
+      "p50_ms": 50.35,
+      "p95_ms": 55.96,
+      "p99_ms": 60.11,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 21,
+    "pipelines_first_draw_ms": 10349.5
+   }
+  },
+  {
+   "run": 10,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 1,
+    "run": 3,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 18.61,
+     "p50_ms": 53.89,
+     "p95_ms": 62.41,
+     "p99_ms": 64.89,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 18.61,
+    "zones": [
+     {
+      "fps": 21.29,
+      "p50_ms": 46.45,
+      "p95_ms": 52.97,
+      "p99_ms": 54.52,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 17.89,
+      "p50_ms": 54.9,
+      "p95_ms": 64.29,
+      "p99_ms": 67.8,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.1,
+      "p50_ms": 54.11,
+      "p95_ms": 62.51,
+      "p99_ms": 64.59,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.34,
+      "p50_ms": 54.72,
+      "p95_ms": 59.99,
+      "p99_ms": 64.76,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 17.4,
+      "p50_ms": 57.51,
+      "p95_ms": 62.41,
+      "p99_ms": 63.88,
+      "generated_fps": 0,
+      "over_100ms": 1
+     }
+    ],
+    "pipelines_first_draw": 28,
+    "pipelines_first_draw_ms": 2092
+   }
+  },
+  {
+   "run": 11,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 2,
+    "run": 2,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.24,
+     "p50_ms": 47.03,
+     "p95_ms": 54.57,
+     "p99_ms": 56.89,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 21.22,
+    "zones": [
+     {
+      "fps": 24.26,
+      "p50_ms": 40.73,
+      "p95_ms": 46.72,
+      "p99_ms": 48.37,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21,
+      "p50_ms": 47.41,
+      "p95_ms": 53.61,
+      "p99_ms": 57.07,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.39,
+      "p50_ms": 48.41,
+      "p95_ms": 55.32,
+      "p99_ms": 56.94,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.77,
+      "p50_ms": 48.12,
+      "p95_ms": 53.36,
+      "p99_ms": 56.33,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.7,
+      "p50_ms": 50.74,
+      "p95_ms": 55.75,
+      "p99_ms": 59.15,
+      "generated_fps": 0,
+      "over_100ms": 1
+     }
+    ],
+    "pipelines_first_draw": 19,
+    "pipelines_first_draw_ms": 7972.7
+   }
+  },
+  {
+   "run": 12,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "off",
+    "upscaler_mode": null,
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 1,
+    "run": 2,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 19.15,
+     "p50_ms": 52.2,
+     "p95_ms": 60.31,
+     "p99_ms": 63.55,
+     "generated_fps": 0,
+     "over_100ms": 3
+    },
+    "fps_of_zones": 19.12,
+    "zones": [
+     {
+      "fps": 21.93,
+      "p50_ms": 45.12,
+      "p95_ms": 51.01,
+      "p99_ms": 52.58,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.94,
+      "p50_ms": 49.87,
+      "p95_ms": 55.48,
+      "p99_ms": 60.1,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 18.3,
+      "p50_ms": 55.29,
+      "p95_ms": 59.5,
+      "p99_ms": 61.78,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 18.05,
+      "p50_ms": 55.76,
+      "p95_ms": 60.33,
+      "p99_ms": 65.7,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 17.38,
+      "p50_ms": 57.6,
+      "p95_ms": 63.15,
+      "p99_ms": 64.5,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 28,
+    "pipelines_first_draw_ms": 2092
+   }
+  },
+  {
+   "run": 13,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 3,
+    "run": 4,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 21.34,
+     "p50_ms": 47.07,
+     "p95_ms": 53.77,
+     "p99_ms": 56.8,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 21.33,
+    "zones": [
+     {
+      "fps": 24.04,
+      "p50_ms": 41.01,
+      "p95_ms": 47.17,
+      "p99_ms": 48.98,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.31,
+      "p50_ms": 46.64,
+      "p95_ms": 51.94,
+      "p99_ms": 55.32,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 20.32,
+      "p50_ms": 49.46,
+      "p95_ms": 54.28,
+      "p99_ms": 56.08,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 21.01,
+      "p50_ms": 47.8,
+      "p95_ms": 52.45,
+      "p99_ms": 55.24,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 19.98,
+      "p50_ms": 49.87,
+      "p95_ms": 55.5,
+      "p99_ms": 59.05,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 21,
+    "pipelines_first_draw_ms": 10349.5
+   }
+  },
+  {
+   "run": 14,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 2,
+    "run": 1,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 22.07,
+     "p50_ms": 45.18,
+     "p95_ms": 53.15,
+     "p99_ms": 56.34,
+     "generated_fps": 0,
+     "over_100ms": 2
+    },
+    "fps_of_zones": 22.04,
+    "zones": [
+     {
+      "fps": 24.68,
+      "p50_ms": 39.87,
+      "p95_ms": 46.4,
+      "p99_ms": 47.83,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 23.03,
+      "p50_ms": 42.98,
+      "p95_ms": 48.3,
+      "p99_ms": 55.02,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.4,
+      "p50_ms": 46.69,
+      "p95_ms": 52.3,
+      "p99_ms": 54.11,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.3,
+      "p50_ms": 46.97,
+      "p95_ms": 52,
+      "p99_ms": 54.83,
+      "generated_fps": 0,
+      "over_100ms": 2
+     },
+     {
+      "fps": 19.82,
+      "p50_ms": 50.12,
+      "p95_ms": 55.91,
+      "p99_ms": 58.56,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 19,
+    "pipelines_first_draw_ms": 7972.7
+   }
+  },
+  {
+   "run": 15,
+   "date": "2026-12-08",
+   "gpu": {
+    "vendor": "nvidia",
+    "name": "NVIDIA GeForce RTX 4070",
+    "vram_mb": 12010,
+    "driver": "32.0.16.1692"
+   },
+   "cpu": {
+    "name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cores": 8,
+    "threads": 16,
+    "vcache": true
+   },
+   "memory": {
+    "ram_mb": 31831
+   },
+   "windows": {
+    "version": "26H2",
+    "build": 26300
+   },
+   "display": {
+    "width": 2560,
+    "height": 1440,
+    "refresh_hz": 165
+   },
+   "settings": {
+    "console": "series-x",
+    "upscaler": "dlss",
+    "upscaler_mode": "performance",
+    "frame_generation": "off",
+    "frame_generator": null,
+    "frame_multiplier": null,
+    "ray_tracing": "dxr",
+    "output_width": 3840,
+    "output_height": 2160,
+    "mfg_unlocker": null
+   },
+   "series": {
+    "group": 3,
+    "run": 1,
+    "planned_runs": 5
+   },
+   "results": {
+    "status": "complete",
+    "overall": {
+     "fps": 22.15,
+     "p50_ms": 45.24,
+     "p95_ms": 52.66,
+     "p99_ms": 56.01,
+     "generated_fps": 0,
+     "over_100ms": 1
+    },
+    "fps_of_zones": 22.13,
+    "zones": [
+     {
+      "fps": 24.85,
+      "p50_ms": 39.36,
+      "p95_ms": 46.5,
+      "p99_ms": 48.12,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 23.3,
+      "p50_ms": 42.57,
+      "p95_ms": 47.89,
+      "p99_ms": 54.1,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.19,
+      "p50_ms": 47.49,
+      "p95_ms": 51.67,
+      "p99_ms": 53.38,
+      "generated_fps": 0,
+      "over_100ms": 0
+     },
+     {
+      "fps": 21.25,
+      "p50_ms": 46.81,
+      "p95_ms": 52.65,
+      "p99_ms": 56.34,
+      "generated_fps": 0,
+      "over_100ms": 1
+     },
+     {
+      "fps": 20.04,
+      "p50_ms": 49.79,
+      "p95_ms": 55.41,
+      "p99_ms": 57.76,
+      "generated_fps": 0,
+      "over_100ms": 0
+     }
+    ],
+    "pipelines_first_draw": 21,
+    "pipelines_first_draw_ms": 10349.5
+   }
+  }
+ ],
+ "measured_sessions": []
+}

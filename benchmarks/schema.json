@@ -1,0 +1,2258 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Benchmark results",
+ "description": "One file per release (results-<version>.json): every benchmark run and measured play session the testers sent for that version. Anonymised: no name, account, identifier, address, country, path or free text; dates are days; rows are shuffled within each file and numbered anew; series and comparisons are tied by a neutral number that means nothing outside the file. A field absent from a record was not sent by the launcher of that version; null means unknown.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "version",
+  "benchmark_runs",
+  "measured_sessions"
+ ],
+ "properties": {
+  "version": {
+   "type": "string",
+   "description": "Release that measured the results."
+  },
+  "benchmark_runs": {
+   "type": "array",
+   "items": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "run": {
+      "type": "integer",
+      "description": "Sequential number of the run in this file (shuffled order; not an identifier)."
+     },
+     "date": {
+      "type": "string",
+      "description": "UTC day the result was received, YYYY-MM-DD."
+     },
+     "gpu": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "vendor": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Graphics card vendor.",
+        "enum": [
+         "nvidia",
+         "amd",
+         "intel",
+         "other",
+         null
+        ]
+       },
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Graphics card model, as Windows names it."
+       },
+       "vram_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Dedicated graphics memory, MB."
+       },
+       "driver": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Graphics driver version."
+       }
+      }
+     },
+     "cpu": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Processor model, as Windows names it."
+       },
+       "cores": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Physical cores."
+       },
+       "threads": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Logical processors."
+       },
+       "vcache": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "description": "Processor with stacked cache."
+       }
+      }
+     },
+     "memory": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "ram_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "System memory, MB."
+       }
+      }
+     },
+     "windows": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "version": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Windows feature update, e.g. 24H2."
+       },
+       "build": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Windows build number."
+       }
+      }
+     },
+     "display": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Desktop width, pixels."
+       },
+       "height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Desktop height, pixels."
+       },
+       "refresh_hz": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Refresh rate, Hz."
+       }
+      }
+     },
+     "settings": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "console": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Console profile the engine runs.",
+        "enum": [
+         "series-x",
+         "series-s",
+         null
+        ]
+       },
+       "upscaler": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler.",
+        "enum": [
+         "off",
+         "auto",
+         "fsr",
+         "dlss",
+         "xess",
+         null
+        ]
+       },
+       "upscaler_mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler mode.",
+        "enum": [
+         "dlaa",
+         "quality",
+         "balanced",
+         "performance",
+         "ultra_performance",
+         "custom",
+         null
+        ]
+       },
+       "render_scale": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Render scale of the custom mode, percent."
+       },
+       "frame_generation": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generation.",
+        "enum": [
+         "off",
+         "2x",
+         "3x",
+         "4x",
+         "5x",
+         "6x",
+         "8x",
+         "dynamic",
+         null
+        ]
+       },
+       "frame_generator": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generator.",
+        "enum": [
+         "dlss",
+         "fsr",
+         "xess",
+         null
+        ]
+       },
+       "frame_multiplier": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Frames shown per rendered frame."
+       },
+       "ray_tracing": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Ray tracing.",
+        "enum": [
+         "default",
+         "console",
+         "dxr",
+         "off",
+         null
+        ]
+       },
+       "output_width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Output width, pixels."
+       },
+       "output_height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Output height, pixels."
+       },
+       "mfg_unlocker": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "description": "Multi frame generation unlock on cards without it."
+       }
+      },
+      "description": "The run's main settings."
+     },
+     "output": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Window width, pixels."
+       },
+       "height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Window height, pixels."
+       },
+       "mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Window mode.",
+        "enum": [
+         "fullscreen",
+         "borderless",
+         "windowed",
+         "exclusive",
+         null
+        ]
+       }
+      }
+     },
+     "render_settings": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      },
+      "description": "The engine's picture settings, by setting name (words, numbers, booleans)."
+     },
+     "title_settings": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      },
+      "description": "The title's own graphics settings, by setting name, as its settings file says them."
+     },
+     "standard": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Standard benchmark with fixed settings: gpu (native 4K, ray tracing, no upscaler) or cpu (720p, upscaler Performance).",
+      "enum": [
+       "gpu",
+       "cpu",
+       null
+      ]
+     },
+     "applied": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "output": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Output size the engine applied, WxH."
+       },
+       "render": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Render size the engine applied, WxH."
+       },
+       "upscaler": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler applied.",
+        "enum": [
+         "off",
+         "dlss",
+         "fsr",
+         "nis",
+         null
+        ]
+       },
+       "mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler mode applied."
+       },
+       "rt": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Ray tracing applied.",
+        "enum": [
+         "dxr",
+         "off",
+         null
+        ]
+       },
+       "frame_cap": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame cap applied (unlocked or frames per second)."
+       },
+       "fg": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generation applied."
+       },
+       "console": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Console profile applied.",
+        "enum": [
+         "series-x",
+         "series-s",
+         null
+        ]
+       },
+       "aa": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Anti-aliasing: the title's own.",
+        "enum": [
+         "title",
+         null
+        ]
+       }
+      },
+      "description": "What the engine said it applied."
+     },
+     "bench": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Benchmark route flown."
+       },
+       "zones": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Zones of the route."
+       },
+       "mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "How the run was started.",
+        "enum": [
+         "player",
+         "series",
+         "configs",
+         "gpu",
+         "cpu",
+         null
+        ]
+       },
+       "version": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Benchmark document version."
+       },
+       "label": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Benchmark version label: results of two labels are not comparable."
+       }
+      }
+     },
+     "series": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "group": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Neutral number shared by the runs of one series in this file."
+       },
+       "run": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Run within the series."
+       },
+       "planned_runs": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Runs planned."
+       }
+      },
+      "description": "A series: the route flown several times in one game."
+     },
+     "comparison": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "group": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Neutral number shared by the configurations of one comparison in this file."
+       },
+       "config": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Configuration within the comparison."
+       },
+       "planned_configs": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Configurations planned."
+       },
+       "zones": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "description": "Zones flown."
+       }
+      },
+      "description": "A comparison of settings, each configuration measured in a game of its own."
+     },
+     "config": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "upscaler": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler.",
+        "enum": [
+         "off",
+         "auto",
+         "fsr",
+         "dlss",
+         "xess",
+         null
+        ]
+       },
+       "upscaler_mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler mode.",
+        "enum": [
+         "dlaa",
+         "quality",
+         "balanced",
+         "performance",
+         "ultra_performance",
+         "custom",
+         null
+        ]
+       },
+       "render_scale": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Render scale of the custom mode, percent."
+       },
+       "frame_generation": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generation.",
+        "enum": [
+         "off",
+         "2x",
+         "3x",
+         "4x",
+         "5x",
+         "6x",
+         "8x",
+         "dynamic",
+         null
+        ]
+       },
+       "frame_generator": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generator.",
+        "enum": [
+         "dlss",
+         "fsr",
+         "xess",
+         null
+        ]
+       },
+       "frame_multiplier": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Frames shown per rendered frame."
+       },
+       "ray_tracing": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Ray tracing.",
+        "enum": [
+         "default",
+         "console",
+         "dxr",
+         "off",
+         null
+        ]
+       },
+       "output_width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Output width, pixels."
+       },
+       "output_height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Output height, pixels."
+       }
+      },
+      "description": "The configuration measured (comparisons)."
+     },
+     "results": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "status": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "How the run ended.",
+        "enum": [
+         "complete",
+         "incomplete",
+         "failed",
+         null
+        ]
+       },
+       "overall": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "fps": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Average frames per second."
+         },
+         "p50_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Median frame time, in milliseconds."
+         },
+         "p95_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "95th percentile frame time, in milliseconds."
+         },
+         "p99_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "99th percentile frame time, in milliseconds (the 1 % low frame time)."
+         },
+         "generated_fps": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Displayed frames per second when frame generation is on."
+         },
+         "over_100ms": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "description": "Frames that took longer than 100 ms."
+         },
+         "gpu_busy_ms": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "p50": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "Median, in milliseconds."
+           },
+           "p95": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "95th percentile, in milliseconds."
+           },
+           "p99": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "99th percentile, in milliseconds."
+           }
+          },
+          "description": "Graphics card time per frame."
+         },
+         "cpu_busy_ms": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "p50": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "Median, in milliseconds."
+           },
+           "p95": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "95th percentile, in milliseconds."
+           },
+           "p99": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "99th percentile, in milliseconds."
+           }
+          },
+          "description": "Engine (processor) time per frame."
+         },
+         "memory": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "start": {
+            "type": [
+             "object",
+             "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+             "used_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Graphics memory in use, MB."
+             },
+             "budget_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Budget Windows gave, MB."
+             },
+             "cache_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Engine cache in graphics memory, MB."
+             },
+             "shared_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Shared system memory used by the card, MB."
+             }
+            }
+           },
+           "end": {
+            "type": [
+             "object",
+             "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+             "used_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Graphics memory in use, MB."
+             },
+             "budget_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Budget Windows gave, MB."
+             },
+             "cache_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Engine cache in graphics memory, MB."
+             },
+             "shared_mb": {
+              "type": [
+               "integer",
+               "null"
+              ],
+              "description": "Shared system memory used by the card, MB."
+             }
+            }
+           },
+           "used_mb_most": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Most graphics memory used, MB."
+           },
+           "shared_mb_most": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Most shared memory used, MB."
+           },
+           "moved_out_mb_end": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Graphics memory moved out at the end, MB."
+           },
+           "commit_mb_end": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Process commit at the end, MB."
+           }
+          },
+          "description": "Graphics memory over the span."
+         }
+        },
+        "description": "Figures of a run or a zone."
+       },
+       "fps_of_zones": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Average of the zones' frames per second."
+       },
+       "zones": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": [
+            "object",
+            "null"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "fps": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Average frames per second."
+            },
+            "p50_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Median frame time, in milliseconds."
+            },
+            "p95_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "95th percentile frame time, in milliseconds."
+            },
+            "p99_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "99th percentile frame time, in milliseconds (the 1 % low frame time)."
+            },
+            "generated_fps": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Displayed frames per second when frame generation is on."
+            },
+            "over_100ms": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Frames that took longer than 100 ms."
+            },
+            "gpu_busy_ms": {
+             "type": [
+              "object",
+              "null"
+             ],
+             "additionalProperties": false,
+             "properties": {
+              "p50": {
+               "type": [
+                "number",
+                "null"
+               ],
+               "description": "Median, in milliseconds."
+              },
+              "p95": {
+               "type": [
+                "number",
+                "null"
+               ],
+               "description": "95th percentile, in milliseconds."
+              },
+              "p99": {
+               "type": [
+                "number",
+                "null"
+               ],
+               "description": "99th percentile, in milliseconds."
+              }
+             },
+             "description": "Graphics card time per frame."
+            },
+            "cpu_busy_ms": {
+             "type": [
+              "object",
+              "null"
+             ],
+             "additionalProperties": false,
+             "properties": {
+              "p50": {
+               "type": [
+                "number",
+                "null"
+               ],
+               "description": "Median, in milliseconds."
+              },
+              "p95": {
+               "type": [
+                "number",
+                "null"
+               ],
+               "description": "95th percentile, in milliseconds."
+              },
+              "p99": {
+               "type": [
+                "number",
+                "null"
+               ],
+               "description": "99th percentile, in milliseconds."
+              }
+             },
+             "description": "Engine (processor) time per frame."
+            },
+            "memory": {
+             "type": [
+              "object",
+              "null"
+             ],
+             "additionalProperties": false,
+             "properties": {
+              "start": {
+               "type": [
+                "object",
+                "null"
+               ],
+               "additionalProperties": false,
+               "properties": {
+                "used_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Graphics memory in use, MB."
+                },
+                "budget_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Budget Windows gave, MB."
+                },
+                "cache_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Engine cache in graphics memory, MB."
+                },
+                "shared_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Shared system memory used by the card, MB."
+                }
+               }
+              },
+              "end": {
+               "type": [
+                "object",
+                "null"
+               ],
+               "additionalProperties": false,
+               "properties": {
+                "used_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Graphics memory in use, MB."
+                },
+                "budget_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Budget Windows gave, MB."
+                },
+                "cache_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Engine cache in graphics memory, MB."
+                },
+                "shared_mb": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Shared system memory used by the card, MB."
+                }
+               }
+              },
+              "used_mb_most": {
+               "type": [
+                "integer",
+                "null"
+               ],
+               "description": "Most graphics memory used, MB."
+              },
+              "shared_mb_most": {
+               "type": [
+                "integer",
+                "null"
+               ],
+               "description": "Most shared memory used, MB."
+              },
+              "moved_out_mb_end": {
+               "type": [
+                "integer",
+                "null"
+               ],
+               "description": "Graphics memory moved out at the end, MB."
+              },
+              "commit_mb_end": {
+               "type": [
+                "integer",
+                "null"
+               ],
+               "description": "Process commit at the end, MB."
+              }
+             },
+             "description": "Graphics memory over the span."
+            }
+           },
+           "description": "Figures of a run or a zone."
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "description": "Each zone's figures, zone 1 first (null: zone not measured)."
+       },
+       "pipelines_first_draw": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Pipelines made before the first frame."
+       },
+       "pipelines_first_draw_ms": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Time to make them, ms."
+       },
+       "pipelines": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "total": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "made": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Pipelines made."
+           },
+           "made_by_title_threads": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Pipelines made on the title's own threads."
+           },
+           "loaded": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Pipelines loaded from the cache."
+           },
+           "compiled": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Pipelines compiled by the driver."
+           },
+           "compiled_compute": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Compute pipelines compiled."
+           },
+           "compiled_graphics": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Graphics pipelines compiled."
+           },
+           "compiled_mesh": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Mesh pipelines compiled."
+           },
+           "compiled_ms": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "Total compile time, ms."
+           },
+           "compiled_max_ms": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "Longest compile, ms."
+           },
+           "title_waits": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Times the title waited for a pipeline."
+           },
+           "title_wait_ms": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "Total wait, ms."
+           },
+           "title_wait_max_ms": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "description": "Longest wait, ms."
+           },
+           "queued_at_end": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Pipelines still queued at the end."
+           },
+           "render_width": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Render width, pixels."
+           },
+           "render_height": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Render height, pixels."
+           },
+           "render_least_width": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Smallest render width seen, pixels."
+           },
+           "render_most_width": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Largest render width seen, pixels."
+           },
+           "zone": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Zone number (zones only)."
+           },
+           "render_moved": {
+            "type": [
+             "boolean",
+             "null"
+            ],
+            "description": "Whether the render size changed."
+           }
+          },
+          "description": "Pipelines and render size over the span."
+         },
+         "zones": {
+          "type": "array",
+          "items": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "made": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Pipelines made."
+            },
+            "made_by_title_threads": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Pipelines made on the title's own threads."
+            },
+            "loaded": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Pipelines loaded from the cache."
+            },
+            "compiled": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Pipelines compiled by the driver."
+            },
+            "compiled_compute": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Compute pipelines compiled."
+            },
+            "compiled_graphics": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Graphics pipelines compiled."
+            },
+            "compiled_mesh": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Mesh pipelines compiled."
+            },
+            "compiled_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Total compile time, ms."
+            },
+            "compiled_max_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Longest compile, ms."
+            },
+            "title_waits": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Times the title waited for a pipeline."
+            },
+            "title_wait_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Total wait, ms."
+            },
+            "title_wait_max_ms": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Longest wait, ms."
+            },
+            "queued_at_end": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Pipelines still queued at the end."
+            },
+            "render_width": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Render width, pixels."
+            },
+            "render_height": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Render height, pixels."
+            },
+            "render_least_width": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Smallest render width seen, pixels."
+            },
+            "render_most_width": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Largest render width seen, pixels."
+            },
+            "zone": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Zone number (zones only)."
+            },
+            "render_moved": {
+             "type": [
+              "boolean",
+              "null"
+             ],
+             "description": "Whether the render size changed."
+            }
+           },
+           "description": "Pipelines and render size over the span."
+          }
+         }
+        }
+       },
+       "card_memory": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "card_budget_mb": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "min": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Least, MB."
+           },
+           "median": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Median, MB."
+           }
+          }
+         },
+         "past_cap_mb": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "max": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "description": "Most, MB."
+           }
+          }
+         },
+         "samples": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "description": "Seconds read."
+         },
+         "commit_limit_mb": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "description": "Commit limit at the end, MB."
+         },
+         "commit_margin_mb": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "description": "Least commit margin, MB."
+         },
+         "cap_source": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Where the memory cap came from.",
+          "enum": [
+           "dxgi",
+           "launcher",
+           "margin",
+           "physical",
+           null
+          ]
+         }
+        },
+        "description": "The graphics card's memory budget over the measured flights."
+       }
+      }
+     },
+     "problems": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "black_zones",
+        "stutter",
+        "flicker",
+        "sound",
+        "crash"
+       ]
+      },
+      "description": "What the player ticked as seen during the run (closed list; no free text)."
+     }
+    },
+    "description": "One benchmark run."
+   }
+  },
+  "measured_sessions": {
+   "type": "array",
+   "items": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "session": {
+      "type": "integer",
+      "description": "Sequential number of the session in this file (shuffled order; not an identifier)."
+     },
+     "date": {
+      "type": "string",
+      "description": "UTC day the session was received, YYYY-MM-DD."
+     },
+     "gpu": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "vendor": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Graphics card vendor.",
+        "enum": [
+         "nvidia",
+         "amd",
+         "intel",
+         "other",
+         null
+        ]
+       },
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Graphics card model, as Windows names it."
+       },
+       "vram_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Dedicated graphics memory, MB."
+       },
+       "driver": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Graphics driver version."
+       }
+      }
+     },
+     "cpu": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Processor model, as Windows names it."
+       },
+       "cores": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Physical cores."
+       },
+       "threads": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Logical processors."
+       },
+       "vcache": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "description": "Processor with stacked cache."
+       }
+      }
+     },
+     "memory": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "ram_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "System memory, MB."
+       }
+      }
+     },
+     "windows": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "version": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Windows feature update, e.g. 24H2."
+       },
+       "build": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Windows build number."
+       }
+      }
+     },
+     "display": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Desktop width, pixels."
+       },
+       "height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Desktop height, pixels."
+       },
+       "refresh_hz": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Refresh rate, Hz."
+       }
+      }
+     },
+     "settings": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "console": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Console profile the engine runs.",
+        "enum": [
+         "series-x",
+         "series-s",
+         null
+        ]
+       },
+       "upscaler": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler.",
+        "enum": [
+         "off",
+         "auto",
+         "fsr",
+         "dlss",
+         "xess",
+         null
+        ]
+       },
+       "upscaler_mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Upscaler mode.",
+        "enum": [
+         "dlaa",
+         "quality",
+         "balanced",
+         "performance",
+         "ultra_performance",
+         "custom",
+         null
+        ]
+       },
+       "render_scale": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Render scale of the custom mode, percent."
+       },
+       "frame_generation": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generation.",
+        "enum": [
+         "off",
+         "2x",
+         "3x",
+         "4x",
+         "5x",
+         "6x",
+         "8x",
+         "dynamic",
+         null
+        ]
+       },
+       "frame_generator": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Frame generator.",
+        "enum": [
+         "dlss",
+         "fsr",
+         "xess",
+         null
+        ]
+       },
+       "frame_multiplier": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Frames shown per rendered frame."
+       },
+       "ray_tracing": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Ray tracing.",
+        "enum": [
+         "default",
+         "console",
+         "dxr",
+         "off",
+         null
+        ]
+       },
+       "output_width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Output width, pixels."
+       },
+       "output_height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Output height, pixels."
+       },
+       "mfg_unlocker": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "description": "Multi frame generation unlock on cards without it."
+       }
+      },
+      "description": "The run's main settings."
+     },
+     "output": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "width": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Window width, pixels."
+       },
+       "height": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Window height, pixels."
+       },
+       "mode": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Window mode.",
+        "enum": [
+         "fullscreen",
+         "borderless",
+         "windowed",
+         "exclusive",
+         null
+        ]
+       }
+      }
+     },
+     "render_settings": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      },
+      "description": "The engine's picture settings, by setting name (words, numbers, booleans)."
+     },
+     "title_settings": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      },
+      "description": "The title's own graphics settings, by setting name, as its settings file says them."
+     },
+     "measured": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "seconds": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Seconds measured."
+       },
+       "overall": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "fps": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Average frames per second."
+         },
+         "low_1pct_fps": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "1 % low frames per second."
+         },
+         "p50_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Median frame time, ms."
+         },
+         "p95_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "95th percentile frame time, ms."
+         },
+         "p99_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "99th percentile frame time, ms."
+         },
+         "over_100ms": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "description": "Frames longer than 100 ms."
+         },
+         "generated_fps": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Displayed frames per second with frame generation."
+         }
+        }
+       },
+       "pipelines_made": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Pipelines made during the session."
+       },
+       "private_peak_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Peak private memory of the engine, MB."
+       },
+       "working_set_peak_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Peak working set of the engine, MB."
+       },
+       "vram_peak_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Peak graphics memory used, MB."
+       },
+       "vram_budget_mb": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Graphics budget, MB."
+       },
+       "vram_samples": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Graphics memory samples read."
+       },
+       "vram_over_budget_samples": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Samples over the budget."
+       },
+       "slices": {
+        "type": "array",
+        "items": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "minute": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "Slice number."
+          },
+          "seconds": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "Seconds measured in the slice."
+          },
+          "fps": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Average frames per second."
+          },
+          "low_1pct_fps": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "1 % low frames per second."
+          },
+          "p95_ms": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "95th percentile frame time, ms."
+          },
+          "p99_ms": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "99th percentile frame time, ms."
+          },
+          "over_100ms": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "Frames longer than 100 ms."
+          },
+          "generated_fps": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Displayed frames per second with frame generation."
+          },
+          "pipelines_made": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "Pipelines made in the slice."
+          },
+          "ram_mb": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "System memory used, MB."
+          },
+          "vram_mb": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "Graphics memory used, MB."
+          }
+         },
+         "description": "About a minute of the session."
+        }
+       },
+       "frame_generation_route": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "state": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Frame generation route state (off, on, failed)."
+         },
+         "reason_id": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Reason, a word of a closed list."
+         }
+        }
+       }
+      }
+     },
+     "settings_changed": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Settings off their defaults at the session's end, by setting name (picture and display settings only)."
+     },
+     "problems": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "black_zones",
+        "stutter",
+        "flicker",
+        "sound",
+        "crash"
+       ]
+      },
+      "description": "What the player ticked as seen during the run (closed list; no free text)."
+     }
+    },
+    "description": "One measured play session (a normal game measured by the launcher, not a benchmark route)."
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+# The translator's epoch (crates/kelvaroq-translator/build/epoch.rs). Players' translations are kept under `key` while
+# `proof-sources` is the digest of the translator's code and no proof is pending; otherwise under that digest. The
+# translator's proof (kelvaroq-gpu, tests/translator_proof.rs, run on the PC) writes the `proof-*` and `past` lines.
+epoch 1
+key 6fd53915093bd92e89a2f99b03392d9983e318b31eb3a73f3b398f22dd6b6d13
+proof-sources 05666d543fd597d07018104e555fe9da47a8eb44e834ff2f87bc87f5de1426a4
+proof-corpus 0000000000000000000000000000000000000000000000000000000000000000
+proof-programs 0
+proof-forms other-32-rq other-32-norq other-64-rq other-64-norq nvidia-32-rq nvidia-32-norq nvidia-64-rq nvidia-64-norq amd-32-rq amd-32-norq amd-64-rq amd-64-norq intel-32-rq intel-32-norq intel-64-rq intel-64-norq
+proof-tool 1
+proof-pending 1
