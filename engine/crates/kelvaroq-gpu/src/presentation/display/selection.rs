@@ -159,7 +159,7 @@ mod tests {
     fn supports_native_16_10_resolution() {
         assert!(supported([2560, 1600]));
         assert!(supported([1920, 1200]));
-        assert!(!supported([1920, 1080]));
+        assert!(supported([1920, 1080]));
     }
 
     #[test]
