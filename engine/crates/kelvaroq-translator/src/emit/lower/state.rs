@@ -135,8 +135,6 @@ pub(super) struct Lower<'a> {
     pub(super) zero_word: Option<V>,
     pub(super) constant_reads: BTreeMap<(u8, u32), (u32, u32)>,
     pub(super) slot_entries: BTreeSet<(u8, u32)>,
-    pub(super) direct: BTreeMap<(u8, u32), super::direct::Direct>,
-    pub(super) direct_rows: [Option<V>; crate::emit::shader::DIRECT_CBVS],
     pub(super) halves_only: BTreeSet<(u8, u32)>,
     pub(super) half_views: BTreeSet<(u8, u32)>,
     pub(super) half_accesses: u32,
