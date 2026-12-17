@@ -1506,8 +1506,7 @@ mod recorded_replay_tests {
             vec![
                 true, true, true, true, true, true,
                 false, false, false, false, false, false,
-                true, true, true,
-                true, true,
+                true, true, true, true,
                 false, false,
             ]
         );
