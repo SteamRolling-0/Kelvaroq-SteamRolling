@@ -130,10 +130,19 @@ impl Translator {
             || meetings_mode
     }
 
+    fn legacy_rules(self, container: &[u8]) -> Option<[u8; 32]> {
+        if self != Translator::Next {
+            return None;
+        }
+        if self.requires_current_profile() {
+            return Some(current::emit::rules_for(container));
+        }
+        let rules = current::emit::rules_for(container);
+        (rules != [0; 32]).then_some(rules)
+    }
+
     fn uses_current(self, container: &[u8]) -> bool {
-        self == Translator::Next
-            && (self.requires_current_profile()
-                || current::emit::rules_for(container) != [0; 32])
+        self.legacy_rules(container).is_some()
     }
 
     pub(crate) fn from_switch(value: Option<&str>) -> Translator {
@@ -313,11 +322,11 @@ impl Translator {
     }
 
     pub(crate) fn rules_for(self, container: &[u8]) -> [u8; 32] {
-        let use_current = self.uses_current(container);
+        let legacy_rules = self.legacy_rules(container);
+        let use_current = legacy_rules.is_some();
         let rules = match self {
             Translator::Current => current::emit::rules_for(container),
-            Translator::Next if use_current => current::emit::rules_for(container),
-            Translator::Next => next::emit::rules_for(container),
+            Translator::Next => legacy_rules.unwrap_or_else(|| next::emit::rules_for(container)),
         };
         let rules = if use_current && current::emit::intel_profile().key() != 0 {
             let mut hash = blake3::Hasher::new();
