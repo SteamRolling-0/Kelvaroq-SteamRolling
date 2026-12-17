@@ -1460,11 +1460,13 @@ mod replay_state_tests {
 
         assert!(state.set_constants(4, &[1, 2, 3, 4], 0));
         assert!(!state.set_constants(4, &[1, 2, 3, 4], 0));
-        assert!(state.set_constants(4, &[3, 4], 2));
+        assert!(!state.set_constants(4, &[3, 4], 2));
         assert!(!state.set_constants(4, &[1, 2, 3, 4], 0));
         assert!(state.set_word(4, 9, 1));
         assert!(!state.set_word(4, 9, 1));
-        assert!(state.set_constants(4, &[1, 9, 3, 4], 0));
+        assert!(!state.set_constants(4, &[1, 9, 3, 4], 0));
+        assert!(state.set_constants(4, &[1, 8, 3, 4], 0));
+        assert!(!state.set_constants(4, &[1, 8, 3, 4], 0));
     }
 
     #[test]
