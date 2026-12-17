@@ -167,6 +167,10 @@ struct Conflict {
 }
 
 fn meet(a: &Touch, b: &Touch) -> Conflict {
+    meet_with_async(a, b, super::compute_queue::asynchronous())
+}
+
+fn meet_with_async(a: &Touch, b: &Touch, async_compute: bool) -> Conflict {
     let mut s = Conflict::default();
     for (k, u) in &a.textures {
         let Some(v) = b.textures.get(k) else { continue };
@@ -188,18 +192,21 @@ fn meet(a: &Touch, b: &Touch) -> Conflict {
         s.order = true;
     }
     s.held = a.held.iter().any(|k| b.names(*k)) || b.held.iter().any(|k| a.names(*k));
-    if super::compute_queue::asynchronous() {
-        s.order |= s.held || copy_target_conflict(a, b);
+    if async_compute {
+        s.order |= s.held || async_write_conflict(a, b);
     }
     s.structures = a.structures.meet(&b.structures);
     s
 }
 
-// Byte-range shadow hazards are already covered by each Touch's execution
-// graph. Keep only the alias hazard that has no guest-memory range metadata:
-// both submissions targeting the same host copy destination.
-fn copy_target_conflict(a: &Touch, b: &Touch) -> bool {
-    a.copied_into.iter().any(|key| b.copied_into.binary_search(key).is_ok())
+// Byte-range conflicts are handled by the execution graph. Direct3D 12
+// still requires writes to the same resource to be serialized across queues,
+// even when their byte ranges are disjoint. Copy destinations have no guest
+// byte-range metadata here, so identical destinations remain a whole-object
+// hazard as well.
+fn async_write_conflict(a: &Touch, b: &Touch) -> bool {
+    a.writes.iter().any(|key| b.writes.contains(key))
+        || a.copied_into.iter().any(|key| b.copied_into.binary_search(key).is_ok())
 }
 
 fn untold(t: &Touch, newest: &Touch) -> u32 {
@@ -499,21 +506,31 @@ mod tests {
         assert!(!write.snapshots_conflict(&no_op));
     }
 
-    #[test]
-    fn precise_range_graph_replaces_resource_wide_buffer_conflicts() {
+    fn touch_snapshot(
+        reads: &FastMap<usize, Vec<(usize, usize)>>,
+        writes: &FastMap<usize, Vec<(usize, usize)>>,
+    ) -> Touch {
         let empty = FastMap::default();
-        let write_ranges = ranges(1, &[(0, 64)]);
-        let disjoint_read_ranges = ranges(1, &[(64, 128)]);
-        let overlapping_read_ranges = ranges(1, &[(32, 96)]);
+        let mut touch = Touch::default();
+        touch.range_graph = graph_for_ranges(reads, writes, &empty);
+        touch.reads.extend(reads.keys().copied());
+        touch.writes.extend(writes.keys().copied());
+        touch
+    }
 
-        let writer = graph_for_ranges(&empty, &write_ranges, &empty).unwrap();
-        let disjoint_reader =
-            graph_for_ranges(&disjoint_read_ranges, &empty, &empty).unwrap();
-        let overlapping_reader =
-            graph_for_ranges(&overlapping_read_ranges, &empty, &empty).unwrap();
+    #[test]
+    fn async_queue_order_allows_disjoint_read_write_but_serializes_writes() {
+        let empty = FastMap::default();
+        let writer = touch_snapshot(&empty, &ranges(1, &[(0, 64)]));
+        let disjoint_reader = touch_snapshot(&ranges(1, &[(64, 128)]), &empty);
+        let overlapping_reader = touch_snapshot(&ranges(1, &[(32, 96)]), &empty);
+        let disjoint_writer = touch_snapshot(&empty, &ranges(1, &[(64, 128)]));
 
-        assert!(!writer.snapshots_conflict(&disjoint_reader));
-        assert!(writer.snapshots_conflict(&overlapping_reader));
+        assert!(!meet_with_async(&writer, &disjoint_reader, true).order);
+        assert!(meet_with_async(&writer, &overlapping_reader, true).order);
+        // D3D12's cross-queue one-writer rule applies to the resource, not just
+        // the overlapping byte interval.
+        assert!(meet_with_async(&writer, &disjoint_writer, true).order);
     }
 
     #[test]
@@ -522,8 +539,8 @@ mod tests {
         let same_destination = Touch { copied_into: vec![0x1000], ..Touch::default() };
         let different_destination = Touch { copied_into: vec![0x2000], ..Touch::default() };
 
-        assert!(copy_target_conflict(&a, &same_destination));
-        assert!(!copy_target_conflict(&a, &different_destination));
+        assert!(async_write_conflict(&a, &same_destination));
+        assert!(!async_write_conflict(&a, &different_destination));
     }
 
     #[test]
