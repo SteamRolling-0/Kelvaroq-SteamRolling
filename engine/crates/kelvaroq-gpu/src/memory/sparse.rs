@@ -344,6 +344,57 @@ struct Op {
 
 unsafe impl Send for Op {}
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct TileRun {
+    resource: usize,
+    tile: u32,
+    tiles: u32,
+    heap: Option<(usize, u32)>,
+}
+
+/// Combine adjacent one-dimensional tile ranges when both the resource range
+/// and (for mappings) the physical heap range are contiguous.
+fn merge_tile_runs(previous: TileRun, next: TileRun) -> Option<TileRun> {
+    if previous.resource != next.resource
+        || previous.tiles == 0
+        || next.tiles == 0
+        || previous.tile.checked_add(previous.tiles)? != next.tile
+    {
+        return None;
+    }
+    match (previous.heap, next.heap) {
+        (None, None) => {}
+        (Some((previous_heap, previous_offset)), Some((next_heap, next_offset)))
+            if previous_heap == next_heap
+                && previous_offset.checked_add(previous.tiles)? == next_offset => {}
+        _ => return None,
+    }
+    Some(TileRun {
+        resource: previous.resource,
+        tile: previous.tile,
+        tiles: previous.tiles.checked_add(next.tiles)?,
+        heap: previous.heap,
+    })
+}
+
+fn merge_adjacent_ops(previous: &Op, next: &Op) -> Option<u32> {
+    merge_tile_runs(
+        TileRun {
+            resource: previous.resource.as_raw() as usize,
+            tile: previous.tile,
+            tiles: previous.tiles,
+            heap: previous.heap.as_ref().map(|(heap, at)| (heap.as_raw() as usize, *at)),
+        },
+        TileRun {
+            resource: next.resource.as_raw() as usize,
+            tile: next.tile,
+            tiles: next.tiles,
+            heap: next.heap.as_ref().map(|(heap, at)| (heap.as_raw() as usize, *at)),
+        },
+    )
+    .map(|run| run.tiles)
+}
+
 pub(crate) fn send(host: &crate::host::Host) {
     if !PENDING.load(Ordering::Acquire) {
         return;
@@ -433,9 +484,24 @@ pub(crate) fn send(host: &crate::host::Host) {
     }
 }
 
-fn update(queue: &ID3D12CommandQueue, ops: &mut [Op]) {
+fn update(queue: &ID3D12CommandQueue, ops: &mut Vec<Op>) {
     let key = |o: &Op| (o.resource.as_raw() as usize, o.heap.as_ref().map_or(0, |h| h.0.as_raw() as usize));
-    ops.sort_by_key(key);
+    // Include the virtual tile index in the sort so adjacent ranges are
+    // considered in resource order even when an idle/unmap batch was queued
+    // from unrelated release sites.
+    ops.sort_by_key(|op| (key(op), op.tile));
+    let mut merged: Vec<Op> = Vec::with_capacity(ops.len());
+    for op in std::mem::take(ops) {
+        if let Some(previous) = merged.last_mut()
+            && let Some(tiles) = merge_adjacent_ops(previous, &op)
+        {
+            previous.tiles = tiles;
+        } else {
+            merged.push(op);
+        }
+    }
+    *ops = merged;
+    let ops = ops.as_slice();
     let unmap = ops.first().is_some_and(|o| o.heap.is_none());
     let (mut calls, mut regions, mut tiles) = (0u32, 0u32, 0u32);
     for group in ops.chunk_by(|a, b| key(a) == key(b)) {
@@ -502,3 +568,56 @@ pub(crate) fn counts(class: Class) -> Counts {
         unmaps: UNMAPS[i].swap(0, Ordering::Relaxed),
     }
 }
+#[cfg(test)]
+mod tile_run_tests {
+    use super::{TileRun, merge_tile_runs};
+
+    #[test]
+    fn adjacent_unmapped_resource_tiles_are_coalesced() {
+        let first = TileRun { resource: 1, tile: 8, tiles: 4, heap: None };
+        let next = TileRun { resource: 1, tile: 12, tiles: 4, heap: None };
+        assert_eq!(
+            merge_tile_runs(first, next),
+            Some(TileRun { resource: 1, tile: 8, tiles: 8, heap: None })
+        );
+    }
+
+    #[test]
+    fn mapped_ranges_require_both_resource_and_heap_contiguity() {
+        let first = TileRun { resource: 1, tile: 8, tiles: 4, heap: Some((9, 32)) };
+        let contiguous = TileRun { resource: 1, tile: 12, tiles: 4, heap: Some((9, 36)) };
+        assert_eq!(merge_tile_runs(first, contiguous).unwrap().tiles, 8);
+
+        let heap_gap = TileRun { heap: Some((9, 37)), ..contiguous };
+        assert!(merge_tile_runs(first, heap_gap).is_none());
+
+        let other_heap = TileRun { heap: Some((10, 36)), ..contiguous };
+        assert!(merge_tile_runs(first, other_heap).is_none());
+    }
+
+    #[test]
+    fn resource_gaps_and_resource_changes_are_not_coalesced() {
+        let first = TileRun { resource: 1, tile: 8, tiles: 4, heap: None };
+        assert!(merge_tile_runs(first, TileRun { tile: 13, ..first }).is_none());
+        assert!(merge_tile_runs(first, TileRun { resource: 2, tile: 12, ..first }).is_none());
+    }
+
+    #[test]
+    fn mapping_and_unmapping_ranges_are_never_mixed() {
+        let mapped = TileRun { resource: 1, tile: 0, tiles: 4, heap: Some((7, 0)) };
+        let unmapped = TileRun { resource: 1, tile: 4, tiles: 4, heap: None };
+        assert!(merge_tile_runs(mapped, unmapped).is_none());
+    }
+
+    #[test]
+    fn tile_count_and_heap_offset_overflow_refuse_to_merge() {
+        let max = TileRun { resource: 1, tile: u32::MAX - 1, tiles: 1, heap: Some((3, u32::MAX)) };
+        let next = TileRun { resource: 1, tile: u32::MAX, tiles: 1, heap: Some((3, u32::MAX)) };
+        assert!(merge_tile_runs(max, next).is_none());
+
+        let overflow = TileRun { resource: 1, tile: 10, tiles: u32::MAX, heap: None };
+        let after = TileRun { resource: 1, tile: u32::MAX.wrapping_add(10), tiles: 1, heap: None };
+        assert!(merge_tile_runs(overflow, after).is_none());
+    }
+}
+
