@@ -44,6 +44,9 @@ impl Lower<'_> {
         if root.root != RootType::Table {
             return None;
         }
+        if address.offset % 4 != 0 {
+            return None;
+        }
         let dword = address.offset.checked_div(4)?.checked_add(u32::from(*first))?;
         Some((root.slot, dword))
     }
@@ -146,7 +149,6 @@ impl Lower<'_> {
         if !matches!(soffset, Operand::Scalar { code: NULL, .. }) {
             return None;
         }
-
         u32::try_from(*offset).ok()?.checked_add(4 * count)
     }
 

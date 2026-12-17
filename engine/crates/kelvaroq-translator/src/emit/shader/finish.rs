@@ -4,7 +4,7 @@
 use super::super::bitcode::{Md, Module, Ty, V, lds_cas, opt};
 use super::super::container::{self, Binding, Psv, SigElement};
 use super::super::{exact_check, fired, sites};
-use super::{ROOT_CBV_SPACE, SAMPLER_SPACE, Shader, UNPINNED, USER_DATA_SPACE, ZERO_WORD_SPACE};
+use super::{DIRECT_CBV_SPACE, ROOT_CBV_SPACE, SAMPLER_SPACE, Shader, UNPINNED, USER_DATA_SPACE, ZERO_WORD_SPACE};
 use super::{flags, resource};
 
 const PSV_SAMPLER: u32 = 1;
@@ -198,7 +198,7 @@ impl Shader {
     fn declare_resources(&mut self, user_bytes: u32) -> (Option<Md>, Vec<Binding>) {
         let mut bindings = Vec::new();
         let roots = [&self.root_cbvs, &self.root_srvs, &self.root_uavs];
-        let rooted = roots.iter().any(|list| !list.is_empty());
+        let rooted = roots.iter().any(|list| !list.is_empty()) || !self.direct_cbvs.is_empty();
         if self.user_data == 0 && !self.zero_word && self.samplers == 0 && !rooted {
             return (None, bindings);
         }
@@ -233,6 +233,15 @@ impl Shader {
             fields.extend([Some(int_md(m, resource::ROOT_CBV_BYTES)), None]);
             cbvs.push(Some(m.md_node(fields)));
             bindings.push(cbv(ROOT_CBV_SPACE, u32::from(slot)));
+        }
+        let mut direct = self.direct_cbvs.clone();
+        direct.sort_unstable_by_key(|(register, _)| *register);
+        for (register, _) in direct {
+            let id = cbvs.len() as u32;
+            let mut fields = resource_fields(m, id, root, name, DIRECT_CBV_SPACE, register);
+            fields.extend([Some(int_md(m, resource::ROOT_CBV_BYTES)), None]);
+            cbvs.push(Some(m.md_node(fields)));
+            bindings.push(cbv(DIRECT_CBV_SPACE, register));
         }
         let cbvs = (!cbvs.is_empty()).then(|| m.md_node(cbvs));
 

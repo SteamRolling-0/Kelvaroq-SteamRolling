@@ -13,7 +13,7 @@ use super::HostShader;
 use super::StaticSampler;
 use super::bitcode::{Attr, Term};
 use super::container::SigElement;
-use super::shader::Shader;
+use super::shader::{DIRECT_CBV_SPACE, Shader};
 use crate::dxbc::{Container, FourCC};
 use crate::native::HwStage;
 
@@ -70,6 +70,21 @@ impl Host {
         views.sort_unstable();
         views.dedup();
         parameters.extend(views.into_iter().map(|(slot, view)| view.parameter(slot)));
+        for &(shader, visibility) in stages {
+            for register in 0..shader.direct_cbvs.len() as u32 {
+                parameters.push(D3D12_ROOT_PARAMETER1 {
+                    ParameterType: D3D12_ROOT_PARAMETER_TYPE_CBV,
+                    Anonymous: D3D12_ROOT_PARAMETER1_0 {
+                        Descriptor: D3D12_ROOT_DESCRIPTOR1 {
+                            ShaderRegister: register,
+                            RegisterSpace: DIRECT_CBV_SPACE,
+                            Flags: D3D12_ROOT_DESCRIPTOR_FLAG_DATA_VOLATILE,
+                        },
+                    },
+                    ShaderVisibility: visibility,
+                });
+            }
+        }
         let samplers: Vec<D3D12_STATIC_SAMPLER_DESC> = stages
             .iter()
             .flat_map(|&(s, visibility)| s.static_samplers.iter().zip(0..).map(move |(d, n)| static_sampler(d, n, visibility)))

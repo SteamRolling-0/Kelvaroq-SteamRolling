@@ -119,6 +119,35 @@ impl Lower<'_> {
             }
             return Ok(());
         }
+        if let (Some(register), Some(base)) = (self.direct_register(src), known) {
+            self.note_constants(src, Some(base.saturating_add(4 * count)));
+            let h = self.s.direct_cbv_handle(register);
+            let before = self.direct_rows(register);
+            let mut rows: Rows = Vec::new();
+            for k in 0..count {
+                let byte = base + 4 * k;
+                let row = match rows.iter().find(|(held, _)| *held == byte >> 4) {
+                    Some((_, row)) => *row,
+                    None => {
+                        let index = self.s.m.i32(byte >> 4);
+                        let index = self.s.m.bin(self.cur, Bin::Add, before, index);
+                        let row = self.s.op(
+                            self.cur,
+                            "cbufferLoadLegacy.i32",
+                            Attr::ReadOnly,
+                            self.s.t.cbuf_ret,
+                            59,
+                            &[h, index],
+                        );
+                        rows.push((byte >> 4, row));
+                        row
+                    }
+                };
+                let word = self.s.m.extract(self.cur, row, (byte >> 2) & 3);
+                self.write(inst, Reg::S(code + k as u8), word, None);
+            }
+            return Ok(());
+        }
         if let Some((h, begin)) = self.table_constants(src)? {
             self.note_constants(src, known.map(|b| b.saturating_add(4 * count)));
             let mut rows = Rows::new();

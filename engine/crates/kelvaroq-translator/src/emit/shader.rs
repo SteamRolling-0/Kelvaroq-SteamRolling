@@ -134,6 +134,11 @@ pub const USER_QUAD_MASK: u32 = 0x109;
 
 pub const ZERO_WORD_SPACE: u32 = 2;
 
+pub const USER_DIRECT_ROWS: u32 = 0x10a;
+pub const DIRECT_ROWS_MAX: u32 = 15;
+pub const DIRECT_CBV_SPACE: u32 = 3;
+pub const DIRECT_CBVS: usize = 4;
+
 pub(crate) mod flags {
     pub const RAW_BUFFERS: u64 = 1 << 4;
     pub const DOUBLES: u64 = 1 << 2;
@@ -267,6 +272,7 @@ pub(crate) struct Shader {
     pub samplers: u32,
     pub cmp_samplers: u64,
     pub root_cbvs: Vec<(u8, V)>,
+    pub direct_cbvs: Vec<(u32, V)>,
     pub root_srvs: Vec<(u8, V)>,
     pub root_uavs: Vec<(u8, V)>,
     pub flags: u64,
@@ -336,6 +342,7 @@ impl Shader {
             samplers: 0,
             cmp_samplers: 0,
             root_cbvs: Vec::new(),
+            direct_cbvs: Vec::new(),
             root_srvs: Vec::new(),
             root_uavs: Vec::new(),
             flags: 0,
@@ -493,6 +500,22 @@ impl Shader {
         }
         let made = self.root_view(slot, resource::CBV, (resource::CONSTANT_BUFFER, resource::ROOT_CBV_BYTES));
         self.root_cbvs.push((slot, made));
+        made
+    }
+
+    pub fn direct_cbv_handle(&mut self, register: u32) -> V {
+        if let Some((_, made)) = self.direct_cbvs.iter().find(|(held, _)| *held == register) {
+            return *made;
+        }
+        let register_value = self.m.i32(register);
+        let made = self.bound_handle(
+            self.entry,
+            register_value,
+            DIRECT_CBV_SPACE,
+            resource::CBV,
+            (resource::CONSTANT_BUFFER, resource::ROOT_CBV_BYTES),
+        );
+        self.direct_cbvs.push((register, made));
         made
     }
 

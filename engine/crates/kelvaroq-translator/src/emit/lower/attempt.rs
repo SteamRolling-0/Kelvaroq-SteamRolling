@@ -15,6 +15,7 @@ use crate::native::RootType;
 impl Lower<'_> {
     pub(super) fn run(mut self) -> Result<Lowered, Stop> {
         self.exec_traps()?;
+        self.direct = self.direct_places();
         self.halves_only = self.places_read_as_halves();
         let order = crate::ir::reverse_postorder(&self.x.p.blocks);
         for (rank, &b) in order.iter().enumerate() {
@@ -276,6 +277,7 @@ impl Lower<'_> {
             self.s.one_mode_per_row();
         }
         let group_dwords = self.s.group_dwords();
+        let direct_cbvs = self.direct_cbvs();
         let dxil = {
             let _zone = kelvaroq_tracy::zone!("shader: write DXIL");
             self.s.finish()
@@ -294,7 +296,7 @@ impl Lower<'_> {
                 .map(|((slot, dword), (end, computed))| (slot, dword, end, computed))
                 .collect(),
             slot_views: self.slot_entries.into_iter().collect(),
-            direct_cbvs: Vec::new(),
+            direct_cbvs,
             lds_meetings: self.lds_meeting_count,
             user_data,
             samplers: self.samplers,
