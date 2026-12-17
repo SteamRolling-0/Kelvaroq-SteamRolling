@@ -234,43 +234,118 @@ pub(crate) fn relay_fetched(number: u64) {
 
 #[derive(Default)]
 struct Pending {
+    // Retain insertion order for snapshot reconciliation, while combining
+    // exact-range membership and the closed flag in one table.
     list: Vec<(usize, usize)>,
-    set: std::collections::HashSet<(usize, usize)>,
-    closed: std::collections::HashSet<(usize, usize)>,
+    ranges: std::collections::HashMap<(usize, usize), bool>,
 }
 
 impl Pending {
     fn contains(&self, range: &(usize, usize)) -> bool {
-        self.set.contains(range)
+        self.ranges.contains_key(range)
     }
 
     fn push(&mut self, range: (usize, usize)) {
-        if self.set.insert(range) {
+        if let std::collections::hash_map::Entry::Vacant(entry) = self.ranges.entry(range) {
+            entry.insert(false);
             self.list.push(range);
         }
     }
 
+    fn mark_closed(&mut self, range: &(usize, usize)) {
+        if let Some(closed) = self.ranges.get_mut(range) {
+            *closed = true;
+        }
+    }
+
+    fn mark_open(&mut self, range: &(usize, usize)) {
+        if let Some(closed) = self.ranges.get_mut(range) {
+            *closed = false;
+        }
+    }
+
     fn retain(&mut self, mut keep: impl FnMut(&(usize, usize)) -> bool) {
-        let (set, closed) = (&mut self.set, &mut self.closed);
-        self.list.retain(|r| {
-            let kept = keep(r);
+        let ranges = &mut self.ranges;
+        self.list.retain(|range| {
+            let kept = keep(range);
             if !kept {
-                set.remove(r);
-                closed.remove(r);
+                ranges.remove(range);
             }
             kept
         });
     }
 
     fn closed(&self, range: &(usize, usize)) -> bool {
-        !self.closed.is_empty() && self.closed.contains(range)
+        self.ranges.get(range).copied().unwrap_or(false)
+    }
+
+    fn iter(&self) -> impl Iterator<Item = &(usize, usize)> {
+        self.list.iter()
+    }
+
+    fn len(&self) -> usize {
+        self.list.len()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.list.is_empty()
     }
 }
 
-impl std::ops::Deref for Pending {
-    type Target = [(usize, usize)];
-    fn deref(&self) -> &[(usize, usize)] {
-        &self.list
+#[cfg(test)]
+mod pending_tests {
+    use super::Pending;
+
+    #[test]
+    fn duplicate_ranges_share_one_entry_and_preserve_closed_state() {
+        let mut pending = Pending::default();
+        let range = (0x1000, 0x1100);
+
+        assert!(pending.is_empty());
+        pending.push(range);
+        pending.push(range);
+        assert_eq!(pending.len(), 1);
+        assert!(pending.contains(&range));
+        assert!(!pending.closed(&range));
+
+        pending.mark_closed(&range);
+        assert!(pending.closed(&range));
+        pending.push(range);
+        assert!(pending.closed(&range));
+
+        pending.mark_open(&range);
+        assert!(!pending.closed(&range));
+    }
+
+    #[test]
+    fn retaining_ranges_removes_their_state_together() {
+        let mut pending = Pending::default();
+        let closed = (0x1000, 0x1100);
+        let open = (0x2000, 0x2100);
+        pending.push(closed);
+        pending.mark_closed(&closed);
+        pending.push(open);
+
+        pending.retain(|range| *range != closed);
+
+        assert_eq!(pending.len(), 1);
+        assert!(!pending.contains(&closed));
+        assert!(!pending.closed(&closed));
+        assert!(pending.contains(&open));
+        assert!(!pending.closed(&open));
+    }
+
+    #[test]
+    fn iteration_visits_every_pending_range_once() {
+        let mut pending = Pending::default();
+        let ranges = [(0x1000, 0x1100), (0x2000, 0x2200), (0x4000, 0x4400)];
+        for range in ranges {
+            pending.push(range);
+        }
+        pending.mark_closed(&ranges[1]);
+
+        let observed: Vec<_> = pending.iter().copied().collect();
+        assert_eq!(observed, ranges);
     }
 }
 
@@ -1607,7 +1682,7 @@ impl Shadow {
             return;
         }
         pending.push(range);
-        pending.closed.insert(range);
+        pending.mark_closed(&range);
     }
 
     pub(crate) fn writing(&self, address: usize, len: usize) {
@@ -1631,7 +1706,7 @@ impl Shadow {
             if !pending.closed(&range) || self.card.is_some() {
                 return;
             }
-            pending.closed.remove(&range);
+            pending.mark_open(&range);
         }
         if self.card.is_some() {
             pending.push(range);

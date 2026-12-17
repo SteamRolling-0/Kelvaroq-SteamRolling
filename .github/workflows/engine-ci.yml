@@ -47,6 +47,10 @@ jobs:
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked queue_order::tests
 
+      - name: Test ATLAS pending range ledger
+        working-directory: engine
+        run: cargo test -p kelvaroq-gpu --lib --locked pending_tests
+
       - name: Test direct-read promotion ordering
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked direct_pass_order_tests

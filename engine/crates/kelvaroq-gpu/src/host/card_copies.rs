@@ -477,7 +477,7 @@ impl Host {
                 for (_, t) in &live {
                     match (t, named.as_mut()) {
                         (Some(t), Some(n)) => n.extend(
-                            t.held.iter().chain(t.reads.keys()).chain(t.writes.keys()).chain(t.steps.keys()).chain(t.card.iter()).copied(),
+                            t.held.iter().chain(t.reads.iter()).chain(t.writes.iter()).chain(t.steps.iter()).chain(t.card.iter()).copied(),
                         ),
                         _ => named = None,
                     }
