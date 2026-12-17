@@ -3,7 +3,7 @@ use super::*;
 use crate::host::vendor_profile::{self, Lever};
 use crate::submission::barriers::{GlobalBarrier, TextureBarrier};
 use crate::submission::record_workers;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::panic::Location;
 use std::sync::{Arc, Condvar, MutexGuard};
 use windows::core::Interface;
@@ -113,6 +113,246 @@ impl Enhanced {
 }
 
 #[derive(Default)]
+struct PipeReplay {
+    signature: Option<ID3D12RootSignature>,
+    params: HashMap<u32, RootParam>,
+}
+
+enum RootParam {
+    View(Arg, u64),
+    Constants(HashMap<u32, u32>),
+}
+
+impl PipeReplay {
+    fn set_view(&mut self, kind: Arg, parameter: u32, value: u64) -> bool {
+        if matches!(self.params.get(&parameter), Some(RootParam::View(old_kind, old_value)) if *old_kind == kind && *old_value == value) {
+            return false;
+        }
+        self.params.insert(parameter, RootParam::View(kind, value));
+        true
+    }
+
+    fn set_word(&mut self, parameter: u32, value: u32, offset: u32) -> bool {
+        match self.params.get_mut(&parameter) {
+            Some(RootParam::Constants(words)) if words.get(&offset) == Some(&value) => false,
+            Some(RootParam::Constants(words)) => {
+                words.insert(offset, value);
+                true
+            }
+            _ => {
+                self.params.insert(parameter, RootParam::Constants(HashMap::from([(offset, value)])));
+                true
+            }
+        }
+    }
+
+    fn set_constants(&mut self, parameter: u32, values: &[u32], offset: u32) -> bool {
+        let Ok(count) = u32::try_from(values.len()) else {
+            self.params.remove(&parameter);
+            return true;
+        };
+        if count > 0 && offset.checked_add(count - 1).is_none() {
+            self.params.remove(&parameter);
+            return true;
+        }
+        let unchanged = match self.params.get(&parameter) {
+            Some(RootParam::Constants(words)) => values.iter().enumerate().all(|(i, value)| {
+                words.get(&(offset + i as u32)) == Some(value)
+            }),
+            _ => false,
+        };
+        if unchanged {
+            return false;
+        }
+        let entry = self.params.entry(parameter).or_insert_with(|| RootParam::Constants(HashMap::new()));
+        if !matches!(entry, RootParam::Constants(_)) {
+            *entry = RootParam::Constants(HashMap::new());
+        }
+        let RootParam::Constants(words) = entry else { unreachable!() };
+        for (i, value) in values.iter().copied().enumerate() {
+            words.insert(offset + i as u32, value);
+        }
+        true
+    }
+
+    fn clear(&mut self) {
+        self.signature = None;
+        self.params.clear();
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BlendReplay {
+    Null,
+    Value([u32; 4]),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct VertexKey(u64, u32, u32);
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct IndexKey(u64, u32, i32);
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct ViewportKey([u32; 6]);
+
+#[derive(Default)]
+struct ReplayState {
+    heaps: Option<Vec<Option<ID3D12DescriptorHeap>>>,
+    graphics: PipeReplay,
+    compute: PipeReplay,
+    pipeline: Option<ID3D12PipelineState>,
+    topology: Option<i32>,
+    vertex: HashMap<u32, VertexKey>,
+    index: Option<IndexKey>,
+    viewports: Option<Vec<ViewportKey>>,
+    scissors: Option<Vec<[i32; 4]>>,
+    blend: Option<BlendReplay>,
+    stencil: Option<u32>,
+    depth: Option<(u32, u32)>,
+}
+
+impl ReplayState {
+    fn pipe_mut(&mut self, pipe: Pipe) -> &mut PipeReplay {
+        match pipe {
+            Pipe::Graphics => &mut self.graphics,
+            Pipe::Compute => &mut self.compute,
+        }
+    }
+
+    fn heaps(&mut self, heaps: &[Option<ID3D12DescriptorHeap>]) -> bool {
+        let same = self.heaps.as_ref().is_some_and(|old| {
+            old.len() == heaps.len()
+                && old.iter().zip(heaps).all(|(a, b)| {
+                    a.as_ref().map(Interface::as_raw) == b.as_ref().map(Interface::as_raw)
+                })
+        });
+        if same {
+            return false;
+        }
+        self.heaps = Some(heaps.to_vec());
+        true
+    }
+
+    fn root(&mut self, pipe: Pipe, root: &ID3D12RootSignature) -> bool {
+        let state = self.pipe_mut(pipe);
+        if state.signature.as_ref().is_some_and(|old| old.as_raw() == root.as_raw()) {
+            return false;
+        }
+        state.signature = Some(root.clone());
+        state.params.clear();
+        true
+    }
+
+    fn pipeline(&mut self, pipeline: &ID3D12PipelineState) -> bool {
+        if self.pipeline.as_ref().is_some_and(|old| old.as_raw() == pipeline.as_raw()) {
+            return false;
+        }
+        self.pipeline = Some(pipeline.clone());
+        true
+    }
+
+    fn view(&mut self, pipe: Pipe, kind: Arg, parameter: u32, value: u64) -> bool {
+        self.pipe_mut(pipe).set_view(kind, parameter, value)
+    }
+
+    fn constants(&mut self, pipe: Pipe, parameter: u32, values: &[u32], offset: u32) -> bool {
+        self.pipe_mut(pipe).set_constants(parameter, values, offset)
+    }
+
+    fn word(&mut self, pipe: Pipe, parameter: u32, value: u32, offset: u32) -> bool {
+        self.pipe_mut(pipe).set_word(parameter, value, offset)
+    }
+
+    fn vertex_buffers(&mut self, start: u32, views: &[D3D12_VERTEX_BUFFER_VIEW]) -> bool {
+        if views.is_empty() {
+            return true;
+        }
+        let same = views.iter().enumerate().all(|(i, view)| {
+            start.checked_add(i as u32)
+                .and_then(|slot| self.vertex.get(&slot))
+                .is_some_and(|old| *old == VertexKey(view.BufferLocation, view.SizeInBytes, view.StrideInBytes))
+        });
+        if same {
+            return false;
+        }
+        for (i, view) in views.iter().enumerate() {
+            if let Some(slot) = start.checked_add(i as u32) {
+                self.vertex.insert(slot, VertexKey(view.BufferLocation, view.SizeInBytes, view.StrideInBytes));
+            }
+        }
+        true
+    }
+
+    fn index_buffer(&mut self, view: &D3D12_INDEX_BUFFER_VIEW) -> bool {
+        let key = IndexKey(view.BufferLocation, view.SizeInBytes, view.Format.0);
+        if self.index == Some(key) {
+            return false;
+        }
+        self.index = Some(key);
+        true
+    }
+
+    fn viewports(&mut self, views: &[D3D12_VIEWPORT]) -> bool {
+        let same = self.viewports.as_ref().is_some_and(|old| {
+            old.len() == views.len()
+                && old.iter().zip(views).all(|(a, b)| {
+                    a.0 == [b.TopLeftX.to_bits(), b.TopLeftY.to_bits(), b.Width.to_bits(), b.Height.to_bits(), b.MinDepth.to_bits(), b.MaxDepth.to_bits()]
+                })
+        });
+        if same {
+            return false;
+        }
+        self.viewports = Some(views.iter().map(|view| {
+            ViewportKey([view.TopLeftX.to_bits(), view.TopLeftY.to_bits(), view.Width.to_bits(), view.Height.to_bits(), view.MinDepth.to_bits(), view.MaxDepth.to_bits()])
+        }).collect());
+        true
+    }
+
+    fn scissors(&mut self, rects: &[windows::Win32::Foundation::RECT]) -> bool {
+        let same = self.scissors.as_ref().is_some_and(|old| {
+            old.len() == rects.len()
+                && old.iter().zip(rects).all(|(a, b)| *a == [b.left, b.top, b.right, b.bottom])
+        });
+        if same {
+            return false;
+        }
+        self.scissors = Some(rects.iter().map(|rect| [rect.left, rect.top, rect.right, rect.bottom]).collect());
+        true
+    }
+
+    fn blend(&mut self, factor: Option<[f32; 4]>) -> bool {
+        let value = factor.map_or(BlendReplay::Null, |v| BlendReplay::Value(v.map(f32::to_bits)));
+        if self.blend == Some(value) {
+            return false;
+        }
+        self.blend = Some(value);
+        true
+    }
+
+    fn stencil(&mut self, value: u32) -> bool {
+        if self.stencil == Some(value) {
+            return false;
+        }
+        self.stencil = Some(value);
+        true
+    }
+
+    fn depth(&mut self, min: f32, max: f32) -> bool {
+        let value = (min.to_bits(), max.to_bits());
+        if self.depth == Some(value) {
+            return false;
+        }
+        self.depth = Some(value);
+        true
+    }
+
+    fn invalidate(&mut self) {
+        *self = Self::default();
+    }
+}
+
+#[derive(Default)]
 pub(super) struct Chunk {
     commands: Vec<Command>,
     data: Vec<u64>,
@@ -134,22 +374,42 @@ impl Chunk {
         unsafe { std::slice::from_raw_parts(self.data.as_ptr().add(span.from as usize).cast::<T>(), span.count as usize) }
     }
 
-    fn issue(&self, list: &ID3D12GraphicsCommandList7) {
+    fn issue(&self, list: &ID3D12GraphicsCommandList7, replay: &mut ReplayState) {
         for command in &self.commands {
-            self.issue_one(command, list);
+            self.issue_one(command, list, replay);
         }
     }
 
-    fn issue_one(&self, command: &Command, l: &ID3D12GraphicsCommandList7) {
+    fn issue_one(&self, command: &Command, l: &ID3D12GraphicsCommandList7, replay: &mut ReplayState) {
         use Command::*;
         unsafe {
             match command {
-                Heaps(heaps) => l.SetDescriptorHeaps(heaps),
-                InlineHeaps(heaps, n) => l.SetDescriptorHeaps(&heaps[..*n]),
-                Root(Pipe::Compute, root) => l.SetComputeRootSignature(root),
-                Root(Pipe::Graphics, root) => l.SetGraphicsRootSignature(root),
-                Pipeline(pso) => l.SetPipelineState(pso),
-                View(pipe, kind, p, v) => match (pipe, kind) {
+                Heaps(heaps) => {
+                    if replay.heaps(heaps) {
+                        l.SetDescriptorHeaps(heaps);
+                    }
+                }
+                InlineHeaps(heaps, n) => {
+                    if replay.heaps(&heaps[..*n]) {
+                        l.SetDescriptorHeaps(&heaps[..*n]);
+                    }
+                }
+                Root(pipe, root) => {
+                    if replay.root(*pipe, root) {
+                        match pipe {
+                            Pipe::Compute => l.SetComputeRootSignature(root),
+                            Pipe::Graphics => l.SetGraphicsRootSignature(root),
+                        }
+                    }
+                }
+                Pipeline(pso) => {
+                    if replay.pipeline(pso) {
+                        l.SetPipelineState(pso);
+                    }
+                }
+                View(pipe, kind, p, v) => {
+                    if replay.view(*pipe, *kind, *p, *v) {
+                        match (pipe, kind) {
                     (Pipe::Compute, Arg::Srv) => l.SetComputeRootShaderResourceView(*p, *v),
                     (Pipe::Compute, Arg::Cbv) => l.SetComputeRootConstantBufferView(*p, *v),
                     (Pipe::Compute, Arg::Uav) => l.SetComputeRootUnorderedAccessView(*p, *v),
@@ -162,37 +422,84 @@ impl Chunk {
                     (Pipe::Graphics, Arg::Table) => {
                         l.SetGraphicsRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
                     }
-                },
+                }
                 Constants(pipe, p, span, at) => {
                     let words = self.items::<u32>(*span);
-                    match pipe {
-                        Pipe::Compute => l.SetComputeRoot32BitConstants(*p, words.len() as u32, words.as_ptr().cast(), *at),
-                        Pipe::Graphics => l.SetGraphicsRoot32BitConstants(*p, words.len() as u32, words.as_ptr().cast(), *at),
+                    if replay.constants(*pipe, *p, words, *at) {
+                        match pipe {
+                            Pipe::Compute => l.SetComputeRoot32BitConstants(*p, words.len() as u32, words.as_ptr().cast(), *at),
+                            Pipe::Graphics => l.SetGraphicsRoot32BitConstants(*p, words.len() as u32, words.as_ptr().cast(), *at),
+                        }
                     }
                 }
-                Word(Pipe::Compute, p, v, at) => l.SetComputeRoot32BitConstant(*p, *v, *at),
-                Word(Pipe::Graphics, p, v, at) => l.SetGraphicsRoot32BitConstant(*p, *v, *at),
+                Word(pipe, p, v, at) => {
+                    if replay.word(*pipe, *p, *v, *at) {
+                        match pipe {
+                            Pipe::Compute => l.SetComputeRoot32BitConstant(*p, *v, *at),
+                            Pipe::Graphics => l.SetGraphicsRoot32BitConstant(*p, *v, *at),
+                        }
+                    }
+                }
                 Dispatch(x, y, z) => l.Dispatch(*x, *y, *z),
                 Draw(count, instances, first, first_instance) => l.DrawInstanced(*count, *instances, *first, *first_instance),
                 DrawIndexed(count, instances, first, base, first_instance) => {
                     l.DrawIndexedInstanced(*count, *instances, *first, *base, *first_instance)
                 }
                 Mesh(x, y, z) => l.DispatchMesh(*x, *y, *z),
-                Topology(t) => l.IASetPrimitiveTopology(windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY(*t)),
-                VertexBuffers(start, span) => l.IASetVertexBuffers(*start, Some(self.items::<D3D12_VERTEX_BUFFER_VIEW>(*span))),
-                IndexBuffer(view) => l.IASetIndexBuffer(Some(view)),
-                Viewports(span) => l.RSSetViewports(self.items::<D3D12_VIEWPORT>(*span)),
-                Scissors(span) => l.RSSetScissorRects(self.items::<windows::Win32::Foundation::RECT>(*span)),
-                BlendFactor(factor) => l.OMSetBlendFactor(factor.as_ref()),
-                StencilRef(reference) => l.OMSetStencilRef(*reference),
-                DepthBounds(min, max) => l.OMSetDepthBounds(*min, *max),
+                Topology(t) => {
+                    if replay.topology != Some(*t) {
+                        replay.topology = Some(*t);
+                        l.IASetPrimitiveTopology(windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY(*t));
+                    }
+                }
+                VertexBuffers(start, span) => {
+                    let views = self.items::<D3D12_VERTEX_BUFFER_VIEW>(*span);
+                    if replay.vertex_buffers(*start, views) {
+                        l.IASetVertexBuffers(*start, Some(views));
+                    }
+                }
+                IndexBuffer(view) => {
+                    if replay.index_buffer(view) {
+                        l.IASetIndexBuffer(Some(view));
+                    }
+                }
+                Viewports(span) => {
+                    let views = self.items::<D3D12_VIEWPORT>(*span);
+                    if replay.viewports(views) {
+                        l.RSSetViewports(views);
+                    }
+                }
+                Scissors(span) => {
+                    let rects = self.items::<windows::Win32::Foundation::RECT>(*span);
+                    if replay.scissors(rects) {
+                        l.RSSetScissorRects(rects);
+                    }
+                }
+                BlendFactor(factor) => {
+                    if replay.blend(*factor) {
+                        l.OMSetBlendFactor(factor.as_ref());
+                    }
+                }
+                StencilRef(reference) => {
+                    if replay.stencil(*reference) {
+                        l.OMSetStencilRef(*reference);
+                    }
+                }
+                DepthBounds(min, max) => {
+                    if replay.depth(*min, *max) {
+                        l.OMSetDepthBounds(*min, *max);
+                    }
+                }
                 Global(barrier) => crate::submission::barriers::record_global(l, *barrier),
                 Barriers(b) => crate::submission::barriers::record_groups(l, &b.globals, &b.textures),
                 Copy(dst, at, src, from, len) => l.CopyBufferRegion(dst, *at, src, *from, *len),
                 Transition(resource, before, after) => {
                     l.ResourceBarrier(&[crate::host::transition(resource, *before, *after)])
                 }
-                Call(call) => call(l),
+                Call(call) => {
+                    call(l);
+                    replay.invalidate();
+                },
             }
         }
     }
@@ -284,6 +591,7 @@ pub(crate) fn longest_first(waiting: &[(usize, usize)]) -> Vec<usize> {
 #[derive(Default)]
 struct Back {
     queued: VecDeque<Chunk>,
+    replay: ReplayState,
     owner: Owner,
     drainer: Option<usize>,
     close: Close,
@@ -382,6 +690,7 @@ impl Stream {
         front.captured = 0;
         front.native = 0;
         front.open.clear();
+        self.back().replay.invalidate();
         self.sensitive.store(false, std::sync::atomic::Ordering::Relaxed);
         record_workers::begun();
     }
@@ -446,13 +755,14 @@ impl Stream {
     }
 
     fn drain_taken<'a>(&'a self, mut back: MutexGuard<'a, Back>) {
+        let mut replay = std::mem::take(&mut back.replay);
         let on_worker = record_workers::on_stream_worker();
         back.drainer = if on_worker { record_workers::worker_slot() } else { None };
         loop {
             if let Some(chunk) = back.queued.pop_front() {
                 drop(back);
                 let started = std::time::Instant::now();
-                chunk.issue(&self.list);
+                chunk.issue(&self.list, &mut replay);
                 if on_worker {
                     record_workers::issued(chunk.commands.len(), started);
                 } else {
@@ -480,6 +790,7 @@ impl Stream {
                 back.close = Close::Done(result);
                 continue;
             }
+            back.replay = replay;
             back.owner.drained();
             back.drainer = None;
             drop(back);
@@ -501,13 +812,16 @@ impl Stream {
         let started = std::time::Instant::now();
         let mut back = self.wait_idle(self.back());
         let next = back.spare.pop().unwrap_or_default();
+        let mut replay = std::mem::take(&mut back.replay);
         drop(back);
         let chunk = std::mem::replace(&mut front.open, next);
         if !chunk.commands.is_empty() {
-            chunk.issue(&self.list);
+            chunk.issue(&self.list, &mut replay);
             record_workers::inline(chunk.commands.len());
         }
-        Self::keep(&mut self.back(), chunk);
+        let mut back = self.back();
+        back.replay = replay;
+        Self::keep(&mut back, chunk);
         record_workers::synced(started);
     }
 
@@ -522,6 +836,7 @@ impl Stream {
         match front.mode {
             Mode::Capturing if front.native == 0 => {
                 self.sync(&mut front);
+                self.back().replay.invalidate();
                 front.mode = Mode::Direct;
                 record_workers::fallback(site, front.captured);
             }
@@ -536,6 +851,7 @@ impl Stream {
             Mode::Capturing => {
                 if front.native == 0 {
                     self.sync(&mut front);
+                    self.back().replay.invalidate();
                     record_workers::native_section(site);
                 }
                 front.native += 1;
@@ -1121,3 +1437,41 @@ impl OwnedCopy {
         unsafe { l.CopyTextureRegion(&self.dst, x, y, z, &self.src, self.area.as_ref().map(std::ptr::from_ref)) };
     }
 }
+#[cfg(test)]
+mod replay_state_tests {
+    use super::{Arg, PipeReplay, RootParam};
+
+    #[test]
+    fn repeated_root_views_and_constants_are_elided() {
+        let mut state = PipeReplay::default();
+        assert!(state.set_view(Arg::Srv, 2, 0x1234));
+        assert!(!state.set_view(Arg::Srv, 2, 0x1234));
+        assert!(state.set_view(Arg::Uav, 2, 0x1234));
+
+        assert!(state.set_constants(4, &[1, 2, 3, 4], 0));
+        assert!(!state.set_constants(4, &[1, 2, 3, 4], 0));
+        assert!(state.set_constants(4, &[3, 4], 2));
+        assert!(!state.set_constants(4, &[1, 2, 3, 4], 0));
+        assert!(state.set_word(4, 9, 1));
+        assert!(!state.set_word(4, 9, 1));
+        assert!(state.set_constants(4, &[1, 9, 3, 4], 0));
+    }
+
+    #[test]
+    fn switching_root_parameter_kind_discards_incompatible_cached_values() {
+        let mut state = PipeReplay::default();
+        assert!(state.set_constants(0, &[10, 20], 0));
+        assert!(state.set_view(Arg::Table, 0, 0x4000));
+        assert!(state.set_constants(0, &[10, 20], 0));
+        assert!(matches!(state.params.get(&0), Some(RootParam::Constants(_))));
+    }
+
+    #[test]
+    fn clearing_root_state_forces_bindings_to_be_reissued() {
+        let mut state = PipeReplay::default();
+        assert!(state.set_view(Arg::Cbv, 3, 0x8000));
+        state.clear();
+        assert!(state.set_view(Arg::Cbv, 3, 0x8000));
+    }
+}
+
