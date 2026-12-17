@@ -2626,7 +2626,55 @@ const HOT_FRAMES: u32 = 4;
 const COLD_LEAST: u64 = 64 << 10;
 const PASS_MOST: usize = 64;
 
+// Direct reads trade card-local residency for access to the title's memory. When room returns, promote
+// the resources most frequently used in the recent window first, rather than whichever addresses sort first.
+type ColdCandidate = ((u64, usize), u64, u64);
+type HotCandidate = ((u64, usize), u32, u64);
+
+fn cold_order(a: &ColdCandidate, b: &ColdCandidate) -> std::cmp::Ordering {
+    b.1.cmp(&a.1).then_with(|| b.2.cmp(&a.2)).then_with(|| a.0.cmp(&b.0))
+}
+
+fn hot_order(a: &HotCandidate, b: &HotCandidate) -> std::cmp::Ordering {
+    b.1.cmp(&a.1).then_with(|| a.2.cmp(&b.2)).then_with(|| a.0.cmp(&b.0))
+}
+
 static DEMOTED: Mutex<std::collections::BTreeSet<u64>> = Mutex::new(std::collections::BTreeSet::new());
+
+#[cfg(test)]
+mod direct_pass_order_tests {
+    use super::{ColdCandidate, HotCandidate, cold_order, hot_order};
+
+    #[test]
+    fn hot_promotions_prioritize_recent_frame_usage() {
+        let mut candidates: Vec<HotCandidate> = vec![
+            ((0x3000, 0), 4, 3),
+            ((0x1000, 0), 8, 6),
+            ((0x2000, 0), 8, 1),
+            ((0x1000, 1), 8, 1),
+        ];
+        candidates.sort_unstable_by(hot_order);
+        assert_eq!(
+            candidates.iter().map(|candidate| candidate.0).collect::<Vec<_>>(),
+            vec![(0x1000, 1), (0x2000, 0), (0x1000, 0), (0x3000, 0)]
+        );
+    }
+
+    #[test]
+    fn cold_demotions_free_larger_and_older_ranges_first() {
+        let mut candidates: Vec<ColdCandidate> = vec![
+            ((0x1000, 0), 4 << 20, 70),
+            ((0x2000, 0), 8 << 20, 80),
+            ((0x3000, 0), 8 << 20, 100),
+            ((0x1000, 1), 8 << 20, 100),
+        ];
+        candidates.sort_unstable_by(cold_order);
+        assert_eq!(
+            candidates.iter().map(|candidate| candidate.0).collect::<Vec<_>>(),
+            vec![(0x1000, 1), (0x3000, 0), (0x2000, 0), (0x1000, 0)]
+        );
+    }
+}
 
 static MOVES: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
 
@@ -2640,7 +2688,7 @@ pub(crate) fn direct_pass() {
     }
     let frame = crate::submission::frame::current();
     let short = crate::memory::card_budget::room_short(0);
-    let (mut cold, mut hot): (Vec<((u64, usize), u64)>, Vec<(u64, usize)>) = (Vec::new(), Vec::new());
+    let (mut cold, mut hot): (Vec<ColdCandidate>, Vec<HotCandidate>) = (Vec::new(), Vec::new());
     {
         let map = buffers();
         for (key, entry) in map.iter() {
@@ -2651,24 +2699,25 @@ pub(crate) fn direct_pass() {
             let (frames, age) = shadow.asked_lately(frame);
             if shadow.direct.is_some() {
                 if frames >= HOT_FRAMES || !short {
-                    hot.push(*key);
+                    hot.push((*key, frames, age));
                 }
             } else if short && shadow.len >= COLD_LEAST && age >= COLD_FRAMES {
-                cold.push((*key, shadow.len));
+                cold.push((*key, shadow.len, age));
             }
         }
     }
     if cold.is_empty() && hot.is_empty() {
         return;
     }
-    cold.sort_unstable_by_key(|&(_, len)| std::cmp::Reverse(len));
+    cold.sort_unstable_by(cold_order);
+    hot.sort_unstable_by(hot_order);
     cold.truncate(PASS_MOST);
     hot.truncate(PASS_MOST);
     let gone: Vec<Arc<Shadow>> = {
         let mut map = buffers_mut(Cause::Reclass);
         let mut demoted = DEMOTED.lock().unwrap_or_else(|e| e.into_inner());
         let mut gone = Vec::new();
-        for (key, moved_in) in cold.iter().map(|&(k, _)| (k, true)).chain(hot.iter().map(|&k| (k, false))) {
+        for (key, moved_in) in cold.iter().map(|&(k, _, _)| (k, true)).chain(hot.iter().map(|&(k, _, _)| (k, false))) {
             let _edit = answers::changing(&map, key, key.0, Cause::Reclass);
             let Some(entry) = map.get_mut(&key) else { continue };
             let Some(shadow) = entry.shadow.take() else { continue };
