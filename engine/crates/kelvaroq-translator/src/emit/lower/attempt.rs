@@ -294,7 +294,7 @@ impl Lower<'_> {
                 .map(|((slot, dword), (end, computed))| (slot, dword, end, computed))
                 .collect(),
             slot_views: self.slot_entries.into_iter().collect(),
-            direct_cbvs,
+            direct_cbvs: Vec::new(),
             lds_meetings: self.lds_meeting_count,
             user_data,
             samplers: self.samplers,
