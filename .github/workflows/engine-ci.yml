@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: engine-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   engine:
@@ -70,6 +70,14 @@ jobs:
       - name: Test direct-read mapping range safety
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked mapping_range_tests
+
+      - name: Run complete GPU crate test suite
+        working-directory: engine
+        run: cargo test -p kelvaroq-gpu --locked
+
+      - name: Verify replay cache diagnostic bypass
+        working-directory: engine
+        run: cargo check -p kelvaroq-gpu --features disable-replay-state-cache --locked
 
       - name: Check translator host integration
         working-directory: engine
