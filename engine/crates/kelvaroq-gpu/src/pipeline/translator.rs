@@ -98,12 +98,13 @@ fn next_identity() -> &'static [u8; 32] {
         hash.update(current::sources());
         hash.update(current::emit::amd_sources());
         hash.update(current::emit::intel_sources());
-        hash.update(&[
-            current::emit::amd_profile().key(),
-            current::emit::intel_profile().key(),
-        ]);
         *hash.finalize().as_bytes()
     })
+}
+
+thread_local! {
+    static LAST_TRANSLATION_USED_CURRENT: std::cell::Cell<bool> =
+        const { std::cell::Cell::new(false) };
 }
 
 impl Translator {
@@ -318,6 +319,16 @@ impl Translator {
             Translator::Next if use_current => current::emit::rules_for(container),
             Translator::Next => next::emit::rules_for(container),
         };
+        let rules = if use_current && current::emit::intel_profile().key() != 0 {
+            let mut hash = blake3::Hasher::new();
+            hash.update(b"Intel DXIL");
+            hash.update(current::emit::intel_sources());
+            hash.update(&[current::emit::intel_profile().key()]);
+            hash.update(&rules);
+            *hash.finalize().as_bytes()
+        } else {
+            rules
+        };
         let rules = shadow_tiles::rules(shadow_tiles::selected(self, container), rules);
         let rules = terrain::rules(terrain::selected(container), rules);
         let rules = temporal::rules(temporal::selected(container), rules);
@@ -347,14 +358,24 @@ impl Translator {
 
     pub(crate) fn translate(self, container: &[u8]) -> Result<HostShader, ShaderError> {
         if let Some(resolve) = temporal::selected(container) {
+            if self == Translator::Next {
+                LAST_TRANSLATION_USED_CURRENT.set(false);
+            }
             return temporal::translate(self, container, resolve);
         }
         if shadow_tiles::selected(self, container)
             && let Some(shader) = shadow_tiles::translate(container)
         {
+            if self == Translator::Next {
+                LAST_TRANSLATION_USED_CURRENT.set(false);
+            }
             return Ok(shader);
         }
-        if self.uses_current(container) {
+        let use_current = self.uses_current(container);
+        if self == Translator::Next {
+            LAST_TRANSLATION_USED_CURRENT.set(use_current);
+        }
+        if use_current {
             return current::emit::translate(container)
                 .inspect(super::content_cache::retained::translated);
         }
@@ -368,7 +389,11 @@ impl Translator {
     }
 
     pub(crate) fn translate_quad_masked(self, container: &[u8]) -> Result<HostShader, ShaderError> {
-        if self.uses_current(container) {
+        let use_current = self.uses_current(container);
+        if self == Translator::Next {
+            LAST_TRANSLATION_USED_CURRENT.set(use_current);
+        }
+        if use_current {
             return current::emit::translate_quad_masked(container)
                 .inspect(super::content_cache::retained::translated);
         }
@@ -423,9 +448,9 @@ impl Translator {
     }
 
     pub(crate) fn with_pruned_outputs<R>(self, prune: &Prune, f: impl FnOnce() -> R) -> R {
-        match prune {
-            Prune::Current(p) => current::emit::with_pruned_outputs(p.clone(), f),
-            Prune::Next(p) => next::emit::with_pruned_outputs(p.clone(), f),
+        match (self, prune) {
+            (_, Prune::Current(p)) => current::emit::with_pruned_outputs(p.clone(), f),
+            (_, Prune::Next(p)) => next::emit::with_pruned_outputs(p.clone(), f),
         }
     }
 
@@ -448,6 +473,9 @@ impl Translator {
     pub(crate) fn live_quads_fell_back(self) -> Option<ShaderError> {
         match self {
             Translator::Current => current::emit::live_quads_fell_back(),
+            Translator::Next if LAST_TRANSLATION_USED_CURRENT.get() => {
+                current::emit::live_quads_fell_back()
+            }
             Translator::Next => next::emit::live_quads_fell_back().map(convert::shader_error),
         }
     }
