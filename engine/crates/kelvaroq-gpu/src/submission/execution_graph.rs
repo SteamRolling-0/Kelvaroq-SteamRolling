@@ -238,7 +238,7 @@ impl ResourceHazards {
         end: u64,
         mode: AccessMode,
         node: NodeId,
-        dependencies: &mut [bool],
+        dependencies: &mut Vec<NodeId>,
     ) {
         self.cover(kind, start, end);
         let writes = matches!(mode, AccessMode::Write | AccessMode::ReadWrite);
@@ -249,13 +249,13 @@ impl ResourceHazards {
             if let Some(writer) = segment.writer
                 && writer != node
             {
-                dependencies[writer.0] = true;
+                dependencies.push(writer);
             }
 
             if writes {
                 segment.readers.for_each(|reader| {
                     if reader != node {
-                        dependencies[reader.0] = true;
+                        dependencies.push(reader);
                     }
                 });
                 segment.writer = Some(node);
@@ -312,7 +312,9 @@ impl ExecutionGraph {
         }
 
         let node = NodeId(self.nodes.len());
-        let mut depends_on = vec![false; self.nodes.len()];
+        // Keep dependency storage proportional to actual hazards, not the
+        // total number of previously recorded nodes.
+        let mut dependencies = Vec::new();
 
         for access in declared {
             let (kind, start, end) = access.range.key().expect("ranges validated before graph mutation");
@@ -322,15 +324,12 @@ impl ExecutionGraph {
                 end,
                 access.mode,
                 node,
-                &mut depends_on,
+                &mut dependencies,
             );
         }
 
-        let dependencies = depends_on
-            .into_iter()
-            .enumerate()
-            .filter_map(|(index, required)| required.then_some(NodeId(index)))
-            .collect();
+        dependencies.sort_unstable_by_key(|dependency| dependency.index());
+        dependencies.dedup();
 
         self.nodes.push(GraphNode { sequence, dependencies });
         Ok(node)
@@ -602,6 +601,22 @@ mod tests {
         let mut other_resource = ExecutionGraph::default();
         other_resource.push(1, &[buffer(2, 16, 32, AccessMode::Write)]).unwrap();
         assert!(!writer.snapshots_conflict(&other_resource));
+    }
+
+    #[test]
+    fn dependencies_from_multiple_segments_are_sorted_and_deduplicated() {
+        let mut graph = ExecutionGraph::default();
+        graph
+            .push(
+                1,
+                &[
+                    buffer(1, 0, 16, AccessMode::Write),
+                    buffer(1, 32, 16, AccessMode::Write),
+                ],
+            )
+            .unwrap();
+        let joined = graph.push(2, &[buffer(1, 0, 48, AccessMode::Read)]).unwrap();
+        assert_eq!(deps(&graph, joined), vec![0]);
     }
 
     #[test]
