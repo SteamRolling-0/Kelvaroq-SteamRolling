@@ -68,9 +68,9 @@ pub(crate) fn start() {
             let budget_event = if pressure { crate::host::host().and_then(|h| h.budget_event()) } else { None };
             let mut seconds = 0u64;
             loop {
-                next_second(budget_event, give, direct);
+                let direct_pass_ran = next_second(budget_event, give, direct);
                 seconds += 1;
-                if direct {
+                if direct_pass_after_wait(direct, direct_pass_ran) {
                     crate::memory::shadow::direct_pass();
                 }
                 crate::memory::card_budget::physical::second();
@@ -117,9 +117,13 @@ fn direct_pass_on_pressure(direct_reads: bool, pressure_changed: bool) -> bool {
     direct_reads && pressure_changed
 }
 
+fn direct_pass_after_wait(direct_reads: bool, pressure_pass_ran: bool) -> bool {
+    direct_reads && !pressure_pass_ran
+}
+
 #[cfg(test)]
 mod pressure_pass_tests {
-    use super::direct_pass_on_pressure;
+    use super::{direct_pass_after_wait, direct_pass_on_pressure};
 
     #[test]
     fn direct_pass_runs_only_for_enabled_direct_reads_on_pressure() {
@@ -128,20 +132,29 @@ mod pressure_pass_tests {
         assert!(!direct_pass_on_pressure(true, false));
         assert!(direct_pass_on_pressure(true, true));
     }
+
+    #[test]
+    fn pressure_wake_does_not_trigger_a_duplicate_tick_pass() {
+        assert!(!direct_pass_after_wait(false, false));
+        assert!(!direct_pass_after_wait(false, true));
+        assert!(direct_pass_after_wait(true, false));
+        assert!(!direct_pass_after_wait(true, true));
+    }
 }
 
-fn next_second(event: Option<usize>, give: bool, direct: bool) {
+fn next_second(event: Option<usize>, give: bool, direct: bool) -> bool {
     use std::time::{Duration, Instant};
     use windows::Win32::Foundation::{HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT};
     let end = Instant::now() + Duration::from_secs(1);
     let Some(event) = event else {
         std::thread::sleep(Duration::from_secs(1));
-        return;
+        return false;
     };
+    let mut direct_pass_ran = false;
     loop {
         let left = end.saturating_duration_since(Instant::now());
         if left.is_zero() {
-            return;
+            return direct_pass_ran;
         }
         let woke = unsafe {
             windows::Win32::System::Threading::WaitForSingleObject(
@@ -150,11 +163,11 @@ fn next_second(event: Option<usize>, give: bool, direct: bool) {
             )
         };
         if woke == WAIT_TIMEOUT {
-            return;
+            return direct_pass_ran;
         }
         if woke != WAIT_OBJECT_0 {
             std::thread::sleep(left);
-            return;
+            return direct_pass_ran;
         }
         crate::memory::card_budget::trim::budget_moved();
         let pressure_changed = crate::memory::card_budget::pressure::budget_moved();
@@ -163,6 +176,7 @@ fn next_second(event: Option<usize>, give: bool, direct: bool) {
         }
         if direct_pass_on_pressure(direct, pressure_changed) {
             crate::memory::shadow::direct_pass();
+            direct_pass_ran = true;
         }
         std::thread::sleep(BUDGET_WAKE_LEAST.min(end.saturating_duration_since(Instant::now())));
     }
