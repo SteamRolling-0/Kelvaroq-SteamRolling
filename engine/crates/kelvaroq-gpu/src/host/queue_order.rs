@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
-use super::behind_flights::touches;
 use super::card_copies::{CardPlan, RELAY_FETCH};
 use super::deferred::Step;
 use super::fence_state::{self, Reach};
@@ -25,9 +24,9 @@ pub(super) struct TextureAccess {
 #[derive(Default)]
 pub(super) struct Touch {
     pub(super) textures: FastMap<usize, TextureAccess>,
-    pub(super) reads: FastMap<usize, Vec<(usize, usize)>>,
-    pub(super) writes: FastMap<usize, Vec<(usize, usize)>>,
-    pub(super) steps: FastMap<usize, Vec<(usize, usize)>>,
+    pub(super) reads: FastSet<usize>,
+    pub(super) writes: FastSet<usize>,
+    pub(super) steps: FastSet<usize>,
     pub(super) held: FastSet<usize>,
     pub(super) card: FastSet<usize>,
     pub(super) copied_into: Vec<usize>,
@@ -40,6 +39,11 @@ impl Touch {
     pub(super) fn of(runs: &[&HostList], card: Option<&CardPlan>, noted: &PreludeNotes, from: u64) -> Touch {
         use std::sync::Arc;
         let mut t = Touch { from, ..Touch::default() };
+        let (mut read_ranges, mut write_ranges, mut step_ranges) = (
+            FastMap::default(),
+            FastMap::default(),
+            FastMap::default(),
+        );
         let add = |to: &mut FastMap<usize, Vec<(usize, usize)>>, shadow: usize, from: usize, end: usize| {
             to.entry(shadow).or_default().push((from, end));
         };
@@ -54,10 +58,10 @@ impl Touch {
                 for step in &deferred.copies {
                     match step {
                         Step::Refresh(shadow, address, len, _) | Step::Exact(shadow, address, len, _) => {
-                            add(&mut t.reads, Arc::as_ptr(shadow) as usize, *address, *address + *len)
+                            add(&mut read_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len)
                         }
                         Step::GpuWrite(shadow, address, len) => {
-                            add(&mut t.writes, Arc::as_ptr(shadow) as usize, *address, *address + *len)
+                            add(&mut write_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len)
                         }
                         _ => {}
                     }
@@ -67,15 +71,15 @@ impl Touch {
                 }
             }
             for (shadow, address, len) in list.card_declared.lock().unwrap_or_else(|e| e.into_inner()).iter() {
-                add(&mut t.writes, Arc::as_ptr(shadow) as usize, *address, *address + *len);
+                add(&mut write_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len);
             }
             for (shadow, address, len, from) in list.card_closed.lock().unwrap_or_else(|e| e.into_inner()).iter() {
-                add(&mut t.writes, Arc::as_ptr(shadow) as usize, *address, *address + *len);
-                add(&mut t.steps, Arc::as_ptr(from) as usize, *address, *address + *len);
+                add(&mut write_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len);
+                add(&mut step_ranges, Arc::as_ptr(from) as usize, *address, *address + *len);
             }
             if list.may_hold(touched::CARD_READS) {
                 for &(shadow, from, end) in touched::lock(&list.card_reads).iter() {
-                    add(&mut t.steps, shadow, from, end);
+                    add(&mut step_ranges, shadow, from, end);
                 }
             }
             if list.may_hold(touched::COPIED_INTO) {
@@ -92,18 +96,25 @@ impl Touch {
         if let Some(plan) = card {
             t.card.extend(plan.ranges.iter().map(|r| Arc::as_ptr(&r.shadow) as usize));
         }
-        for ranges in t.reads.values_mut().chain(t.writes.values_mut()).chain(t.steps.values_mut()) {
+        for ranges in read_ranges
+            .values_mut()
+            .chain(write_ranges.values_mut())
+            .chain(step_ranges.values_mut())
+        {
             *ranges = crate::memory::shadow::joined(std::mem::take(ranges));
         }
-        t.range_graph = graph_for_ranges(&t.reads, &t.writes);
+        t.range_graph = graph_for_ranges(&read_ranges, &write_ranges, &step_ranges);
+        t.reads.extend(read_ranges.keys().copied());
+        t.writes.extend(write_ranges.keys().copied());
+        t.steps.extend(step_ranges.keys().copied());
         t
     }
 
     pub(super) fn names(&self, shadow: usize) -> bool {
         self.held.contains(&shadow)
-            || self.reads.contains_key(&shadow)
-            || self.writes.contains_key(&shadow)
-            || self.steps.contains_key(&shadow)
+            || self.reads.contains(&shadow)
+            || self.writes.contains(&shadow)
+            || self.steps.contains(&shadow)
             || self.card.contains(&shadow)
     }
 }
@@ -115,29 +126,35 @@ impl Touch {
 fn graph_for_ranges(
     reads: &FastMap<usize, Vec<(usize, usize)>>,
     writes: &FastMap<usize, Vec<(usize, usize)>>,
+    steps: &FastMap<usize, Vec<(usize, usize)>>,
 ) -> Option<ExecutionGraph> {
     let mut accesses = Vec::new();
-    for (&resource, ranges) in reads {
-        for &(from, to) in ranges {
-            let size = to.checked_sub(from)?;
-            let range = ResourceRange::buffer(u64::try_from(from).ok()?, u64::try_from(size).ok()?)?;
-            accesses.push(ResourceAccess::new(ResourceId::new(u64::try_from(resource).ok()?), range, AccessMode::Read));
-        }
-    }
-    for (&resource, ranges) in writes {
-        for &(from, to) in ranges {
-            let size = to.checked_sub(from)?;
-            let range = ResourceRange::buffer(u64::try_from(from).ok()?, u64::try_from(size).ok()?)?;
-            accesses.push(ResourceAccess::new(ResourceId::new(u64::try_from(resource).ok()?), range, AccessMode::Write));
+    for (ranges, mode) in [
+        (reads, AccessMode::Read),
+        (steps, AccessMode::Read),
+        (writes, AccessMode::Write),
+    ] {
+        for (&resource, spans) in ranges {
+            for &(from, to) in spans {
+                let size = to.checked_sub(from)?;
+                if size == 0 {
+                    continue;
+                }
+                let range = ResourceRange::buffer(
+                    u64::try_from(from).ok()?,
+                    u64::try_from(size).ok()?,
+                )?;
+                accesses.push(ResourceAccess::new(
+                    ResourceId::new(u64::try_from(resource).ok()?),
+                    range,
+                    mode,
+                ));
+            }
         }
     }
     let mut graph = ExecutionGraph::default();
     graph.push(0, &accesses).ok()?;
     Some(graph)
-}
-
-fn overlaps_mirror_ranges(ranges: &[(usize, usize)], other: &[(usize, usize)]) -> bool {
-    other.iter().any(|&(from, to)| touches(ranges, from, to))
 }
 
 #[derive(Default)]
@@ -165,13 +182,8 @@ fn meet(a: &Touch, b: &Touch) -> Conflict {
         _ => true,
     };
     s.order |= s.ranges;
-    for (x, y) in [(a, b), (b, a)] {
-        for (k, w) in &x.writes {
-            if y.steps.get(k).is_some_and(|r| overlaps_mirror_ranges(r, w)) || y.card.contains(k) {
-                s.order = true;
-            }
-        }
-    }
+    s.order |= a.writes.iter().any(|key| b.card.contains(key))
+        || b.writes.iter().any(|key| a.card.contains(key));
     if !a.card.is_empty() && !b.card.is_empty() {
         s.order = true;
     }
@@ -184,8 +196,8 @@ fn meet(a: &Touch, b: &Touch) -> Conflict {
 }
 
 fn buffer_conflict(a: &Touch, b: &Touch) -> bool {
-    a.writes.keys().any(|k| b.names(*k))
-        || b.writes.keys().any(|k| a.names(*k))
+    a.writes.iter().any(|key| b.names(*key))
+        || b.writes.iter().any(|key| a.names(*key))
         || a.copied_into.iter().any(|k| b.copied_into.binary_search(k).is_ok())
 }
 
@@ -448,25 +460,41 @@ mod tests {
 
     #[test]
     fn queue_order_graph_snapshots_match_buffer_hazard_semantics() {
-        let read_a = graph_for_ranges(&ranges(1, &[(0, 64)]), &FastMap::default()).unwrap();
-        let read_b = graph_for_ranges(&ranges(1, &[(32, 96)]), &FastMap::default()).unwrap();
+        let empty = FastMap::default();
+        let read_a = graph_for_ranges(&ranges(1, &[(0, 64)]), &empty, &empty).unwrap();
+        let read_b = graph_for_ranges(&ranges(1, &[(32, 96)]), &empty, &empty).unwrap();
         assert!(!read_a.snapshots_conflict(&read_b));
 
-        let write = graph_for_ranges(&FastMap::default(), &ranges(1, &[(32, 64)])).unwrap();
+        let write = graph_for_ranges(&empty, &ranges(1, &[(32, 64)]), &empty).unwrap();
         assert!(write.snapshots_conflict(&read_a));
 
-        let disjoint_write =
-            graph_for_ranges(&FastMap::default(), &ranges(1, &[(96, 128)])).unwrap();
+        let disjoint_write = graph_for_ranges(&empty, &ranges(1, &[(96, 128)]), &empty).unwrap();
         assert!(!write.snapshots_conflict(&disjoint_write));
 
-        let different_shadow =
-            graph_for_ranges(&FastMap::default(), &ranges(2, &[(32, 64)])).unwrap();
+        let different_shadow = graph_for_ranges(&empty, &ranges(2, &[(32, 64)]), &empty).unwrap();
         assert!(!write.snapshots_conflict(&different_shadow));
     }
 
     #[test]
+    fn card_step_ranges_remain_exact_graph_read_hazards() {
+        let empty = FastMap::default();
+        let write = graph_for_ranges(&empty, &ranges(1, &[(0, 64)]), &empty).unwrap();
+
+        let step_overlap = graph_for_ranges(&empty, &empty, &ranges(1, &[(32, 48)])).unwrap();
+        assert!(write.snapshots_conflict(&step_overlap));
+
+        let step_disjoint = graph_for_ranges(&empty, &empty, &ranges(1, &[(64, 96)])).unwrap();
+        assert!(!write.snapshots_conflict(&step_disjoint));
+
+        let step_read = graph_for_ranges(&ranges(1, &[(0, 64)]), &empty, &empty).unwrap();
+        assert!(!step_read.snapshots_conflict(&step_overlap));
+    }
+
+    #[test]
     fn invalid_queue_order_ranges_disable_the_snapshot() {
+        let empty = FastMap::default();
         let invalid = ranges(1, &[(64, 32)]);
-        assert!(graph_for_ranges(&FastMap::default(), &invalid).is_none());
+        assert!(graph_for_ranges(&empty, &invalid, &empty).is_none());
+        assert!(graph_for_ranges(&empty, &empty, &invalid).is_none());
     }
 }

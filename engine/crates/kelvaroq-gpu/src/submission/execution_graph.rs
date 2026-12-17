@@ -110,18 +110,61 @@ pub(crate) enum GraphError {
     SequenceNotIncreasing { previous: u64, next: u64 },
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+enum Readers {
+    #[default]
+    None,
+    One(NodeId),
+    Many(Vec<NodeId>),
+}
+
+impl Readers {
+    fn insert(&mut self, node: NodeId) {
+        match self {
+            Self::None => *self = Self::One(node),
+            Self::One(existing) if *existing == node => {}
+            Self::One(existing) => {
+                let first = *existing;
+                *self = Self::Many(vec![first, node]);
+            }
+            Self::Many(nodes) if !nodes.contains(&node) => nodes.push(node),
+            Self::Many(_) => {}
+        }
+    }
+
+    fn for_each(&self, mut f: impl FnMut(NodeId)) {
+        match self {
+            Self::None => {}
+            Self::One(node) => f(*node),
+            Self::Many(nodes) => {
+                for &node in nodes {
+                    f(node);
+                }
+            }
+        }
+    }
+
+    fn clear(&mut self) {
+        *self = Self::None;
+    }
+
+    fn is_empty(&self) -> bool {
+        matches!(self, Self::None)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Segment {
     kind: RangeKind,
     start: u64,
     end: u64,
     writer: Option<NodeId>,
-    readers: Vec<NodeId>,
+    readers: Readers,
 }
 
 impl Segment {
     fn empty(kind: RangeKind, start: u64, end: u64) -> Self {
-        Self { kind, start, end, writer: None, readers: Vec::new() }
+        Self { kind, start, end, writer: None, readers: Readers::None }
     }
 
     fn split(&mut self, at: u64) -> Option<Self> {
@@ -145,10 +188,6 @@ struct ResourceHazards {
 }
 
 impl ResourceHazards {
-    fn sort(&mut self) {
-        self.segments.sort_unstable_by_key(|segment| (segment.kind, segment.start));
-    }
-
     fn split_at(&mut self, kind: RangeKind, at: u64) {
         if let Some(index) = self
             .segments
@@ -163,23 +202,33 @@ impl ResourceHazards {
     fn cover(&mut self, kind: RangeKind, start: u64, end: u64) {
         self.split_at(kind, start);
         self.split_at(kind, end);
-        self.sort();
 
+        // Splits preserve the existing order. Insert uncovered gaps directly
+        // into that order instead of sorting the whole interval set per access.
         let mut cursor = start;
-        let mut gaps = Vec::new();
-        for segment in self.segments.iter().filter(|segment| {
-            segment.kind == kind && segment.start < end && start < segment.end
-        }) {
+        let mut index = 0;
+        while index < self.segments.len() {
+            let segment = &self.segments[index];
+            if segment.kind < kind || (segment.kind == kind && segment.end <= start) {
+                index += 1;
+                continue;
+            }
+            if segment.kind > kind || segment.start >= end {
+                break;
+            }
             if cursor < segment.start {
-                gaps.push(Segment::empty(kind, cursor, segment.start));
+                let gap_end = segment.start.min(end);
+                self.segments.insert(index, Segment::empty(kind, cursor, gap_end));
+                index += 1;
+                cursor = gap_end;
+                continue;
             }
             cursor = cursor.max(segment.end);
+            index += 1;
         }
         if cursor < end {
-            gaps.push(Segment::empty(kind, cursor, end));
+            self.segments.insert(index, Segment::empty(kind, cursor, end));
         }
-        self.segments.extend(gaps);
-        self.sort();
     }
 
     fn apply(
@@ -204,22 +253,21 @@ impl ResourceHazards {
             }
 
             if writes {
-                for &reader in &segment.readers {
+                segment.readers.for_each(|reader| {
                     if reader != node {
                         dependencies[reader.0] = true;
                     }
-                }
+                });
                 segment.writer = Some(node);
                 segment.readers.clear();
-            } else if !segment.readers.contains(&node) {
-                segment.readers.push(node);
+            } else {
+                segment.readers.insert(node);
             }
         }
         self.merge();
     }
 
     fn merge(&mut self) {
-        self.sort();
         let mut merged: Vec<Segment> = Vec::with_capacity(self.segments.len());
         for segment in self.segments.drain(..) {
             if let Some(previous) = merged.last_mut()
@@ -496,6 +544,38 @@ mod tests {
             ],
         ).unwrap();
         assert_eq!(graph.segment_count(ResourceId::new(1)), 1);
+    }
+
+    #[test]
+    fn mixed_resource_intervals_remain_sorted_and_non_overlapping() {
+        let mut graph = ExecutionGraph::default();
+        graph
+            .push(
+                1,
+                &[
+                    buffer(1, 64, 32, AccessMode::Write),
+                    texture(1, 3, 2, AccessMode::Write),
+                ],
+            )
+            .unwrap();
+        graph
+            .push(
+                2,
+                &[
+                    buffer(1, 0, 128, AccessMode::Read),
+                    texture(1, 0, 8, AccessMode::Read),
+                ],
+            )
+            .unwrap();
+
+        let state = graph.resources.get(&ResourceId::new(1)).unwrap();
+        for pair in state.segments.windows(2) {
+            let (left, right) = (&pair[0], &pair[1]);
+            assert!(
+                left.kind < right.kind || (left.kind == right.kind && left.end <= right.start),
+                "segments are not sorted and disjoint: {left:?} then {right:?}"
+            );
+        }
     }
 
     #[test]
