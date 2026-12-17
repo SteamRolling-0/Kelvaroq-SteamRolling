@@ -2625,6 +2625,11 @@ const COLD_FRAMES: u64 = 64;
 const HOT_FRAMES: u32 = 4;
 const COLD_LEAST: u64 = 64 << 10;
 const PASS_MOST: usize = 64;
+const SMALL_CARD_COLD_PASS_MOST: usize = PASS_MOST * 2;
+
+fn cold_pass_most(small_card: bool) -> usize {
+    if small_card { SMALL_CARD_COLD_PASS_MOST } else { PASS_MOST }
+}
 
 // Direct reads trade card-local residency for access to the title's memory. When room returns, promote
 // the resources most frequently used in the recent window first, rather than whichever addresses sort first.
@@ -2686,6 +2691,12 @@ mod direct_pass_order_tests {
     }
 
     #[test]
+    fn small_cards_expand_only_the_cold_demotion_batch() {
+        assert_eq!(super::cold_pass_most(false), super::PASS_MOST);
+        assert_eq!(super::cold_pass_most(true), super::PASS_MOST * 2);
+    }
+
+    #[test]
     fn bounded_selection_matches_full_sort_for_cold_and_hot_candidates() {
         let cold: Vec<ColdCandidate> = (0..131)
             .map(|i| ((i as u64 * 17, i as usize % 7), (i % 11) as u64 * (1 << 20), (i * 3 % 97) as u64))
@@ -2742,7 +2753,7 @@ pub(crate) fn direct_pass() {
     if cold.is_empty() && hot.is_empty() {
         return;
     }
-    keep_best(&mut cold, PASS_MOST, cold_order);
+    keep_best(&mut cold, cold_pass_most(crate::memory::ballast::small_card()), cold_order);
     keep_best(&mut hot, PASS_MOST, hot_order);
     let gone: Vec<Arc<Shadow>> = {
         let mut map = buffers_mut(Cause::Reclass);
