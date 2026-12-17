@@ -89,7 +89,52 @@ impl Prune {
     }
 }
 
+fn next_identity() -> &'static [u8; 32] {
+    static IDENTITY: OnceLock<[u8; 32]> = OnceLock::new();
+    IDENTITY.get_or_init(|| {
+        let mut hash = blake3::Hasher::new();
+        hash.update(b"Kelvaroq rewritten translator with legacy shader fallback");
+        hash.update(next::sources());
+        hash.update(current::sources());
+        hash.update(current::emit::amd_sources());
+        hash.update(current::emit::intel_sources());
+        hash.update(&[
+            current::emit::amd_profile().key(),
+            current::emit::intel_profile().key(),
+        ]);
+        *hash.finalize().as_bytes()
+    })
+}
+
 impl Translator {
+    fn requires_current_profile(self) -> bool {
+        if self != Translator::Next {
+            return false;
+        }
+        let local_wave = std::env::var("KELVAROQ_WAVE_LOCAL").ok();
+        let lane_slots = std::env::var("KELVAROQ_LANE_SLOTS").ok();
+        let lane_slots_mode = matches!(
+            local_wave.as_deref().map(str::trim),
+            Some("idiom" | "approx")
+        ) && lane_slots
+            .as_deref()
+            .is_none_or(|value| value.trim() != "0");
+        let meetings_mode = ["KELVAROQ_TILE_LDS_FORM", "KELVAROQ_SSR_PREPASS_FORM"]
+            .iter()
+            .any(|name| std::env::var(name).is_ok_and(|value| value.trim() == "meetings"));
+        matches!(current::emit::host_vendor(), Vendor::Amd | Vendor::Intel)
+            || current::emit::amd_profile().key() != 0
+            || current::emit::intel_profile().key() != 0
+            || lane_slots_mode
+            || meetings_mode
+    }
+
+    fn uses_current(self, container: &[u8]) -> bool {
+        self == Translator::Next
+            && (self.requires_current_profile()
+                || current::emit::rules_for(container) != [0; 32])
+    }
+
     pub(crate) fn from_switch(value: Option<&str>) -> Translator {
         match value {
             Some("next") => Translator::Next,
@@ -111,7 +156,7 @@ impl Translator {
                 current::emit::intel_sources()
             }
             Translator::Current => current::sources(),
-            Translator::Next => next::sources(),
+            Translator::Next => next_identity(),
         }
     }
 
@@ -267,19 +312,25 @@ impl Translator {
     }
 
     pub(crate) fn rules_for(self, container: &[u8]) -> [u8; 32] {
+        let use_current = self.uses_current(container);
         let rules = match self {
             Translator::Current => current::emit::rules_for(container),
+            Translator::Next if use_current => current::emit::rules_for(container),
             Translator::Next => next::emit::rules_for(container),
         };
         let rules = shadow_tiles::rules(shadow_tiles::selected(self, container), rules);
         let rules = terrain::rules(terrain::selected(container), rules);
         let rules = temporal::rules(temporal::selected(container), rules);
-        super::amd::rules(self, current::emit::amd_profile(), rules)
+        let cache_translator = if use_current { Translator::Current } else { self };
+        super::amd::rules(cache_translator, current::emit::amd_profile(), rules)
     }
 
     pub(crate) fn differs_by_diagnostics(self, container: &[u8]) -> bool {
         match self {
             Translator::Current => current::emit::differs_by_diagnostics(container),
+            Translator::Next if self.uses_current(container) => {
+                current::emit::differs_by_diagnostics(container)
+            }
             Translator::Next => next::emit::differs_by_diagnostics(container),
         }
     }
@@ -287,6 +338,9 @@ impl Translator {
     pub(crate) fn differs_without_queries(self, container: &[u8]) -> bool {
         match self {
             Translator::Current => current::emit::differs_without_queries(container),
+            Translator::Next if self.uses_current(container) => {
+                current::emit::differs_without_queries(container)
+            }
             Translator::Next => next::emit::differs_without_queries(container),
         }
     }
@@ -300,6 +354,10 @@ impl Translator {
         {
             return Ok(shader);
         }
+        if self.uses_current(container) {
+            return current::emit::translate(container)
+                .inspect(super::content_cache::retained::translated);
+        }
         terrain::translate(self, terrain::selected(container), || match self {
             Translator::Current => current::emit::translate(container),
             Translator::Next => next::emit::translate(container)
@@ -310,6 +368,10 @@ impl Translator {
     }
 
     pub(crate) fn translate_quad_masked(self, container: &[u8]) -> Result<HostShader, ShaderError> {
+        if self.uses_current(container) {
+            return current::emit::translate_quad_masked(container)
+                .inspect(super::content_cache::retained::translated);
+        }
         terrain::translate(self, terrain::selected(container), || match self {
             Translator::Current => current::emit::translate_quad_masked(container),
             Translator::Next => next::emit::translate_quad_masked(container)
@@ -322,6 +384,7 @@ impl Translator {
     pub(crate) fn quad_mask_ps(self, first: &[u8]) -> Result<HostShader, ShaderError> {
         match self {
             Translator::Current => current::emit::quad_mask_ps(first),
+            Translator::Next if self.requires_current_profile() => current::emit::quad_mask_ps(first),
             Translator::Next => next::emit::quad_mask_ps(first)
                 .map(convert::host_shader)
                 .map_err(convert::shader_error),
@@ -331,6 +394,7 @@ impl Translator {
     pub(crate) fn rect_list_gs(self, vs: &[u8], ps: Option<&[u8]>) -> Result<Vec<u8>, ShaderError> {
         match self {
             Translator::Current => current::emit::rect_list_gs(vs, ps),
+            Translator::Next if self.requires_current_profile() => current::emit::rect_list_gs(vs, ps),
             Translator::Next => next::emit::rect_list_gs(vs, ps).map_err(convert::shader_error),
         }
     }
@@ -338,7 +402,7 @@ impl Translator {
     pub(crate) fn with_fixed_rows<R>(self, f: impl FnOnce() -> R) -> R {
         match self {
             Translator::Current => current::emit::with_fixed_rows(f),
-            Translator::Next => next::emit::with_fixed_rows(f),
+            Translator::Next => current::emit::with_fixed_rows(|| next::emit::with_fixed_rows(f)),
         }
     }
 
@@ -352,37 +416,32 @@ impl Translator {
     pub(crate) fn with_fp16_exports<R>(self, mask: u8, f: impl FnOnce() -> R) -> R {
         match self {
             Translator::Current => current::emit::with_fp16_exports(mask, f),
-            Translator::Next => next::emit::with_fp16_exports(mask, f),
+            Translator::Next => current::emit::with_fp16_exports(mask, || {
+                next::emit::with_fp16_exports(mask, f)
+            }),
         }
     }
 
     pub(crate) fn with_pruned_outputs<R>(self, prune: &Prune, f: impl FnOnce() -> R) -> R {
-        match (self, prune) {
-            (Translator::Current, Prune::Current(p)) => {
-                current::emit::with_pruned_outputs(p.clone(), f)
-            }
-            (Translator::Next, Prune::Next(p)) => next::emit::with_pruned_outputs(p.clone(), f),
-            (translator, prune) => {
-                panic!(
-                    "the {} translator was given outputs another one left out: {}",
-                    translator.name(),
-                    prune.describe()
-                )
-            }
+        match prune {
+            Prune::Current(p) => current::emit::with_pruned_outputs(p.clone(), f),
+            Prune::Next(p) => next::emit::with_pruned_outputs(p.clone(), f),
         }
     }
 
     pub(crate) fn with_wave_unpinned<R>(self, f: impl FnOnce() -> R) -> R {
         match self {
             Translator::Current => current::emit::with_wave_unpinned(f),
-            Translator::Next => next::emit::with_wave_unpinned(f),
+            Translator::Next => current::emit::with_wave_unpinned(|| next::emit::with_wave_unpinned(f)),
         }
     }
 
     pub(crate) fn with_host_wave<R>(self, lanes: u32, f: impl FnOnce() -> R) -> R {
         match self {
             Translator::Current => current::emit::with_host_wave(lanes, f),
-            Translator::Next => next::emit::with_host_wave(lanes, f),
+            Translator::Next => current::emit::with_host_wave(lanes, || {
+                next::emit::with_host_wave(lanes, f)
+            }),
         }
     }
 
@@ -439,6 +498,10 @@ impl Translator {
         match self {
             Translator::Current => current::emit::unread_outputs(mesh, mesh_dxil, pixel_dxil)
                 .map(|p| Prune::Current(Arc::new(p))),
+            Translator::Next if self.uses_current(mesh) => {
+                current::emit::unread_outputs(mesh, mesh_dxil, pixel_dxil)
+                    .map(|p| Prune::Current(Arc::new(p)))
+            }
             Translator::Next => next::emit::unread_outputs(mesh, mesh_dxil, pixel_dxil)
                 .map(|p| Prune::Next(Arc::new(p))),
         }
@@ -447,6 +510,9 @@ impl Translator {
     pub(crate) fn rows_differ(self, pre: &[u8], ps: &[u8]) -> u32 {
         match self {
             Translator::Current => current::emit::rows_differ(pre, ps),
+            Translator::Next if self.uses_current(pre) || self.uses_current(ps) => {
+                current::emit::rows_differ(pre, ps)
+            }
             Translator::Next => next::emit::rows_differ(pre, ps),
         }
     }
@@ -454,6 +520,9 @@ impl Translator {
     pub(crate) fn inputs_unlinked(self, pre: &[u8], ps: &[u8]) -> Option<u32> {
         match self {
             Translator::Current => current::emit::inputs_unlinked(pre, ps),
+            Translator::Next if self.uses_current(pre) || self.uses_current(ps) => {
+                current::emit::inputs_unlinked(pre, ps)
+            }
             Translator::Next => next::emit::inputs_unlinked(pre, ps),
         }
     }
