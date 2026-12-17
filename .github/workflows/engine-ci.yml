@@ -43,6 +43,10 @@ jobs:
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked execution_graph::tests
 
+      - name: Test ATLAS queue-order graph integration
+        working-directory: engine
+        run: cargo test -p kelvaroq-gpu --lib --locked queue_order::tests
+
       - name: Test direct-read promotion ordering
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked direct_pass_order_tests
