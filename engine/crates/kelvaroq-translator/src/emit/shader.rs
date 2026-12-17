@@ -496,22 +496,6 @@ impl Shader {
         made
     }
 
-    pub fn direct_cbv_handle(&mut self, register: u32) -> V {
-        if let Some((_, made)) = self.direct_cbvs.iter().find(|(held, _)| *held == register) {
-            return *made;
-        }
-        let index = self.m.i32(register);
-        let made = self.bound_handle(
-            self.entry,
-            index,
-            DIRECT_CBV_SPACE,
-            resource::CBV,
-            (resource::CONSTANT_BUFFER, resource::ROOT_CBV_BYTES),
-        );
-        self.direct_cbvs.push((register, made));
-        made
-    }
-
     pub fn root_srv_handle(&mut self, slot: u8) -> V {
         if let Some(made) = handle_of(&self.root_srvs, slot) {
             return made;
