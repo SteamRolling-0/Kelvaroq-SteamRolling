@@ -35,7 +35,6 @@ mod attempt;
 mod buffers;
 mod construct;
 mod dispatch;
-mod direct;
 mod early_outputs;
 mod exits;
 mod group_memory;
