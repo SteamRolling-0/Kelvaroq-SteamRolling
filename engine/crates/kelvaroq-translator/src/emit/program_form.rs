@@ -149,6 +149,7 @@ fn host_shader(native: &NativeProgram, res: &resource::Resources, l: lower::Lowe
         half_accesses,
         constant_reads,
         slot_views,
+        direct_cbvs,
         lds_meetings,
         user_data,
         samplers,
@@ -177,5 +178,6 @@ fn host_shader(native: &NativeProgram, res: &resource::Resources, l: lower::Lowe
         lds_meetings,
         constant_reads,
         slot_views,
+        direct_cbvs,
     }
 }
