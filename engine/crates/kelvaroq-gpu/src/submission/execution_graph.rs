@@ -718,6 +718,50 @@ mod tests {
     }
 
     #[test]
+    fn sorted_snapshot_matches_incremental_graph_hazard_semantics() {
+        let declared = [
+            buffer(1, 0, 64, AccessMode::Read),
+            buffer(1, 32, 64, AccessMode::Write),
+            buffer(1, 128, 32, AccessMode::ReadWrite),
+            texture(1, 0, 2, AccessMode::Read),
+            texture(1, 1, 2, AccessMode::Write),
+            buffer(2, 0, 128, AccessMode::Write),
+        ];
+        let snapshot = ExecutionGraph::snapshot(&declared).unwrap();
+        let mut incremental = ExecutionGraph::default();
+        incremental.push(0, &declared).unwrap();
+
+        let probes = [
+            [buffer(1, 0, 16, AccessMode::Read)],
+            [buffer(1, 80, 16, AccessMode::Read)],
+            [buffer(1, 96, 16, AccessMode::Write)],
+            [texture(1, 0, 1, AccessMode::Read)],
+            [texture(1, 2, 1, AccessMode::Read)],
+            [buffer(2, 64, 16, AccessMode::Read)],
+            [buffer(3, 0, 128, AccessMode::Write)],
+        ];
+        for probe in probes {
+            let probe = ExecutionGraph::snapshot(&probe).unwrap();
+            assert_eq!(
+                snapshot.snapshots_conflict(&probe),
+                incremental.snapshots_conflict(&probe),
+            );
+        }
+        assert_eq!(snapshot.nodes().len(), 1);
+    }
+
+    #[test]
+    fn sorted_snapshot_rejects_invalid_intervals() {
+        let invalid = [ResourceAccess::new(
+            ResourceId::new(1),
+            ResourceRange::Buffer { start: 10, end: 10 },
+            AccessMode::Write,
+        )];
+        assert_eq!(ExecutionGraph::snapshot(&invalid), Err(GraphError::InvalidRange));
+        assert!(ExecutionGraph::snapshot(&[]).unwrap().is_empty());
+    }
+
+    #[test]
     fn dependencies_are_deterministic_and_deduplicated() {
         let mut graph = ExecutionGraph::default();
         graph
