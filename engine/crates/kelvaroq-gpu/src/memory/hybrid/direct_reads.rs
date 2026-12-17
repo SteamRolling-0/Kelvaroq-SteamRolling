@@ -96,17 +96,46 @@ pub(crate) struct Opened {
     pub(crate) buffer: ID3D12Resource,
 }
 
-pub(crate) fn open(start: u64, len: u64, object: (u64, u64)) -> Option<Opened> {
-    if !start.is_multiple_of(K64) || !len.is_multiple_of(K64) || len == 0 {
+fn mapping_range(start: u64, len: u64, object: (u64, u64)) -> Option<(usize, usize)> {
+    if !start.is_multiple_of(K64) || !len.is_multiple_of(K64) || len == 0 || object.1 == 0 {
         return None;
     }
-    let (at, n) = (start as usize, len as usize);
-    let (own, own_len) = (object.0 as usize, object.1 as usize);
-    if crate::memory::pager::meets_window(object.0, object.1) {
+    let end = start.checked_add(len)?;
+    let object_end = object.0.checked_add(object.1)?;
+    if object.0 < start || object_end > end {
+        return None;
+    }
+    Some((usize::try_from(start).ok()?, usize::try_from(len).ok()?))
+}
+
+#[cfg(test)]
+mod mapping_range_tests {
+    use super::{K64, mapping_range};
+
+    #[test]
+    fn mapping_range_must_be_aligned_and_cover_the_object() {
+        assert_eq!(mapping_range(K64, 2 * K64, (K64 + 32, K64)), Some((K64 as usize, (2 * K64) as usize)));
+        assert_eq!(mapping_range(K64, 2 * K64, (3 * K64 - 16, 32)), None);
+        assert_eq!(mapping_range(K64 + 1, K64, (K64 + 1, 16)), None);
+        assert_eq!(mapping_range(K64, 0, (K64, 1)), None);
+    }
+
+    #[test]
+    fn mapping_range_rejects_address_overflow() {
+        assert_eq!(mapping_range(u64::MAX - (K64 - 1), K64, (u64::MAX - 32, 16)), None);
+        assert_eq!(mapping_range(K64, K64, (u64::MAX - 7, 16)), None);
+    }
+}
+
+pub(crate) fn open(start: u64, len: u64, object: (u64, u64)) -> Option<Opened> {
+    let (at, n) = mapping_range(start, len, object)?;
+    // The placed D3D12 buffer spans the complete rounded heap range, not just the logical object.
+    // Refuse the mapping if any page in that exposed range belongs to the pager or GPU-owned memory.
+    if crate::memory::pager::meets_window(start, len) {
         refused(ARENA, object.1);
         return None;
     }
-    if crate::memory::regions::touches_owned(own, own_len) || crate::memory::regions::touches_taken(own, own_len) {
+    if crate::memory::regions::touches_owned(at, n) || crate::memory::regions::touches_taken(at, n) {
         refused(GPU_OWNED, object.1);
         return None;
     }
