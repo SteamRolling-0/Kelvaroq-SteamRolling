@@ -491,6 +491,14 @@ mod tests {
     }
 
     #[test]
+    fn empty_queue_order_ranges_are_ignored() {
+        let empty = FastMap::default();
+        let write = graph_for_ranges(&empty, &ranges(1, &[(0, 64)]), &empty).unwrap();
+        let no_op = graph_for_ranges(&empty, &ranges(1, &[(64, 64)]), &empty).unwrap();
+        assert!(!write.snapshots_conflict(&no_op));
+    }
+
+    #[test]
     fn invalid_queue_order_ranges_disable_the_snapshot() {
         let empty = FastMap::default();
         let invalid = ranges(1, &[(64, 32)]);
