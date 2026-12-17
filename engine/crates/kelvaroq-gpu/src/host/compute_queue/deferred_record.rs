@@ -1497,7 +1497,7 @@ mod replay_state_tests {
 
 #[cfg(test)]
 mod replay_cache_tests {
-    use super::{ReplayState, VertexKey};
+    use super::{Arg, ReplayState, VertexKey};
     use windows::Win32::Foundation::RECT;
     use windows::Win32::Graphics::Direct3D12::{D3D12_VIEWPORT, D3D12_VERTEX_BUFFER_VIEW};
 
