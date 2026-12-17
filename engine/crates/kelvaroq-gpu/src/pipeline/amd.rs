@@ -57,8 +57,8 @@ pub(crate) fn skip_walk() -> bool {
     OPTIONS.get().is_some_and(|o| o.skip_walk)
 }
 
-fn dialect(_t: Translator, p: AmdProfile) -> u8 {
-    p.key()
+fn dialect(t: Translator, p: AmdProfile) -> u8 {
+    if t == Translator::Current { p.key() } else { 0 }
 }
 
 pub(super) fn rules(t: Translator, p: AmdProfile, base: [u8; 32]) -> [u8; 32] {
