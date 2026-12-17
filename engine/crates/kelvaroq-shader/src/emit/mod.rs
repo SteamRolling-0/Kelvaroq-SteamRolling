@@ -648,19 +648,6 @@ fn translated(c: &Container) -> Result<crate::native::Decoded, ShaderError> {
 }
 
 
-pub fn color_slot_spread(container: &[u8]) -> bool {
-    if !color_slots::compact_exports() {
-        return false;
-    }
-    let Ok(c) = Container::parse(container) else {
-        return false;
-    };
-    matches!(
-        translated(&c),
-        Ok(d) if d.program.stage == HwStage::Ps && color_slots::spread(d.cb_shader_mask)
-    )
-}
-
 fn color_target_mask(c: &Container) -> u32 {
     if !color_slots::compact_exports() {
         return 0;
