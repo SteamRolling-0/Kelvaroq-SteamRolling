@@ -190,7 +190,7 @@ enum BlendReplay {
     Value([u32; 4]),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct VertexKey(u64, u32, u32);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
