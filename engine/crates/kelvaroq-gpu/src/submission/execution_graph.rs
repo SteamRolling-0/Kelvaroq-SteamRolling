@@ -3,9 +3,9 @@
 
 //! Conservative resource-hazard planning for the GPU execution graph.
 //!
-//! This module deliberately does not submit work or reorder commands. It builds
-//! explicit dependencies from declared resource ranges so later integration can
-//! compare a graph schedule against the existing guest-ordered submission path.
+//! The graph stores only the live hazard frontier for each resource interval:
+//! the most recent writer and readers since that writer. Older accesses are
+//! retired from the interval state as soon as a later write supersedes them.
 
 use std::collections::HashMap;
 
@@ -17,6 +17,12 @@ impl ResourceId {
     pub(crate) const fn new(value: u64) -> Self {
         Self(value)
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum RangeKind {
+    Buffer,
+    Texture,
 }
 
 /// A half-open range in a buffer or texture's linear subresource namespace.
@@ -40,18 +46,13 @@ impl ResourceRange {
         (count != 0).then_some(Self::Texture { first, end })
     }
 
-    fn valid(self) -> bool {
+    fn key(self) -> Option<(RangeKind, u64, u64)> {
         match self {
-            Self::Buffer { start, end } => start < end,
-            Self::Texture { first, end } => first < end,
-        }
-    }
-
-    fn overlaps(self, other: Self) -> bool {
-        match (self, other) {
-            (Self::Buffer { start: a, end: b }, Self::Buffer { start: c, end: d }) => a < d && c < b,
-            (Self::Texture { first: a, end: b }, Self::Texture { first: c, end: d }) => a < d && c < b,
-            _ => false,
+            Self::Buffer { start, end } if start < end => Some((RangeKind::Buffer, start, end)),
+            Self::Texture { first, end } if first < end => {
+                Some((RangeKind::Texture, u64::from(first), u64::from(end)))
+            }
+            _ => None,
         }
     }
 }
@@ -62,12 +63,6 @@ pub(crate) enum AccessMode {
     Read,
     Write,
     ReadWrite,
-}
-
-impl AccessMode {
-    fn conflicts(self, other: Self) -> bool {
-        self != Self::Read || other != Self::Read
-    }
 }
 
 /// One declared resource access made by a graph node.
@@ -115,11 +110,129 @@ pub(crate) enum GraphError {
     SequenceNotIncreasing { previous: u64, next: u64 },
 }
 
-#[derive(Clone, Copy)]
-struct PriorAccess {
-    node: NodeId,
-    range: ResourceRange,
-    mode: AccessMode,
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Segment {
+    kind: RangeKind,
+    start: u64,
+    end: u64,
+    writer: Option<NodeId>,
+    readers: Vec<NodeId>,
+}
+
+impl Segment {
+    fn empty(kind: RangeKind, start: u64, end: u64) -> Self {
+        Self { kind, start, end, writer: None, readers: Vec::new() }
+    }
+
+    fn split(&mut self, at: u64) -> Option<Self> {
+        if at <= self.start || at >= self.end {
+            return None;
+        }
+        let mut right = self.clone();
+        right.start = at;
+        self.end = at;
+        Some(right)
+    }
+
+    fn same_frontier(&self, other: &Self) -> bool {
+        self.kind == other.kind && self.writer == other.writer && self.readers == other.readers
+    }
+}
+
+#[derive(Default)]
+struct ResourceHazards {
+    segments: Vec<Segment>,
+}
+
+impl ResourceHazards {
+    fn sort(&mut self) {
+        self.segments.sort_unstable_by_key(|segment| (segment.kind, segment.start));
+    }
+
+    fn split_at(&mut self, kind: RangeKind, at: u64) {
+        if let Some(index) = self
+            .segments
+            .iter()
+            .position(|segment| segment.kind == kind && segment.start < at && at < segment.end)
+            && let Some(right) = self.segments[index].split(at)
+        {
+            self.segments.insert(index + 1, right);
+        }
+    }
+
+    fn cover(&mut self, kind: RangeKind, start: u64, end: u64) {
+        self.split_at(kind, start);
+        self.split_at(kind, end);
+        self.sort();
+
+        let mut cursor = start;
+        let mut gaps = Vec::new();
+        for segment in self.segments.iter().filter(|segment| {
+            segment.kind == kind && segment.start < end && start < segment.end
+        }) {
+            if cursor < segment.start {
+                gaps.push(Segment::empty(kind, cursor, segment.start));
+            }
+            cursor = cursor.max(segment.end);
+        }
+        if cursor < end {
+            gaps.push(Segment::empty(kind, cursor, end));
+        }
+        self.segments.extend(gaps);
+        self.sort();
+    }
+
+    fn apply(
+        &mut self,
+        kind: RangeKind,
+        start: u64,
+        end: u64,
+        mode: AccessMode,
+        node: NodeId,
+        dependencies: &mut [bool],
+    ) {
+        self.cover(kind, start, end);
+        let writes = matches!(mode, AccessMode::Write | AccessMode::ReadWrite);
+
+        for segment in self.segments.iter_mut().filter(|segment| {
+            segment.kind == kind && start <= segment.start && segment.end <= end
+        }) {
+            if let Some(writer) = segment.writer
+                && writer != node
+            {
+                dependencies[writer.0] = true;
+            }
+
+            if writes {
+                for &reader in &segment.readers {
+                    if reader != node {
+                        dependencies[reader.0] = true;
+                    }
+                }
+                segment.writer = Some(node);
+                segment.readers.clear();
+            } else if !segment.readers.contains(&node) {
+                segment.readers.push(node);
+            }
+        }
+        self.merge();
+    }
+
+    fn merge(&mut self) {
+        self.sort();
+        let mut merged: Vec<Segment> = Vec::with_capacity(self.segments.len());
+        for segment in self.segments.drain(..) {
+            if let Some(previous) = merged.last_mut()
+                && previous.end == segment.start
+                && previous.same_frontier(&segment)
+            {
+                previous.end = segment.end;
+            } else {
+                merged.push(segment);
+            }
+        }
+        self.segments = merged;
+    }
 }
 
 /// Builds a deterministic, conservative dependency graph.
@@ -132,7 +245,7 @@ struct PriorAccess {
 #[derive(Default)]
 pub(crate) struct ExecutionGraph {
     nodes: Vec<GraphNode>,
-    accesses: HashMap<ResourceId, Vec<PriorAccess>>,
+    resources: HashMap<ResourceId, ResourceHazards>,
 }
 
 impl ExecutionGraph {
@@ -146,24 +259,23 @@ impl ExecutionGraph {
         {
             return Err(GraphError::SequenceNotIncreasing { previous, next: sequence });
         }
-        if declared.iter().any(|access| !access.range.valid()) {
+        if declared.iter().any(|access| access.range.key().is_none()) {
             return Err(GraphError::InvalidRange);
         }
 
         let node = NodeId(self.nodes.len());
         let mut depends_on = vec![false; self.nodes.len()];
 
-        // Evaluate all accesses against the previous graph state before
-        // publishing this node, so two accesses within one command never
-        // create a self-dependency.
         for access in declared {
-            if let Some(prior) = self.accesses.get(&access.resource) {
-                for previous in prior {
-                    if previous.range.overlaps(access.range) && previous.mode.conflicts(access.mode) {
-                        depends_on[previous.node.0] = true;
-                    }
-                }
-            }
+            let (kind, start, end) = access.range.key().expect("ranges validated before graph mutation");
+            self.resources.entry(access.resource).or_default().apply(
+                kind,
+                start,
+                end,
+                access.mode,
+                node,
+                &mut depends_on,
+            );
         }
 
         let dependencies = depends_on
@@ -173,13 +285,6 @@ impl ExecutionGraph {
             .collect();
 
         self.nodes.push(GraphNode { sequence, dependencies });
-        for access in declared {
-            self.accesses.entry(access.resource).or_default().push(PriorAccess {
-                node,
-                range: access.range,
-                mode: access.mode,
-            });
-        }
         Ok(node)
     }
 
@@ -197,6 +302,11 @@ impl ExecutionGraph {
 
     pub(crate) fn len(&self) -> usize {
         self.nodes.len()
+    }
+
+    #[cfg(test)]
+    fn segment_count(&self, resource: ResourceId) -> usize {
+        self.resources.get(&resource).map_or(0, |state| state.segments.len())
     }
 }
 
@@ -300,6 +410,55 @@ mod tests {
             )
             .unwrap();
         assert!(deps(&graph, node).is_empty());
+
+        let later_write = graph.push(2, &[buffer(1, 32, 64, AccessMode::Write)]).unwrap();
+        assert_eq!(deps(&graph, later_write), vec![0]);
+    }
+
+    #[test]
+    fn partial_overlaps_split_and_preserve_independent_hazards() {
+        let mut graph = ExecutionGraph::default();
+        graph.push(1, &[buffer(1, 0, 100, AccessMode::Write)]).unwrap();
+        let middle_read = graph.push(2, &[buffer(1, 20, 20, AccessMode::Read)]).unwrap();
+        let middle_write = graph.push(3, &[buffer(1, 30, 20, AccessMode::Write)]).unwrap();
+        let left_read = graph.push(4, &[buffer(1, 0, 10, AccessMode::Read)]).unwrap();
+        let left_write = graph.push(5, &[buffer(1, 0, 10, AccessMode::Write)]).unwrap();
+
+        assert_eq!(deps(&graph, middle_read), vec![0]);
+        assert_eq!(deps(&graph, middle_write), vec![0, 1]);
+        assert_eq!(deps(&graph, left_read), vec![0]);
+        assert_eq!(deps(&graph, left_write), vec![0, 3]);
+    }
+
+    #[test]
+    fn a_new_write_retires_the_old_reader_frontier() {
+        let mut graph = ExecutionGraph::default();
+        let writer = graph.push(1, &[buffer(1, 0, 64, AccessMode::Write)]).unwrap();
+        let mut readers = Vec::new();
+        for sequence in 2..=34 {
+            readers.push(graph.push(sequence, &[buffer(1, 0, 64, AccessMode::Read)]).unwrap());
+        }
+        let replacement = graph.push(35, &[buffer(1, 0, 64, AccessMode::Write)]).unwrap();
+        let next = graph.push(36, &[buffer(1, 0, 64, AccessMode::Write)]).unwrap();
+
+        let mut expected: Vec<usize> = vec![writer.index()];
+        expected.extend(readers.iter().map(|id| id.index()));
+        assert_eq!(deps(&graph, replacement), expected);
+        assert_eq!(deps(&graph, next), vec![replacement.index()]);
+        assert_eq!(graph.segment_count(ResourceId::new(1)), 1);
+    }
+
+    #[test]
+    fn adjacent_intervals_with_identical_frontiers_are_coalesced() {
+        let mut graph = ExecutionGraph::default();
+        graph.push(
+            1,
+            &[
+                buffer(1, 0, 32, AccessMode::Write),
+                buffer(1, 32, 32, AccessMode::Write),
+            ],
+        ).unwrap();
+        assert_eq!(graph.segment_count(ResourceId::new(1)), 1);
     }
 
     #[test]
