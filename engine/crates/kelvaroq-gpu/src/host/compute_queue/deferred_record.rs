@@ -182,6 +182,10 @@ impl PipeReplay {
         self.signature = None;
         self.params.clear();
     }
+
+    fn clear_tables(&mut self) {
+        self.params.retain(|_, value| !matches!(value, RootParam::View(Arg::Table, _)));
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -234,11 +238,11 @@ impl ReplayState {
             return false;
         }
         self.heaps = Some(heaps.to_vec());
-        // Descriptor-table root arguments refer to the currently bound heaps.
-        // Reissue all root arguments after a heap switch rather than assuming
-        // that previously captured table bindings remain valid.
-        self.graphics.params.clear();
-        self.compute.params.clear();
+        // Only descriptor-table root arguments refer to the currently bound
+        // heaps. Direct root descriptors and root constants survive a heap
+        // change and remain valid cache entries.
+        self.graphics.clear_tables();
+        self.compute.clear_tables();
         true
     }
 
@@ -1514,6 +1518,27 @@ mod replay_cache_tests {
         assert!(state.depth(0.1, 1.0));
         assert!(state.stencil(7));
         assert!(!state.stencil(7));
+    }
+
+    #[test]
+    fn descriptor_heap_changes_invalidate_only_root_tables() {
+        let mut state = ReplayState::default();
+        assert!(state.graphics.set_view(Arg::Srv, 0, 0x1000));
+        assert!(state.graphics.set_view(Arg::Table, 1, 0x2000));
+        assert!(state.graphics.set_constants(2, &[7, 8], 0));
+        assert!(state.compute.set_view(Arg::Table, 3, 0x3000));
+        assert!(state.compute.set_view(Arg::Cbv, 4, 0x4000));
+
+        assert!(state.heaps(&[]));
+        assert!(matches!(state.graphics.params.get(&0), Some(super::RootParam::View(Arg::Srv, 0x1000))));
+        assert!(!state.graphics.params.contains_key(&1));
+        assert!(matches!(state.graphics.params.get(&2), Some(super::RootParam::Constants(_))));
+        assert!(!state.compute.params.contains_key(&3));
+        assert!(matches!(state.compute.params.get(&4), Some(super::RootParam::View(Arg::Cbv, 0x4000))));
+
+        assert!(state.graphics.set_view(Arg::Table, 1, 0x2000));
+        assert!(!state.heaps(&[]));
+        assert!(matches!(state.graphics.params.get(&1), Some(super::RootParam::View(Arg::Table, 0x2000))));
     }
 
     #[test]
