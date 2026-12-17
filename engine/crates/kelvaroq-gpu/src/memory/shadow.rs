@@ -2639,6 +2639,16 @@ fn hot_order(a: &HotCandidate, b: &HotCandidate) -> std::cmp::Ordering {
     b.1.cmp(&a.1).then_with(|| a.2.cmp(&b.2)).then_with(|| a.0.cmp(&b.0))
 }
 
+// Retain the best candidates before sorting them. This matches a full sort followed by truncate,
+// without sorting the entire buffer map when it is large.
+fn keep_best<T>(candidates: &mut Vec<T>, most: usize, mut order: impl FnMut(&T, &T) -> std::cmp::Ordering) {
+    if candidates.len() > most {
+        let _ = candidates.select_nth_unstable_by(most, &mut order);
+        candidates.truncate(most);
+    }
+    candidates.sort_unstable_by(order);
+}
+
 static DEMOTED: Mutex<std::collections::BTreeSet<u64>> = Mutex::new(std::collections::BTreeSet::new());
 
 #[cfg(test)]
@@ -2668,11 +2678,34 @@ mod direct_pass_order_tests {
             ((0x3000, 0), 8 << 20, 100),
             ((0x1000, 1), 8 << 20, 100),
         ];
-        candidates.sort_unstable_by(cold_order);
+        super::keep_best(&mut candidates, 4, cold_order);
         assert_eq!(
             candidates.iter().map(|candidate| candidate.0).collect::<Vec<_>>(),
             vec![(0x1000, 1), (0x3000, 0), (0x2000, 0), (0x1000, 0)]
         );
+    }
+
+    #[test]
+    fn bounded_selection_matches_full_sort_for_cold_and_hot_candidates() {
+        let cold: Vec<ColdCandidate> = (0..131)
+            .map(|i| ((i as u64 * 17, i as usize % 7), (i % 11) as u64 * (1 << 20), (i * 3 % 97) as u64))
+            .collect();
+        let mut expected_cold = cold.clone();
+        expected_cold.sort_unstable_by(cold_order);
+        expected_cold.truncate(64);
+        let mut selected_cold = cold;
+        super::keep_best(&mut selected_cold, 64, cold_order);
+        assert_eq!(selected_cold, expected_cold);
+
+        let hot: Vec<HotCandidate> = (0..131)
+            .map(|i| ((i as u64 * 19, i as usize % 5), (i % 9) as u32, (i * 5 % 101) as u64))
+            .collect();
+        let mut expected_hot = hot.clone();
+        expected_hot.sort_unstable_by(hot_order);
+        expected_hot.truncate(64);
+        let mut selected_hot = hot;
+        super::keep_best(&mut selected_hot, 64, hot_order);
+        assert_eq!(selected_hot, expected_hot);
     }
 }
 
@@ -2709,10 +2742,8 @@ pub(crate) fn direct_pass() {
     if cold.is_empty() && hot.is_empty() {
         return;
     }
-    cold.sort_unstable_by(cold_order);
-    hot.sort_unstable_by(hot_order);
-    cold.truncate(PASS_MOST);
-    hot.truncate(PASS_MOST);
+    keep_best(&mut cold, PASS_MOST, cold_order);
+    keep_best(&mut hot, PASS_MOST, hot_order);
     let gone: Vec<Arc<Shadow>> = {
         let mut map = buffers_mut(Cause::Reclass);
         let mut demoted = DEMOTED.lock().unwrap_or_else(|e| e.into_inner());
