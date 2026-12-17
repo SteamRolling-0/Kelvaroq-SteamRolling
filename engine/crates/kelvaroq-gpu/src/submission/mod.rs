@@ -5,6 +5,7 @@ pub(crate) mod allocators;
 pub(crate) mod barriers;
 pub mod descriptor;
 pub(crate) mod draw;
+pub(crate) mod execution_graph;
 pub(crate) mod fills_at_close;
 pub mod frame;
 pub(crate) mod indirect;
