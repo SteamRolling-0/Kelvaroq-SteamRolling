@@ -328,12 +328,39 @@ impl ExecutionGraph {
             events.sort_unstable_by_key(|event| (event.kind, event.at));
             let mut segments: Vec<Segment> = Vec::new();
             let (mut active_reads, mut active_writes) = (0i64, 0i64);
+            let mut previous: Option<(RangeKind, u64)> = None;
             let mut index = 0;
 
             while index < events.len() {
                 let (kind, at) = (events[index].kind, events[index].at);
-                let mut read_delta = 0;
-                let mut write_delta = 0;
+
+                // Emit the interval between event positions using the active
+                // access counts from the previous boundary.
+                if let Some((previous_kind, previous_at)) = previous
+                    && previous_kind == kind
+                    && previous_at < at
+                    && (active_reads > 0 || active_writes > 0)
+                {
+                    let next = Segment {
+                        kind,
+                        start: previous_at,
+                        end: at,
+                        writer: (active_writes > 0).then_some(node),
+                        readers: if active_reads > 0 { Readers::One(node) } else { Readers::None },
+                    };
+                    if let Some(last) = segments.last_mut()
+                        && last.end == next.start
+                        && last.same_frontier(&next)
+                    {
+                        last.end = next.end;
+                    } else {
+                        segments.push(next);
+                    }
+                }
+
+                // Apply every start/end event at this exact boundary together.
+                let mut read_delta = 0i64;
+                let mut write_delta = 0i64;
                 while index < events.len()
                     && events[index].kind == kind
                     && events[index].at == at
@@ -342,23 +369,6 @@ impl ExecutionGraph {
                     write_delta += events[index].writes;
                     index += 1;
                 }
-
-                // The active counts before applying events at this position
-                // describe the half-open interval since the previous position.
-                if let Some(previous) = segments.last()
-                    && previous.kind == kind
-                    && previous.end < at
-                    && (active_reads > 0 || active_writes > 0)
-                {
-                    segments.push(Segment {
-                        kind,
-                        start: previous.end,
-                        end: at,
-                        writer: (active_writes > 0).then_some(node),
-                        readers: if active_reads > 0 { Readers::One(node) } else { Readers::None },
-                    });
-                }
-
                 active_reads += read_delta;
                 active_writes += write_delta;
                 debug_assert!(active_reads >= 0 && active_writes >= 0);
@@ -366,16 +376,10 @@ impl ExecutionGraph {
                     return Err(GraphError::InvalidRange);
                 }
 
-                // Record the current event boundary. If a previous interval
-                // was active, its end is already represented by that segment.
-                if let Some(last) = segments.last_mut()
-                    && last.kind == kind
-                    && last.end == at
-                {
-                    // Keep boundaries only where the active access set changes.
-                    // The next iteration will extend the segment if identical.
-                }
+                previous = Some((kind, at));
             }
+            debug_assert_eq!(active_reads, 0);
+            debug_assert_eq!(active_writes, 0);
             resources.insert(resource, ResourceHazards { segments });
         }
 
