@@ -2658,7 +2658,15 @@ static DEMOTED: Mutex<std::collections::BTreeSet<u64>> = Mutex::new(std::collect
 
 #[cfg(test)]
 mod direct_pass_order_tests {
-    use super::{ColdCandidate, HotCandidate, cold_order, hot_order};
+    use super::{ColdCandidate, HotCandidate, cold_order, direct_pass_needed, hot_order};
+
+    #[test]
+    fn idle_direct_pass_skips_the_buffer_map_without_pressure_or_direct_reads() {
+        assert!(!direct_pass_needed(false, 0));
+        assert!(direct_pass_needed(true, 0));
+        assert!(direct_pass_needed(false, 1));
+        assert!(direct_pass_needed(true, 1));
+    }
 
     #[test]
     fn hot_promotions_prioritize_recent_frame_usage() {
@@ -2748,12 +2756,19 @@ pub(crate) fn direct_moves() -> [u64; 2] {
     std::array::from_fn(|i| MOVES[i].load(Ordering::Relaxed))
 }
 
+fn direct_pass_needed(pressure_short: bool, in_place_bytes: u64) -> bool {
+    pressure_short || in_place_bytes != 0
+}
+
 pub(crate) fn direct_pass() {
     if !crate::memory::hybrid::direct_reads::on() {
         return;
     }
-    let frame = crate::submission::frame::current();
     let short = crate::memory::card_budget::room_short(0);
+    if !direct_pass_needed(short, crate::memory::hybrid::direct_reads::in_place_bytes()) {
+        return;
+    }
+    let frame = crate::submission::frame::current();
     let (mut cold, mut hot): (Vec<ColdCandidate>, Vec<HotCandidate>) = (Vec::new(), Vec::new());
     {
         let map = buffers();
