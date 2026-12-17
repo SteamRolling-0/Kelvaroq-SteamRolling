@@ -184,9 +184,7 @@ fn append_range(
 }
 
 fn graph_for_accesses(accesses: &[ResourceAccess]) -> Option<ExecutionGraph> {
-    let mut graph = ExecutionGraph::default();
-    graph.push(0, accesses).ok()?;
-    Some(graph)
+    ExecutionGraph::snapshot(accesses).ok()
 }
 
 /// Test helper mirroring the previous map-based snapshot construction.
