@@ -39,38 +39,6 @@ jobs:
         working-directory: engine
         run: cargo check --workspace --locked
 
-      - name: Test ATLAS execution graph hazards
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked execution_graph::tests
-
-      - name: Test ATLAS queue-order graph integration
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked queue_order::tests
-
-      - name: Test ATLAS pending range ledger
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked pending_tests
-
-      - name: Test ATLAS deferred replay state cache
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked replay_
-
-      - name: Test ATLAS sparse tile range coalescing
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked tile_run_tests
-
-      - name: Test direct-read promotion ordering
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked direct_pass_order_tests
-
-      - name: Test direct-read pressure response
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked pressure_pass_tests
-
-      - name: Test direct-read mapping range safety
-        working-directory: engine
-        run: cargo test -p kelvaroq-gpu --lib --locked mapping_range_tests
-
       - name: Run complete GPU crate test suite
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --locked
