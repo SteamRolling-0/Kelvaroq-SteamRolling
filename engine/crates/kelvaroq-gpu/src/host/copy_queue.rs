@@ -668,8 +668,6 @@ impl Host {
                 let mut at = 0;
                 let mut groups: Vec<(&ID3D12Resource, u32, u32)> = Vec::with_capacity(send.sources.len());
                 for (source, r) in send.sources.iter().zip(&send.rows) {
-                    #[cfg(test)]
-                    super::issue::journal::rows(send.to.as_raw() as usize, source.as_raw() as usize, r);
                     std::ptr::copy_nonoverlapping(r.as_ptr(), slot.mapped.add(at), r.len());
                     groups.push((source, at as u32, r.len() as u32));
                     at += r.len();

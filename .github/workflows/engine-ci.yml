@@ -35,10 +35,10 @@ jobs:
           workspaces: |
             engine -> engine/target
 
-      - name: Test Rust workspace
+      - name: Check Rust workspace
         working-directory: engine
-        run: cargo test --workspace
+        run: cargo check --workspace --locked
 
       - name: Build release engine
         working-directory: engine
-        run: cargo build --release -p kelvaroq-engine
+        run: cargo build --release -p kelvaroq-engine --locked

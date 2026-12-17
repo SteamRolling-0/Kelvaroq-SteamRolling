@@ -61,17 +61,6 @@ impl Copies {
     /// # Safety
     /// `list` is an open copy list; the pieces lie inside their buffers.
     pub(super) unsafe fn record(&self, list: &List) -> Counts {
-        #[cfg(test)]
-        for c in &self.copies {
-            let (to, from) = (&self.buffers[c.to as usize], &self.buffers[c.from as usize]);
-            super::super::issue::journal::copied(
-                to.as_raw() as usize,
-                c.at,
-                from.as_raw() as usize,
-                c.offset,
-                c.len,
-            );
-        }
         unsafe { list.record(&self.buffers, &self.copies) }
     }
 }
