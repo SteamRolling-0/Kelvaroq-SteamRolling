@@ -430,3 +430,39 @@ impl Host {
         crate::diag::card_time::behind(crate::submission::queue::host_queues::COMPUTE, crate::diag::card_time::WAIT_ON_RELAY_FETCH);
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ranges(resource: usize, entries: &[(usize, usize)]) -> FastMap<usize, Vec<(usize, usize)>> {
+        let mut map = FastMap::default();
+        map.insert(resource, entries.to_vec());
+        map
+    }
+
+    #[test]
+    fn queue_order_graph_snapshots_match_buffer_hazard_semantics() {
+        let read_a = graph_for_ranges(&ranges(1, &[(0, 64)]), &FastMap::default()).unwrap();
+        let read_b = graph_for_ranges(&ranges(1, &[(32, 96)]), &FastMap::default()).unwrap();
+        assert!(!read_a.snapshots_conflict(&read_b));
+
+        let write = graph_for_ranges(&FastMap::default(), &ranges(1, &[(32, 64)])).unwrap();
+        assert!(write.snapshots_conflict(&read_a));
+
+        let disjoint_write =
+            graph_for_ranges(&FastMap::default(), &ranges(1, &[(96, 128)])).unwrap();
+        assert!(!write.snapshots_conflict(&disjoint_write));
+
+        let different_shadow =
+            graph_for_ranges(&FastMap::default(), &ranges(2, &[(32, 64)])).unwrap();
+        assert!(!write.snapshots_conflict(&different_shadow));
+    }
+
+    #[test]
+    fn invalid_queue_order_ranges_disable_the_snapshot() {
+        let invalid = ranges(1, &[(64, 32)]);
+        assert!(graph_for_ranges(&FastMap::default(), &invalid).is_none());
+    }
+}
