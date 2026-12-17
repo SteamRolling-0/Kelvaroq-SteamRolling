@@ -642,6 +642,30 @@ mod tests {
     }
 
     #[test]
+    fn unknown_range_metadata_forces_conservative_queue_ordering() {
+        let mut unknown = Touch::default();
+        unknown.writes.insert(1);
+        let known_disjoint = touch_snapshot(
+            &FastMap::default(),
+            &ranges(1, &[(128, 192)]),
+        );
+
+        // A missing snapshot cannot prove the byte ranges disjoint. Even the
+        // non-async path must fall back to the old conservative ordering.
+        assert!(meet_with_async(&unknown, &known_disjoint, false).order);
+        assert!(meet_with_async(&unknown, &known_disjoint, true).order);
+    }
+
+    #[test]
+    fn concurrent_read_only_accesses_remain_independent() {
+        let first = touch_snapshot(&ranges(1, &[(0, 64)]), &FastMap::default());
+        let second = touch_snapshot(&ranges(1, &[(32, 96)]), &FastMap::default());
+
+        assert!(!meet_with_async(&first, &second, false).order);
+        assert!(!meet_with_async(&first, &second, true).order);
+    }
+
+    #[test]
     fn shared_copy_destinations_remain_a_conservative_cross_queue_hazard() {
         let a = Touch { copied_into: vec![0x1000], ..Touch::default() };
         let same_destination = Touch { copied_into: vec![0x1000], ..Touch::default() };
