@@ -361,6 +361,31 @@ pub fn shader_opt() -> u32 {
     *PASSES.get_or_init(|| parse_shader_opt(std::env::var("KELVAROQ_SHADER_OPT").ok().as_deref()))
 }
 
+thread_local! {
+    static DIRECT_BINDINGS_OFF: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Temporarily disables direct constant-buffer bindings for translator parity
+/// comparisons. Runtime selection remains controlled by
+/// KELVAROQ_DIRECT_BINDINGS (enabled by default).
+pub fn without_direct_bindings<R>(f: impl FnOnce() -> R) -> R {
+    let was = DIRECT_BINDINGS_OFF.replace(true);
+    let result = f();
+    DIRECT_BINDINGS_OFF.set(was);
+    result
+}
+
+pub(crate) fn direct_bindings() -> bool {
+    if DIRECT_BINDINGS_OFF.get() {
+        return false;
+    }
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        std::env::var_os("KELVAROQ_DIRECT_BINDINGS")
+            .is_none_or(|v| v.to_str().map(str::trim) != Some("0"))
+    })
+}
+
 pub fn shader_flow() -> u32 {
     if FLOW_OFF.get() {
         return 0;
