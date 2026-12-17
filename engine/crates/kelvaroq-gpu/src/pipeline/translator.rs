@@ -410,12 +410,9 @@ impl Translator {
         if self == Translator::Next {
             LAST_TRANSLATION_USED_CURRENT.set(use_current);
         }
-        if use_current {
-            return current::emit::translate(container)
-                .inspect(super::content_cache::retained::translated);
-        }
         terrain::translate(self, terrain::selected(container), || match self {
             Translator::Current => current::emit::translate(container),
+            Translator::Next if use_current => current::emit::translate(container),
             Translator::Next => next::emit::translate(container)
                 .map(convert::host_shader)
                 .map_err(convert::shader_error),
@@ -428,12 +425,9 @@ impl Translator {
         if self == Translator::Next {
             LAST_TRANSLATION_USED_CURRENT.set(use_current);
         }
-        if use_current {
-            return current::emit::translate_quad_masked(container)
-                .inspect(super::content_cache::retained::translated);
-        }
         terrain::translate(self, terrain::selected(container), || match self {
             Translator::Current => current::emit::translate_quad_masked(container),
+            Translator::Next if use_current => current::emit::translate_quad_masked(container),
             Translator::Next => next::emit::translate_quad_masked(container)
                 .map(convert::host_shader)
                 .map_err(convert::shader_error),
