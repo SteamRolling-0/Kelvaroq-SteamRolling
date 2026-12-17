@@ -26,6 +26,9 @@ pub(super) struct Card<'queue> {
     pub(super) spare: Option<Arc<Pictures>>,
     pub(super) frame: u64,
     start: Option<Start>,
+    // How long the first picture of a series took from its present to the card's finish, smoothed: the later
+    // pictures are presented that much early, so they reach the screen a step after it.
+    lag: Duration,
 }
 
 pub(super) struct Pending {
@@ -48,6 +51,24 @@ struct Start {
     frame: u64,
     value: u64,
     at: Option<Instant>,
+    called: Instant,
+}
+
+const LEAD_MOST: Duration = Duration::from_millis(6);
+
+fn lead_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = !std::env::var("KELVAROQ_FG_PACE_LEAD").is_ok_and(|v| v.trim() == "0");
+        tracing::info!(
+            on,
+            "frame generation pace: a series' later pictures are presented early by the time its first picture took \
+             from its present to the card's finish ({} ms at most, half a step at most), so they reach the screen a \
+             step after it (KELVAROQ_FG_PACE_LEAD=0: presented a step after the first picture's finish, as before)",
+            LEAD_MOST.as_millis()
+        );
+        on
+    })
 }
 
 impl<'queue> Card<'queue> {
@@ -62,7 +83,18 @@ impl<'queue> Card<'queue> {
             spare: None,
             frame: 0,
             start: None,
+            lag: Duration::ZERO,
         }
+    }
+
+    fn note_lag(&mut self, took: Duration) {
+        let took = took.min(LEAD_MOST);
+        self.lag = if self.lag.is_zero() { took } else { (self.lag * 3 + took) / 4 };
+    }
+
+    fn lead(&self, began: Instant, after: Duration) -> Instant {
+        let lead = if lead_on() { self.lag.min(after / 2) } else { Duration::ZERO };
+        began + after - lead
     }
 
     pub(super) fn retire(&mut self, graphics: u64, thing: Box<dyn std::any::Any + Send>) {
@@ -181,6 +213,7 @@ impl Presenting {
     }
 
     fn show_pending(&mut self, host: &Host, pending: Pending, catch_up: bool) {
+        let called = Instant::now();
         let probe = frame_hold::Probe::new(&pending, catch_up);
         let shown = self.show_from(
             host,
@@ -194,7 +227,7 @@ impl Presenting {
             && matches!(pending.due, Due::First)
             && let Some(card) = self.card.as_mut()
         {
-            card.start = Some(Start { frame: pending.frame, value: card.shown_at, at: None });
+            card.start = Some(Start { frame: pending.frame, value: card.shown_at, at: None, called });
         }
     }
 }
@@ -224,7 +257,7 @@ pub(super) fn pacer(host: &Host, queue: &PresentQueue) {
                 Due::First => Next::Written(p.fence.clone(), front.written),
                 Due::Step { after, at } => match card.start {
                     Some(start) if start.frame == front.frame => match start.at {
-                        Some(began) => Next::At(began + after),
+                        Some(began) => Next::At(card.lead(began, after)),
                         None => Next::Start(start.value),
                     },
                     _ => Next::At(at),
@@ -253,12 +286,18 @@ pub(super) fn pacer(host: &Host, queue: &PresentQueue) {
                 let ran = reached(&queue.fence, value, event);
                 let seen = Instant::now();
                 let mut presenting = held(&PRESENTING);
-                if ran
-                    && let Some(start) = presenting.as_mut().and_then(|p| p.card.as_mut()).and_then(|card| card.start.as_mut())
-                    && start.value == value
-                    && start.at.is_none()
-                {
-                    start.at = Some(seen);
+                if ran && let Some(card) = presenting.as_mut().and_then(|p| p.card.as_mut()) {
+                    let took = card
+                        .start
+                        .as_mut()
+                        .filter(|start| start.value == value && start.at.is_none())
+                        .map(|start| {
+                            start.at = Some(seen);
+                            seen.saturating_duration_since(start.called)
+                        });
+                    if let Some(took) = took {
+                        card.note_lag(took);
+                    }
                 }
                 presenting
             }
