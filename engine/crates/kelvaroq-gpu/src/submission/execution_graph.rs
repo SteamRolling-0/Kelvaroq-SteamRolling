@@ -283,6 +283,14 @@ impl ResourceHazards {
     }
 }
 
+#[derive(Clone, Copy)]
+struct AccessEvent {
+    kind: RangeKind,
+    at: u64,
+    reads: i64,
+    writes: i64,
+}
+
 /// Builds a deterministic, conservative dependency graph.
 ///
 /// Dependencies are generated for overlapping RAW, WAR and WAW accesses.
@@ -297,6 +305,92 @@ pub(crate) struct ExecutionGraph {
 }
 
 impl ExecutionGraph {
+    /// Build a compact, single-submission access snapshot in one sorted sweep.
+    /// Unlike repeated `push` calls, this avoids splitting and re-merging the
+    /// resource interval tree once per declared access.
+    pub(crate) fn snapshot(declared: &[ResourceAccess]) -> Result<Self, GraphError> {
+        let mut events: HashMap<ResourceId, Vec<AccessEvent>> = HashMap::new();
+        for access in declared {
+            let (kind, start, end) = access.range.key().ok_or(GraphError::InvalidRange)?;
+            let (reads, writes) = match access.mode {
+                AccessMode::Read => (1, 0),
+                AccessMode::Write => (0, 1),
+                AccessMode::ReadWrite => (0, 1),
+            };
+            let entries = events.entry(access.resource).or_default();
+            entries.push(AccessEvent { kind, at: start, reads, writes });
+            entries.push(AccessEvent { kind, at: end, reads: -reads, writes: -writes });
+        }
+
+        let node = NodeId(0);
+        let mut resources = HashMap::with_capacity(events.len());
+        for (resource, mut events) in events {
+            events.sort_unstable_by_key(|event| (event.kind, event.at));
+            let mut segments: Vec<Segment> = Vec::new();
+            let (mut active_reads, mut active_writes) = (0i64, 0i64);
+            let mut index = 0;
+
+            while index < events.len() {
+                let (kind, at) = (events[index].kind, events[index].at);
+                let mut read_delta = 0;
+                let mut write_delta = 0;
+                while index < events.len()
+                    && events[index].kind == kind
+                    && events[index].at == at
+                {
+                    read_delta += events[index].reads;
+                    write_delta += events[index].writes;
+                    index += 1;
+                }
+
+                // The active counts before applying events at this position
+                // describe the half-open interval since the previous position.
+                if let Some(previous) = segments.last()
+                    && previous.kind == kind
+                    && previous.end < at
+                    && (active_reads > 0 || active_writes > 0)
+                {
+                    segments.push(Segment {
+                        kind,
+                        start: previous.end,
+                        end: at,
+                        writer: (active_writes > 0).then_some(node),
+                        readers: if active_reads > 0 { Readers::One(node) } else { Readers::None },
+                    });
+                }
+
+                active_reads += read_delta;
+                active_writes += write_delta;
+                debug_assert!(active_reads >= 0 && active_writes >= 0);
+                if active_reads < 0 || active_writes < 0 {
+                    return Err(GraphError::InvalidRange);
+                }
+
+                // Record the current event boundary. If a previous interval
+                // was active, its end is already represented by that segment.
+                if let Some(last) = segments.last_mut()
+                    && last.kind == kind
+                    && last.end == at
+                {
+                    // Keep boundaries only where the active access set changes.
+                    // The next iteration will extend the segment if identical.
+                }
+            }
+            resources.insert(resource, ResourceHazards { segments });
+        }
+
+        // Adjacent intervals with the same access mode are joined. The event
+        // sweep above can emit boundaries when one access ends as another starts.
+        for state in resources.values_mut() {
+            state.merge();
+        }
+
+        Ok(Self {
+            nodes: vec![GraphNode { sequence: 0, dependencies: Vec::new() }],
+            resources,
+        })
+    }
+
     pub(crate) fn push(
         &mut self,
         sequence: u64,
