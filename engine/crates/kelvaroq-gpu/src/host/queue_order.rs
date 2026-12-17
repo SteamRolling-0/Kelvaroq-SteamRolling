@@ -536,6 +536,48 @@ mod tests {
     }
 
     #[test]
+    fn direct_access_capture_matches_joined_range_snapshots() {
+        let reads = ranges(1, &[(0, 64), (32, 96)]);
+        let writes = ranges(2, &[(128, 192), (160, 224)]);
+        let steps = ranges(3, &[(256, 320), (300, 352)]);
+        let mut direct = Vec::new();
+
+        for (entries, mode) in [
+            (&reads, AccessMode::Read),
+            (&steps, AccessMode::Read),
+            (&writes, AccessMode::Write),
+        ] {
+            for (&resource, spans) in entries {
+                for &(from, to) in spans {
+                    assert!(append_range(
+                        &mut direct,
+                        resource,
+                        from,
+                        to - from,
+                        mode,
+                    ));
+                }
+            }
+        }
+
+        let compacted = graph_for_accesses(&direct).unwrap();
+        let previous = graph_for_ranges(&reads, &writes, &steps).unwrap();
+        assert_eq!(compacted.snapshots_conflict(&previous), previous.snapshots_conflict(&compacted));
+        assert!(compacted.snapshots_conflict(&previous));
+    }
+
+    #[test]
+    fn checked_range_capture_omits_empty_ranges_and_rejects_overflow() {
+        let mut accesses = Vec::new();
+        assert!(append_range(&mut accesses, 1, 64, 0, AccessMode::Read));
+        assert!(accesses.is_empty());
+        assert!(!append_range(&mut accesses, 1, usize::MAX, 1, AccessMode::Write));
+        assert!(accesses.is_empty());
+        assert!(append_range(&mut accesses, 1, 0, 16, AccessMode::Write));
+        assert_eq!(accesses.len(), 1);
+    }
+
+    #[test]
     fn queue_order_graph_snapshots_match_buffer_hazard_semantics() {
         let empty = FastMap::default();
         let read_a = graph_for_ranges(&ranges(1, &[(0, 64)]), &empty, &empty).unwrap();
