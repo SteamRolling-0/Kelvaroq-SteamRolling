@@ -252,8 +252,10 @@ pub fn both(
     }))
     .map_err(message);
     let next = catch_unwind(AssertUnwindSafe(|| match lanes {
-        Some(lanes) => next::emit::with_host_wave(lanes, || next_translation(container, native)),
-        None => next_translation(container, native),
+        Some(lanes) => next::emit::with_host_wave(lanes, || {
+            next::emit::without_direct_bindings(|| next_translation(container, native))
+        }),
+        None => next::emit::without_direct_bindings(|| next_translation(container, native)),
     }))
     .map_err(message);
     match (current, next) {
