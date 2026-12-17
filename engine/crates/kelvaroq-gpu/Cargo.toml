@@ -75,6 +75,8 @@ menu-captures = []
 diagnostics = ["kelvaroq-tracy/diag"]
 # NVIDIA Aftermath crash dumps (`diag/aftermath.rs`), only in builds that ask for it.
 aftermath = []
+# Diagnostic escape hatch: replay every captured setter without state-cache elision.
+disable-replay-state-cache = []
 
 [lints]
 workspace = true
