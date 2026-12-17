@@ -757,8 +757,11 @@ mod tests {
             ResourceRange::Buffer { start: 10, end: 10 },
             AccessMode::Write,
         )];
-        assert_eq!(ExecutionGraph::snapshot(&invalid), Err(GraphError::InvalidRange));
-        assert!(ExecutionGraph::snapshot(&[]).unwrap().is_empty());
+        assert!(matches!(
+            ExecutionGraph::snapshot(&invalid),
+            Err(GraphError::InvalidRange)
+        ));
+        assert!(ExecutionGraph::snapshot(&[]).unwrap().resources.is_empty());
     }
 
     #[test]
