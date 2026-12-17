@@ -39,6 +39,10 @@ jobs:
         working-directory: engine
         run: cargo check --workspace --locked
 
+      - name: Test direct-read promotion ordering
+        working-directory: engine
+        run: cargo test -p kelvaroq-gpu --lib --locked direct_pass_order_tests
+
       - name: Check translator host integration
         working-directory: engine
         run: cargo check -p kelvaroq-translator --features host --locked
