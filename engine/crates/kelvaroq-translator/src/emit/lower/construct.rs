@@ -161,8 +161,6 @@ impl<'a> Lower<'a> {
             zero_word: None,
             constant_reads: BTreeMap::new(),
             slot_entries: BTreeSet::new(),
-            direct: BTreeMap::new(),
-            direct_rows: [None; crate::emit::shader::DIRECT_CBVS],
             halves_only: BTreeSet::new(),
             half_views: BTreeSet::new(),
             half_accesses: 0,
