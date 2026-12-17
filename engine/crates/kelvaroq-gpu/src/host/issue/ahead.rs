@@ -169,8 +169,6 @@ pub(crate) fn mapped_buffer(from: usize, bytes: usize) {
         return;
     }
     let began = Instant::now();
-    #[cfg(test)]
-    tests::READING.store(true, Ordering::Release);
     use crate::host::{behind_flights, flights};
     flights::relay_wait(flights::WHY_READ, |line| {
         !behind_flights::touches(&line.written, from, to)

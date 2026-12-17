@@ -175,8 +175,6 @@ unsafe impl Send for Call {}
 
 impl Call {
     fn run(self, host: &Host) {
-        #[cfg(test)]
-        journal::note(&self);
         match self {
             Call::Prepare(job) => job.run(host),
             Call::Lists { origin, queue, lists } => {
@@ -238,8 +236,6 @@ pub(super) fn signal(on: &ID3D12CommandQueue, fence: &ID3D12Fence, value: u64, f
         return Ok(());
     }
     drain(Why::Call);
-    #[cfg(test)]
-    journal::note(&Call::Signal { on: on.clone(), fence: fence.clone(), value, failed });
     let signalled = unsafe { on.Signal(fence, value) };
     if signalled.is_ok()
         && let Some(host) = super::made()

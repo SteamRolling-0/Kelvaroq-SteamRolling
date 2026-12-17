@@ -22,8 +22,6 @@ mod fence_state;
 pub(crate) mod indirect;
 mod issue;
 pub(crate) use issue::ahead;
-#[cfg(test)]
-pub(crate) use fence_state::tests::install_warp_for_test;
 mod flights;
 mod frame_time;
 pub(crate) mod gpu_upload;
@@ -108,8 +106,6 @@ pub(crate) use states::{legal_for, texture_state, transition, use_class};
 pub(crate) use submit::{finished, send_early_said, started, submissions};
 pub(crate) use submit_check::early_slot;
 pub(crate) use title_memory::{copy_mapped, read_into, read_title, write_mapped};
-#[cfg(test)]
-pub(crate) use title_memory::tests::{PAGE as TEST_PAGE, Pages as TestPages};
 pub(crate) use video_memory::{available_physical_ram, private_resident, ram_idle_ms};
 pub(crate) use buffers::upload_heap;
 pub(crate) use buffers::{FILL_ON_CPU, FILL_WAITED, fill_line, fill_way};

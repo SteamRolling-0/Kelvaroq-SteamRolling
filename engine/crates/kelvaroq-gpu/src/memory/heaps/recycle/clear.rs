@@ -182,8 +182,6 @@ impl Queue {
                 batch.push(Ready { loc, buffer });
             }
             self.list.Close().ok()?;
-            #[cfg(test)]
-            super::warp::before_clear(&self.queue);
             self.queue
                 .ExecuteCommandLists(&[Some(self.list.cast().ok()?)]);
         }
@@ -192,8 +190,6 @@ impl Queue {
             return None;
         }
         book().cooling.push_back((crate::host::finished(), batch));
-        #[cfg(test)]
-        super::warp::observed();
         Some(())
     }
 
@@ -206,8 +202,6 @@ impl Queue {
             if complete(done, self.sent) {
                 return true;
             }
-            #[cfg(test)]
-            super::warp::observed();
             done != u64::MAX
                 && self
                     .fence

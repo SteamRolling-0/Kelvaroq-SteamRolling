@@ -97,8 +97,6 @@ impl SlotRing {
             slots.fill(false);
         }
         drop(guard);
-        #[cfg(test)]
-        tests::given_back();
         old
     }
 }

@@ -389,10 +389,6 @@ fn take(kind: usize, taker: Taker<'_>) -> windows::core::Result<Arc<PooledAlloca
 }
 
 fn device() -> Option<ID3D12Device> {
-    #[cfg(test)]
-    if let Some(device) = tests::device() {
-        return Some(device);
-    }
     crate::host::host().map(|h| h.device.clone())
 }
 

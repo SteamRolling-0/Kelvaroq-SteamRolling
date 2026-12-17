@@ -72,20 +72,6 @@ impl Gate {
         probe: impl FnMut() -> Probe<T>,
         make: impl FnOnce() -> Option<T>,
     ) -> Option<T> {
-        #[cfg(test)]
-        if let Some((meeting, id)) = tests::schedule() {
-            meeting.arrive(id, None);
-            return self.resolve(
-                wait,
-                activity,
-                || tests::Frozen::new(&meeting, id),
-                probe,
-                || {
-                    meeting.arrive(id, Some(true));
-                    make()
-                },
-            );
-        }
         self.resolve(wait, activity, Instant::now, probe, make)
     }
 

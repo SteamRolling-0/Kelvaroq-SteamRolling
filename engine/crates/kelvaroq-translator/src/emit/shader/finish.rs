@@ -403,8 +403,6 @@ impl Shader {
         self.m.single_latches();
         let bitcode = self.m.write();
         exact_check::keep(&self.m, &bitcode);
-        #[cfg(test)]
-        super::super::bitcode::simt::keep(&mut self.m, &bitcode);
         bitcode
     }
 
