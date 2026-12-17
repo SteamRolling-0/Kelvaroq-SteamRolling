@@ -107,6 +107,26 @@ thread_local! {
         const { std::cell::Cell::new(false) };
 }
 
+fn has_sparse_color_targets(container: &[u8]) -> bool {
+    static CACHE: OnceLock<Mutex<std::collections::HashMap<[u8; 32], bool>>> =
+        OnceLock::new();
+    let key = *blake3::hash(container).as_bytes();
+    let cache = CACHE.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    if let Ok(values) = cache.lock()
+        && let Some(&sparse) = values.get(&key)
+    {
+        return sparse;
+    }
+    let sparse = current::emit::color_slot_spread(container);
+    if let Ok(mut values) = cache.lock() {
+        if values.len() >= 4096 {
+            values.clear();
+        }
+        values.insert(key, sparse);
+    }
+    sparse
+}
+
 fn contains_mesh_program(container: &[u8]) -> bool {
     static CACHE: OnceLock<Mutex<std::collections::HashMap<[u8; 32], bool>>> =
         OnceLock::new();
@@ -164,7 +184,7 @@ impl Translator {
         (self.requires_current_profile()
             || rules != [0; 32]
             || contains_mesh_program(container)
-            || current::emit::color_slot_spread(container))
+            || has_sparse_color_targets(container))
         .then_some(rules)
     }
 
