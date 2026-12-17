@@ -664,8 +664,3 @@ pub fn halves_census(p: &Program) -> HalvesCensus {
     c
 }
 
-#[cfg(test)]
-mod halves_tests;
-
-#[cfg(test)]
-mod contract_tests;

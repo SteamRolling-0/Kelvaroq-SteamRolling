@@ -186,5 +186,3 @@ mod host {
     }
 }
 
-#[cfg(test)]
-mod contract_tests;

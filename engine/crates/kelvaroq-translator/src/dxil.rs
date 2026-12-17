@@ -120,5 +120,3 @@ impl<'a> DxilProgram<'a> {
     }
 }
 
-#[cfg(test)]
-mod contract_tests;

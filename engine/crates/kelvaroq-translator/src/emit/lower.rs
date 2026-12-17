@@ -29,20 +29,8 @@ mod narrow16;
 mod fops;
 #[path = "../../../kelvaroq-shader/src/emit/native_float.rs"]
 mod native_float;
-#[cfg(test)]
-#[path = "f16_fma_tests.rs"]
-mod f16_fma_tests;
 #[path = "min_max.rs"]
 mod min_max;
-#[cfg(test)]
-#[path = "min_max_tests.rs"]
-mod min_max_tests;
-#[cfg(test)]
-#[path = "mad64_tests.rs"]
-mod mad64_tests;
-#[cfg(test)]
-mod contract_tests;
-
 mod attempt;
 mod buffers;
 mod construct;

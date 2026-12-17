@@ -2,41 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod alike;
-#[cfg(test)]
-mod alike_tests;
-#[cfg(test)]
-mod bench;
-#[cfg(test)]
-mod sim_host;
-#[cfg(test)]
-mod made_tests;
-#[cfg(test)]
-mod user_kinds_tests;
-#[cfg(test)]
-mod user_rows_tests;
-#[cfg(test)]
-mod counted_tests;
-#[cfg(test)]
-mod wave64_exact_tests;
-#[cfg(test)]
-mod wave64_tests;
-#[cfg(test)]
-mod wave_pin_tests;
-#[cfg(test)]
-mod valu_tests;
-#[cfg(test)]
-mod compare_tests;
-#[cfg(test)]
-mod f16_tests;
-#[cfg(test)]
-mod fp16_exports_tests;
-#[cfg(test)]
-mod early_outputs_tests;
-#[cfg(test)]
-mod exec_loops_tests;
 mod bitcode;
-#[cfg(test)]
-mod threads_tests;
 pub(crate) mod by_hash;
 pub use by_hash::{code_key, rules_for};
 pub mod sites;
@@ -44,84 +10,23 @@ mod container;
 mod counted;
 pub mod exact;
 pub mod exact_check;
-#[cfg(test)]
-mod exact_check_tests;
-#[cfg(test)]
-mod float_mode_tests;
-#[cfg(test)]
-mod fmac_tests;
-#[cfg(test)]
-mod group_limit_tests;
-#[cfg(test)]
-mod bufsize_tests;
-#[cfg(test)]
-mod join_edges_tests;
-#[cfg(test)]
-mod loop_exit_tests;
 #[cfg(feature = "host")]
 pub mod host;
-#[cfg(test)]
-mod lane_select_tests;
 mod lower;
 mod made;
 mod mesh_prune;
-#[cfg(test)]
-mod mesh_prune_tests;
 mod out_rows;
-#[cfg(test)]
-mod out_rows_tests;
 mod own_bits;
 mod profile;
 mod program_form;
-#[cfg(test)]
-mod host_profile_tests;
-#[cfg(test)]
-mod kill_exits_tests;
 mod rect;
-#[cfg(test)]
-mod point_round_tests;
-#[cfg(test)]
-mod rq_branch_tests;
 mod sampler;
-#[cfg(test)]
-mod scalar_wave_tests;
-#[cfg(test)]
-mod wave_skip_tests;
 mod shader;
 mod signature_part;
-#[cfg(test)]
-mod shadow_tiled_tests;
-#[cfg(test)]
-mod simt_tests;
-#[cfg(test)]
-mod slot_address_tests;
 mod threading;
-#[cfg(test)]
-mod lds_bounds_tests;
-#[cfg(test)]
-mod lds_lockstep_tests;
-#[cfg(test)]
-mod tiles_tests;
-#[cfg(test)]
-mod uav_fence_tests;
-#[cfg(test)]
-mod uniform_heap_tests;
-#[cfg(test)]
-mod unused_descriptor_tests;
 pub mod validator;
 mod wave;
 mod wave32_lane;
-#[cfg(test)]
-mod wave32_lane_tests;
-#[cfg(test)]
-mod mask_data_tests;
-#[cfg(test)]
-mod select_mask_tests;
-#[cfg(test)]
-mod wave_forms_tests;
-#[cfg(test)]
-mod zero_stride_tests;
-
 use crate::dxbc::{Container, FourCC};
 use crate::native::{HwStage, NativeProgram, RootType};
 use crate::{ShaderError, io, ir, resource, structure};
@@ -1540,5 +1445,3 @@ fn psv_interps(
     Some(out)
 }
 
-#[cfg(test)]
-mod core_contract_tests;

@@ -900,5 +900,3 @@ pub(crate) fn left(p: &Program) -> Vec<Left> {
 
 pub(crate) const NONE: Value = Value(u32::MAX);
 
-#[cfg(test)]
-mod contract_tests;

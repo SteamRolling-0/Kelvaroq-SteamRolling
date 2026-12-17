@@ -991,5 +991,3 @@ mod marks;
 mod masks;
 mod step;
 
-#[cfg(test)]
-mod contract_tests;

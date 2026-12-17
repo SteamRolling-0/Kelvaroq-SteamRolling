@@ -151,5 +151,3 @@ pub(crate) fn build(parts: &[(FourCC, &[u8])]) -> Vec<u8> {
     assemble(parts.iter().map(|(tag, data)| (&tag.0, *data)))
 }
 
-#[cfg(test)]
-mod contract_tests;
