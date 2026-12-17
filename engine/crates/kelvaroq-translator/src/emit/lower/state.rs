@@ -45,6 +45,7 @@ pub(crate) struct Lowered {
     pub(in crate::emit) half_accesses: u32,
     pub(in crate::emit) constant_reads: Vec<(u8, u32, u32, u32)>,
     pub(in crate::emit) slot_views: Vec<(u8, u32)>,
+    pub(in crate::emit) direct_cbvs: Vec<(u8, u32, u32)>,
     pub(in crate::emit) lds_meetings: [u32; 2],
     pub(in crate::emit) user_data: Vec<UserData>,
     pub(in crate::emit) samplers: Vec<[u32; 4]>,
