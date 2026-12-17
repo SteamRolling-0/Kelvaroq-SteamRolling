@@ -800,6 +800,10 @@ impl Stream {
                 {
                     closed();
                 }
+                // A closed command list cannot reuse these bindings. Drop
+                // the replay cache now rather than retaining COM references
+                // until this stream is recycled or destroyed.
+                replay.invalidate();
                 back.close = Close::Done(result);
                 continue;
             }
