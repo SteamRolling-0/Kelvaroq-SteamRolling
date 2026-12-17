@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  engine:
-    name: Windows engine checks
+  validation:
+    name: Windows engine validation
     runs-on: windows-latest
     timeout-minutes: 45
 
@@ -29,11 +29,12 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache Cargo artifacts
+      - name: Cache validation Cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             engine -> engine/target
+          shared-key: engine-validation
 
       - name: Check Rust workspace
         working-directory: engine
@@ -54,6 +55,25 @@ jobs:
       - name: Check translator comparison integration
         working-directory: engine
         run: cargo check -p kelvaroq-translator-bridge --features compare --locked
+
+  release:
+    name: Windows release build
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache release Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            engine -> engine/target
+          shared-key: engine-release
 
       - name: Build release engine
         working-directory: engine
