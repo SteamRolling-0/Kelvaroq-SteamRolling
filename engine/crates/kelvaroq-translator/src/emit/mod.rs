@@ -473,6 +473,7 @@ pub struct HostShader {
     pub lds_meetings: [u32; 2],
     pub constant_reads: Vec<(u8, u32, u32, u32)>,
     pub slot_views: Vec<(u8, u32)>,
+    pub direct_cbvs: Vec<(u8, u32, u32)>,
 }
 
 pub const EVERY_ENTRY: u32 = u32::MAX;
@@ -560,6 +561,7 @@ pub fn quad_mask_ps(first: &[u8]) -> Result<HostShader, ShaderError> {
         half_accesses: 0,
         constant_reads: Vec::new(),
         slot_views: Vec::new(),
+        direct_cbvs: Vec::new(),
         lds_meetings: [0; 2],
     })
 }
