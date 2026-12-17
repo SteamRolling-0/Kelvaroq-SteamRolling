@@ -1,7 +1,7 @@
 // Copyright (C) 2026 the Kelvaroq contributors.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use kelvaroq_shader as current;
 use kelvaroq_translator as next;
@@ -107,6 +107,32 @@ thread_local! {
         const { std::cell::Cell::new(false) };
 }
 
+fn contains_mesh_program(container: &[u8]) -> bool {
+    static CACHE: OnceLock<Mutex<std::collections::HashMap<[u8; 32], bool>>> =
+        OnceLock::new();
+    let key = *blake3::hash(container).as_bytes();
+    let cache = CACHE.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    if let Ok(values) = cache.lock()
+        && let Some(&mesh) = values.get(&key)
+    {
+        return mesh;
+    }
+    let mesh = (|| {
+        let parsed = current::Container::parse(container).ok()?;
+        let dxil = parsed.part(current::FourCC::DXIL)?;
+        let programs = current::native_programs(dxil.data).ok()?;
+        Some(programs.iter().any(|program| program.stage == current::HwStage::Ms))
+    })()
+    .unwrap_or(false);
+    if let Ok(mut values) = cache.lock() {
+        if values.len() >= 4096 {
+            values.clear();
+        }
+        values.insert(key, mesh);
+    }
+    mesh
+}
+
 impl Translator {
     fn requires_current_profile(self) -> bool {
         if self != Translator::Next {
@@ -134,11 +160,11 @@ impl Translator {
         if self != Translator::Next {
             return None;
         }
-        if self.requires_current_profile() {
-            return Some(current::emit::rules_for(container));
-        }
         let rules = current::emit::rules_for(container);
-        (rules != [0; 32]).then_some(rules)
+        (self.requires_current_profile()
+            || rules != [0; 32]
+            || contains_mesh_program(container))
+        .then_some(rules)
     }
 
     fn uses_current(self, container: &[u8]) -> bool {

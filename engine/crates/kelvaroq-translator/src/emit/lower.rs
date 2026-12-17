@@ -27,6 +27,8 @@ mod halves;
 mod narrow16;
 #[path = "fops.rs"]
 mod fops;
+#[path = "../../../kelvaroq-shader/src/emit/native_float.rs"]
+mod native_float;
 #[cfg(test)]
 #[path = "f16_fma_tests.rs"]
 mod f16_fma_tests;
@@ -3209,6 +3211,10 @@ impl<'a> Lower<'a> {
 
     fn max_min(&mut self, max: bool, a: V, b: V) -> V {
         use min_max::{Form, count};
+        if native_float::takes() {
+            native_float::note(native_float::Taken::MaxMin);
+            return self.binary(if max { 35 } else { 36 }, a, b);
+        }
         let forms = min_max::on();
         let ftz = super::shader::fp32_ftz();
         if forms {
@@ -3291,6 +3297,10 @@ impl<'a> Lower<'a> {
     }
 
     fn med3(&mut self, a: V, b: V, third: V) -> V {
+        if native_float::takes() {
+            native_float::note(native_float::Taken::Median);
+            return native_float::med3(&mut narrow16::Emit(self), a, b, third);
+        }
         let c = self.cur;
         let lo = self.binary(36, a, b);
         let hi = self.binary(35, a, b);
