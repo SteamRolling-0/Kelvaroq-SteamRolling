@@ -376,7 +376,7 @@ pub fn without_direct_bindings<R>(f: impl FnOnce() -> R) -> R {
 }
 
 pub(crate) fn direct_bindings() -> bool {
-    if DIRECT_BINDINGS_OFF.get() {
+    if DIRECT_BINDINGS_OFF.get() || FIXED_ROWS.get() {
         return false;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
