@@ -231,6 +231,11 @@ impl ReplayState {
             return false;
         }
         self.heaps = Some(heaps.to_vec());
+        // Descriptor-table root arguments refer to the currently bound heaps.
+        // Reissue all root arguments after a heap switch rather than assuming
+        // that previously captured table bindings remain valid.
+        self.graphics.params.clear();
+        self.compute.params.clear();
         true
     }
 
@@ -422,7 +427,8 @@ impl Chunk {
                     (Pipe::Graphics, Arg::Table) => {
                         l.SetGraphicsRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
                     }
-                }
+                    }
+                },
                 Constants(pipe, p, span, at) => {
                     let words = self.items::<u32>(*span);
                     if replay.constants(*pipe, *p, words, *at) {
@@ -1472,6 +1478,80 @@ mod replay_state_tests {
         assert!(state.set_view(Arg::Cbv, 3, 0x8000));
         state.clear();
         assert!(state.set_view(Arg::Cbv, 3, 0x8000));
+    }
+}
+
+#[cfg(test)]
+mod replay_cache_tests {
+    use super::{ReplayState, VertexKey};
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::Graphics::Direct3D12::{D3D12_VIEWPORT, D3D12_VERTEX_BUFFER_VIEW};
+
+    #[test]
+    fn topology_and_fixed_state_setters_skip_identical_values() {
+        let mut state = ReplayState::default();
+        assert_ne!(state.topology, Some(3));
+        state.topology = Some(3);
+        assert_eq!(state.topology, Some(3));
+
+        assert!(state.blend(Some([0.0, 0.25, 0.5, 1.0])));
+        assert!(!state.blend(Some([0.0, 0.25, 0.5, 1.0])));
+        assert!(state.blend(None));
+        assert!(!state.blend(None));
+
+        assert!(state.depth(0.0, 1.0));
+        assert!(!state.depth(0.0, 1.0));
+        assert!(state.depth(0.1, 1.0));
+        assert!(state.stencil(7));
+        assert!(!state.stencil(7));
+    }
+
+    #[test]
+    fn vertex_buffer_cache_tracks_partial_slot_updates() {
+        let mut state = ReplayState::default();
+        let views = [
+            D3D12_VERTEX_BUFFER_VIEW { BufferLocation: 10, SizeInBytes: 20, StrideInBytes: 4 },
+            D3D12_VERTEX_BUFFER_VIEW { BufferLocation: 30, SizeInBytes: 40, StrideInBytes: 8 },
+        ];
+        assert!(state.vertex_buffers(0, &views));
+        assert!(!state.vertex_buffers(0, &views));
+        let changed = [D3D12_VERTEX_BUFFER_VIEW { BufferLocation: 99, ..views[1] }];
+        assert!(state.vertex_buffers(1, &changed));
+        assert!(!state.vertex_buffers(1, &changed));
+        assert_eq!(state.vertex.get(&0), Some(&VertexKey(10, 20, 4)));
+    }
+
+    #[test]
+    fn viewport_and_scissor_caches_compare_full_values() {
+        let mut state = ReplayState::default();
+        let viewport = D3D12_VIEWPORT {
+            TopLeftX: 0.0,
+            TopLeftY: 0.0,
+            Width: 1920.0,
+            Height: 1080.0,
+            MinDepth: 0.0,
+            MaxDepth: 1.0,
+        };
+        assert!(state.viewports(&[viewport]));
+        assert!(!state.viewports(&[viewport]));
+        let changed = D3D12_VIEWPORT { Width: 1280.0, ..viewport };
+        assert!(state.viewports(&[changed]));
+
+        let rect = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        assert!(state.scissors(&[rect]));
+        assert!(!state.scissors(&[rect]));
+        let smaller = RECT { right: 1280, ..rect };
+        assert!(state.scissors(&[smaller]));
+    }
+
+    #[test]
+    fn invalidating_replay_state_forces_previous_bindings_to_be_replayed() {
+        let mut state = ReplayState::default();
+        let view = D3D12_VERTEX_BUFFER_VIEW { BufferLocation: 1, SizeInBytes: 2, StrideInBytes: 3 };
+        assert!(state.vertex_buffers(0, &[view]));
+        state.invalidate();
+        assert!(state.vertex_buffers(0, &[view]));
+        assert_eq!(state.vertex.get(&0), Some(&VertexKey(1, 2, 3)));
     }
 }
 
