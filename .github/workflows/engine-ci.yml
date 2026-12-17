@@ -55,6 +55,10 @@ jobs:
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked replay_
 
+      - name: Test ATLAS sparse tile range coalescing
+        working-directory: engine
+        run: cargo test -p kelvaroq-gpu --lib --locked tile_run_tests
+
       - name: Test direct-read promotion ordering
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked direct_pass_order_tests
