@@ -24,6 +24,27 @@ fn enabled() -> bool {
 }
 
 impl Lower<'_> {
+    /// Identifies a fixed descriptor-table entry, excluding dynamic and
+    /// per-lane addresses. The resulting key is (descriptor-heap slot, dword).
+    pub(super) fn direct_table_place(&self, src: &Source) -> Option<(u8, u32)> {
+        let Source::Loaded { load, first } = src else {
+            return None;
+        };
+        if self.x.res.waterfall.loads.contains(load) {
+            return None;
+        }
+        let address = self.scalar.get(load)?;
+        if address.dynamic.is_some() || matches!(address.param, CODE | MEMORY) || address.offset % 4 != 0 {
+            return None;
+        }
+        let root = self.x.native.layout.get(address.param)?;
+        if root.root != RootType::Table {
+            return None;
+        }
+        let dword = address.offset.checked_div(4)?.checked_add(u32::from(*first))?;
+        Some((root.slot, dword))
+    }
+
     pub(super) fn direct_places(&self) -> BTreeMap<(u8, u32), Direct> {
         if !enabled() {
             return BTreeMap::new();
@@ -40,7 +61,7 @@ impl Lower<'_> {
                 let Some(src) = self.descriptors.get(&(site, false)).copied() else {
                     continue;
                 };
-                let Some(place) = self.table_place(src) else {
+                let Some(place) = self.direct_table_place(src) else {
                     continue;
                 };
 
@@ -132,7 +153,7 @@ impl Lower<'_> {
         if self.x.res.waterfall.loads.contains(load) {
             return None;
         }
-        let place = self.table_place(src)?;
+        let place = self.direct_table_place(src)?;
         self.direct.get(&place).map(|direct| direct.register)
     }
 
