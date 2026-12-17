@@ -43,8 +43,29 @@ impl Mode {
     }
 }
 
+// Larger passes while the card is pressed (the VRAM trim's critical tier or above), so a sparse heap's room is
+// given back sooner. `KELVAROQ_EVACUATION_PRESSED=0` keeps the pass limits of 16 MB and 32 moves at every tier.
+fn pressed() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let on = *ON.get_or_init(|| {
+        let on = std::env::var("KELVAROQ_EVACUATION_PRESSED")
+            .ok()
+            .as_deref()
+            .map(str::trim)
+            != Some("0");
+        tracing::info!(
+            on,
+            "mip evacuation: larger passes (48 MB, 96 moves) while the VRAM trim is at its critical tier or above \
+             (KELVAROQ_EVACUATION_PRESSED=0 keeps 16 MB and 32 moves)"
+        );
+        on
+    });
+    on && card_budget::trim::tier() >= card_budget::trim::Tier::Critical
+}
+
 pub(in crate::textures) struct Pass {
     mode: Mode,
+    limits: (u64, usize),
     attempts: usize,
     requested: u64,
     moves: usize,
@@ -56,6 +77,7 @@ impl Pass {
     pub(in crate::textures) fn new(mode: Mode) -> Self {
         Self {
             mode,
+            limits: card_budget::evacuate_limits(pressed()),
             attempts: 0,
             requested: 0,
             moves: 0,
@@ -84,9 +106,9 @@ impl Pass {
         } else {
             (self.copied, self.moves)
         };
-        if !card_budget::evacuate_fits(used, count, bytes) {
+        if !card_budget::evacuate_fits(self.limits, used, count, bytes) {
             if bounded {
-                self.resume = Some(index + usize::from(bytes > card_budget::EVACUATE_BYTES));
+                self.resume = Some(index + usize::from(bytes > self.limits.0));
             }
             return false;
         }

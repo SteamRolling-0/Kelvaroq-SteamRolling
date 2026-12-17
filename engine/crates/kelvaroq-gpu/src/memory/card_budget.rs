@@ -36,7 +36,7 @@ use levels::{LEVELS_ON, TIERS_ON};
 pub(crate) use levels::{Kind, Level, level_of, levels_on, tiers_on};
 pub(crate) use rules::{
     CAP_UNDER, EVACUATE_BYTES, GATE_SMALL_HEAP, Grow, SPARSE_PCT, cold_heap, evacuate_first, evacuate_fits,
-    heap_room, sparse,
+    evacuate_limits, heap_room, sparse,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
