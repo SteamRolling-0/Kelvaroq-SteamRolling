@@ -41,6 +41,7 @@ pub fn sources() -> &'static [u8; 32] {
 
 pub const SWITCHES: &[&str] = &[
     "KELVAROQ_BUFSIZE_HANDLE",
+    "KELVAROQ_COMPACT_EXPORTS",
     "KELVAROQ_DIRECT_BINDINGS",
     "KELVAROQ_EXACT",
     "KELVAROQ_EXECZ_WAVE_SKIP",

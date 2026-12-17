@@ -163,7 +163,8 @@ impl Translator {
         let rules = current::emit::rules_for(container);
         (self.requires_current_profile()
             || rules != [0; 32]
-            || contains_mesh_program(container))
+            || contains_mesh_program(container)
+            || current::emit::color_slot_spread(container))
         .then_some(rules)
     }
 
