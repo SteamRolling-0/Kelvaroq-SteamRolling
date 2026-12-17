@@ -62,18 +62,8 @@ pub(crate) const SPARSE_PCT: u64 = 25;
 pub(crate) const EVACUATE_BYTES: u64 = 16 << 20;
 pub(crate) const EVACUATE_MOVES: usize = 32;
 
-// A pass's limits while the card is pressed (the VRAM trim's critical tier or above): the sparse heaps are
-// emptied three times as fast, so the room they hold comes back before the card is past its ceiling. The copies
-// are on the card, and a pass still stops at its time slice (`KELVAROQ_EVACUATION_SLICE_US`).
-pub(crate) const EVACUATE_BYTES_PRESSED: u64 = 48 << 20;
-pub(crate) const EVACUATE_MOVES_PRESSED: usize = 96;
-
-pub(crate) fn evacuate_limits(pressed: bool) -> (u64, usize) {
-    if pressed { (EVACUATE_BYTES_PRESSED, EVACUATE_MOVES_PRESSED) } else { (EVACUATE_BYTES, EVACUATE_MOVES) }
-}
-
-pub(crate) fn evacuate_fits(limits: (u64, usize), copied: u64, moves: usize, bytes: u64) -> bool {
-    moves < limits.1 && copied.saturating_add(bytes) <= limits.0
+pub(crate) fn evacuate_fits(copied: u64, moves: usize, bytes: u64) -> bool {
+    moves < EVACUATE_MOVES && copied.saturating_add(bytes) <= EVACUATE_BYTES
 }
 
 pub(crate) fn evacuate_first<T: Copy>(heaps: &[(T, u64, u64)]) -> Option<T> {
