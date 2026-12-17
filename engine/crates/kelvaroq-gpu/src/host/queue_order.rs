@@ -121,19 +121,23 @@ fn graph_for_ranges(
         for &(from, to) in ranges {
             let size = to.checked_sub(from)?;
             let range = ResourceRange::buffer(u64::try_from(from).ok()?, u64::try_from(size).ok()?)?;
-            accesses.push(ResourceAccess::new(ResourceId::new(resource as u64), range, AccessMode::Read));
+            accesses.push(ResourceAccess::new(ResourceId::new(u64::try_from(resource).ok()?), range, AccessMode::Read));
         }
     }
     for (&resource, ranges) in writes {
         for &(from, to) in ranges {
             let size = to.checked_sub(from)?;
             let range = ResourceRange::buffer(u64::try_from(from).ok()?, u64::try_from(size).ok()?)?;
-            accesses.push(ResourceAccess::new(ResourceId::new(resource as u64), range, AccessMode::Write));
+            accesses.push(ResourceAccess::new(ResourceId::new(u64::try_from(resource).ok()?), range, AccessMode::Write));
         }
     }
     let mut graph = ExecutionGraph::default();
     graph.push(0, &accesses).ok()?;
     Some(graph)
+}
+
+fn overlaps_mirror_ranges(ranges: &[(usize, usize)], other: &[(usize, usize)]) -> bool {
+    other.iter().any(|&(from, to)| touches(ranges, from, to))
 }
 
 #[derive(Default)]
