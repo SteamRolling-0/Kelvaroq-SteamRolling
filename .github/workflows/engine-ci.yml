@@ -47,6 +47,10 @@ jobs:
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --lib --locked pressure_pass_tests
 
+      - name: Test direct-read mapping range safety
+        working-directory: engine
+        run: cargo test -p kelvaroq-gpu --lib --locked mapping_range_tests
+
       - name: Check translator host integration
         working-directory: engine
         run: cargo check -p kelvaroq-translator --features host --locked
