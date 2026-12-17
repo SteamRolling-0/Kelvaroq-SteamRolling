@@ -189,16 +189,17 @@ fn meet(a: &Touch, b: &Touch) -> Conflict {
     }
     s.held = a.held.iter().any(|k| b.names(*k)) || b.held.iter().any(|k| a.names(*k));
     if super::compute_queue::asynchronous() {
-        s.order |= s.held || buffer_conflict(a, b);
+        s.order |= s.held || copy_target_conflict(a, b);
     }
     s.structures = a.structures.meet(&b.structures);
     s
 }
 
-fn buffer_conflict(a: &Touch, b: &Touch) -> bool {
-    a.writes.iter().any(|key| b.names(*key))
-        || b.writes.iter().any(|key| a.names(*key))
-        || a.copied_into.iter().any(|k| b.copied_into.binary_search(k).is_ok())
+// Byte-range shadow hazards are already covered by each Touch's execution
+// graph. Keep only the alias hazard that has no guest-memory range metadata:
+// both submissions targeting the same host copy destination.
+fn copy_target_conflict(a: &Touch, b: &Touch) -> bool {
+    a.copied_into.iter().any(|key| b.copied_into.binary_search(key).is_ok())
 }
 
 fn untold(t: &Touch, newest: &Touch) -> u32 {
@@ -496,6 +497,33 @@ mod tests {
         let write = graph_for_ranges(&empty, &ranges(1, &[(0, 64)]), &empty).unwrap();
         let no_op = graph_for_ranges(&empty, &ranges(1, &[(64, 64)]), &empty).unwrap();
         assert!(!write.snapshots_conflict(&no_op));
+    }
+
+    #[test]
+    fn precise_range_graph_replaces_resource_wide_buffer_conflicts() {
+        let empty = FastMap::default();
+        let write_ranges = ranges(1, &[(0, 64)]);
+        let disjoint_read_ranges = ranges(1, &[(64, 128)]);
+        let overlapping_read_ranges = ranges(1, &[(32, 96)]);
+
+        let writer = graph_for_ranges(&empty, &write_ranges, &empty).unwrap();
+        let disjoint_reader =
+            graph_for_ranges(&disjoint_read_ranges, &empty, &empty).unwrap();
+        let overlapping_reader =
+            graph_for_ranges(&overlapping_read_ranges, &empty, &empty).unwrap();
+
+        assert!(!writer.snapshots_conflict(&disjoint_reader));
+        assert!(writer.snapshots_conflict(&overlapping_reader));
+    }
+
+    #[test]
+    fn shared_copy_destinations_remain_a_conservative_cross_queue_hazard() {
+        let a = Touch { copied_into: vec![0x1000], ..Touch::default() };
+        let same_destination = Touch { copied_into: vec![0x1000], ..Touch::default() };
+        let different_destination = Touch { copied_into: vec![0x2000], ..Touch::default() };
+
+        assert!(copy_target_conflict(&a, &same_destination));
+        assert!(!copy_target_conflict(&a, &different_destination));
     }
 
     #[test]
