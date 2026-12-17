@@ -9,6 +9,7 @@ use super::fence_state::{self, Reach};
 use super::flights::{Late, line};
 use super::lists::touched;
 use super::structure_access::StructureBytes;
+use crate::submission::execution_graph::{AccessMode, ExecutionGraph, ResourceAccess, ResourceId, ResourceRange};
 
 #[derive(Default)]
 pub(super) struct PreludeNotes {
@@ -30,6 +31,7 @@ pub(super) struct Touch {
     pub(super) held: FastSet<usize>,
     pub(super) card: FastSet<usize>,
     pub(super) copied_into: Vec<usize>,
+    range_graph: Option<ExecutionGraph>,
     structures: StructureBytes,
     from: u64,
 }
@@ -93,6 +95,7 @@ impl Touch {
         for ranges in t.reads.values_mut().chain(t.writes.values_mut()).chain(t.steps.values_mut()) {
             *ranges = crate::memory::shadow::joined(std::mem::take(ranges));
         }
+        t.range_graph = graph_for_ranges(&t.reads, &t.writes);
         t
     }
 
@@ -103,6 +106,34 @@ impl Touch {
             || self.steps.contains_key(&shadow)
             || self.card.contains(&shadow)
     }
+}
+
+
+/// Build the compact resource dependency snapshot once per submitted batch.
+/// Invalid ranges deliberately produce no graph so the caller can fall back to
+/// conservative queue serialization.
+fn graph_for_ranges(
+    reads: &FastMap<usize, Vec<(usize, usize)>>,
+    writes: &FastMap<usize, Vec<(usize, usize)>>,
+) -> Option<ExecutionGraph> {
+    let mut accesses = Vec::new();
+    for (&resource, ranges) in reads {
+        for &(from, to) in ranges {
+            let size = to.checked_sub(from)?;
+            let range = ResourceRange::buffer(u64::try_from(from).ok()?, u64::try_from(size).ok()?)?;
+            accesses.push(ResourceAccess::new(ResourceId::new(resource as u64), range, AccessMode::Read));
+        }
+    }
+    for (&resource, ranges) in writes {
+        for &(from, to) in ranges {
+            let size = to.checked_sub(from)?;
+            let range = ResourceRange::buffer(u64::try_from(from).ok()?, u64::try_from(size).ok()?)?;
+            accesses.push(ResourceAccess::new(ResourceId::new(resource as u64), range, AccessMode::Write));
+        }
+    }
+    let mut graph = ExecutionGraph::default();
+    graph.push(0, &accesses).ok()?;
+    Some(graph)
 }
 
 #[derive(Default)]
@@ -125,12 +156,13 @@ fn meet(a: &Touch, b: &Touch) -> Conflict {
             s.order = true;
         }
     }
+    s.ranges = match (&a.range_graph, &b.range_graph) {
+        (Some(left), Some(right)) => left.snapshots_conflict(right),
+        _ => true,
+    };
+    s.order |= s.ranges;
     for (x, y) in [(a, b), (b, a)] {
         for (k, w) in &x.writes {
-            if y.reads.get(k).is_some_and(|r| overlaps_mirror_ranges(r, w)) || y.writes.get(k).is_some_and(|r| overlaps_mirror_ranges(r, w)) {
-                s.order = true;
-                s.ranges = true;
-            }
             if y.steps.get(k).is_some_and(|r| overlaps_mirror_ranges(r, w)) || y.card.contains(k) {
                 s.order = true;
             }
@@ -228,10 +260,6 @@ impl Across {
             (self.shared, WHY_SHARED)
         }
     }
-}
-
-fn overlaps_mirror_ranges(ranges: &[(usize, usize)], other: &[(usize, usize)]) -> bool {
-    other.iter().any(|&(from, to)| touches(ranges, from, to))
 }
 
 impl Host {
