@@ -296,6 +296,46 @@ impl ExecutionGraph {
         &self.nodes
     }
 
+    /// Reports whether two single-submission snapshots contain an overlapping
+    /// read/write, write/read, or write/write interval for the same resource.
+    /// Read/read overlap is intentionally independent.
+    pub(crate) fn snapshots_conflict(&self, other: &Self) -> bool {
+        for (resource, left) in &self.resources {
+            let Some(right) = other.resources.get(resource) else { continue };
+            let (mut a, mut b) = (0, 0);
+            while a < left.segments.len() && b < right.segments.len() {
+                let x = &left.segments[a];
+                let y = &right.segments[b];
+                if x.kind < y.kind {
+                    a += 1;
+                    continue;
+                }
+                if y.kind < x.kind {
+                    b += 1;
+                    continue;
+                }
+                if x.start < y.end && y.start < x.end {
+                    let x_writes = x.writer.is_some();
+                    let y_writes = y.writer.is_some();
+                    let x_accesses = x_writes || !x.readers.is_empty();
+                    let y_accesses = y_writes || !y.readers.is_empty();
+                    if (x_writes && y_accesses) || (y_writes && x_accesses) {
+                        return true;
+                    }
+                }
+                if x.end <= y.end {
+                    a += 1;
+                } else {
+                    b += 1;
+                }
+            }
+        }
+        false
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.nodes.is_empty()
+    }
     pub(crate) fn is_empty(&self) -> bool {
         self.nodes.is_empty()
     }
@@ -459,6 +499,32 @@ mod tests {
             ],
         ).unwrap();
         assert_eq!(graph.segment_count(ResourceId::new(1)), 1);
+    }
+
+    #[test]
+    fn submission_snapshots_conflict_only_on_overlapping_writes() {
+        let mut writer = ExecutionGraph::default();
+        writer.push(1, &[buffer(1, 16, 32, AccessMode::Write)]).unwrap();
+
+        let mut read_overlap = ExecutionGraph::default();
+        read_overlap.push(1, &[buffer(1, 32, 16, AccessMode::Read)]).unwrap();
+        assert!(writer.snapshots_conflict(&read_overlap));
+
+        let mut write_overlap = ExecutionGraph::default();
+        write_overlap.push(1, &[buffer(1, 24, 8, AccessMode::Write)]).unwrap();
+        assert!(writer.snapshots_conflict(&write_overlap));
+
+        let mut read_only = ExecutionGraph::default();
+        read_only.push(1, &[buffer(1, 16, 32, AccessMode::Read)]).unwrap();
+        assert!(!read_only.snapshots_conflict(&read_overlap));
+
+        let mut disjoint = ExecutionGraph::default();
+        disjoint.push(1, &[buffer(1, 48, 16, AccessMode::Write)]).unwrap();
+        assert!(!writer.snapshots_conflict(&disjoint));
+
+        let mut other_resource = ExecutionGraph::default();
+        other_resource.push(1, &[buffer(2, 16, 32, AccessMode::Write)]).unwrap();
+        assert!(!writer.snapshots_conflict(&other_resource));
     }
 
     #[test]
