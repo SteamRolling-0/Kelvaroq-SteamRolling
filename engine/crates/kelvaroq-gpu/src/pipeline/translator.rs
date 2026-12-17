@@ -393,10 +393,12 @@ impl Translator {
 
     pub(crate) fn translate(self, container: &[u8]) -> Result<HostShader, ShaderError> {
         if let Some(resolve) = temporal::selected(container) {
+            let use_current = self.uses_current(container);
             if self == Translator::Next {
-                LAST_TRANSLATION_USED_CURRENT.set(false);
+                LAST_TRANSLATION_USED_CURRENT.set(use_current);
             }
-            return temporal::translate(self, container, resolve);
+            let compiler = if use_current { Translator::Current } else { self };
+            return temporal::translate(compiler, container, resolve);
         }
         if shadow_tiles::selected(self, container)
             && let Some(shader) = shadow_tiles::translate(container)
@@ -410,7 +412,8 @@ impl Translator {
         if self == Translator::Next {
             LAST_TRANSLATION_USED_CURRENT.set(use_current);
         }
-        terrain::translate(self, terrain::selected(container), || match self {
+        let compiler = if use_current { Translator::Current } else { self };
+        terrain::translate(compiler, terrain::selected(container), || match self {
             Translator::Current => current::emit::translate(container),
             Translator::Next if use_current => current::emit::translate(container),
             Translator::Next => next::emit::translate(container)
@@ -425,7 +428,8 @@ impl Translator {
         if self == Translator::Next {
             LAST_TRANSLATION_USED_CURRENT.set(use_current);
         }
-        terrain::translate(self, terrain::selected(container), || match self {
+        let compiler = if use_current { Translator::Current } else { self };
+        terrain::translate(compiler, terrain::selected(container), || match self {
             Translator::Current => current::emit::translate_quad_masked(container),
             Translator::Next if use_current => current::emit::translate_quad_masked(container),
             Translator::Next => next::emit::translate_quad_masked(container)
