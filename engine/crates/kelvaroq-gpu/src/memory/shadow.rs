@@ -2697,6 +2697,28 @@ mod direct_pass_order_tests {
     }
 
     #[test]
+    fn small_card_trim_batches_grow_without_shortening_idle_grace() {
+        use crate::memory::card_budget::trim::rules::Tier;
+
+        assert_eq!(Tier::Calm.pass_for(true), Tier::Calm.pass());
+        for tier in [Tier::Steady, Tier::Expected, Tier::Critical] {
+            let ordinary = tier.pass();
+            let small = tier.pass_for(true);
+            assert_eq!(small.idle_ms, ordinary.idle_ms);
+            assert_eq!(small.idle_frames, ordinary.idle_frames);
+            assert_eq!(small.most, ordinary.most * 2);
+            assert_eq!(small.most_bytes, ordinary.most_bytes * 2);
+        }
+
+        let ordinary = Tier::Over.pass();
+        let small = Tier::Over.pass_for(true);
+        assert_eq!(small.idle_ms, ordinary.idle_ms);
+        assert_eq!(small.idle_frames, ordinary.idle_frames);
+        assert_eq!(small.most, ordinary.most * 2);
+        assert_eq!(small.most_bytes, 512 << 20);
+    }
+
+    #[test]
     fn bounded_selection_matches_full_sort_for_cold_and_hot_candidates() {
         let cold: Vec<ColdCandidate> = (0..131)
             .map(|i| ((i as u64 * 17, i as usize % 7), (i % 11) as u64 * (1 << 20), (i * 3 % 97) as u64))

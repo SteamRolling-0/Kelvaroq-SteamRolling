@@ -84,6 +84,16 @@ impl Tier {
             },
         }
     }
+
+    pub(crate) fn pass_for(self, small_card: bool) -> Pass {
+        const SMALL_CARD_BYTES_MOST: u64 = 512 << 20;
+        let mut pass = self.pass();
+        if small_card && self != Tier::Calm {
+            pass.most = pass.most.saturating_mul(2);
+            pass.most_bytes = pass.most_bytes.saturating_mul(2).min(SMALL_CARD_BYTES_MOST);
+        }
+        pass
+    }
 }
 
 pub(crate) const GAP: u64 = 4;
@@ -196,7 +206,7 @@ pub(crate) fn choose(
     stretch: u64,
     goal: u64,
 ) -> Vec<Candidate> {
-    let pass = tier.pass();
+    let pass = tier.pass_for(crate::memory::ballast::small_card());
     let over = tier == Tier::Over;
     let stretch = if over {
         1
