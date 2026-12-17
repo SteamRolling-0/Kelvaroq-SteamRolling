@@ -335,6 +335,48 @@ mod pending_tests {
         assert!(!pending.closed(&open));
     }
 
+    fn legacy_uncovered_parts(start: usize, end: usize, blocked: &[(usize, usize)]) -> Vec<(usize, usize)> {
+        let mut parts = vec![(start, end)];
+        for &(a, e) in blocked {
+            let mut rest = Vec::with_capacity(parts.len() + 1);
+            for (from, to) in parts {
+                if e <= from || a >= to {
+                    rest.push((from, to));
+                    continue;
+                }
+                if from < a {
+                    rest.push((from, a));
+                }
+                if e < to {
+                    rest.push((e, to));
+                }
+            }
+            parts = rest;
+        }
+        parts
+    }
+
+    #[test]
+    fn uncovered_parts_matches_previous_subtraction_for_varied_ranges() {
+        for seed in 0..128usize {
+            let start = 100 + seed * 7;
+            let end = start + 128;
+            let blocked: Vec<_> = (0..12)
+                .map(|index| {
+                    let from = start.saturating_sub(24) + (seed * 17 + index * 29) % 180;
+                    let len = 1 + (seed * 11 + index * 7) % 48;
+                    (from, from + len)
+                })
+                .collect();
+
+            assert_eq!(
+                super::uncovered_parts(start, end, blocked.clone()),
+                legacy_uncovered_parts(start, end, &blocked),
+                "mismatch for generated interval set {seed}"
+            );
+        }
+    }
+
     #[test]
     fn uncovered_parts_handles_unsorted_overlapping_and_nested_snapshots() {
         let parts = super::uncovered_parts(
