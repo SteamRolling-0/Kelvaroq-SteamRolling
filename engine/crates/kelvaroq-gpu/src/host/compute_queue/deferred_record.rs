@@ -415,18 +415,19 @@ impl Chunk {
                 View(pipe, kind, p, v) => {
                     if replay.view(*pipe, *kind, *p, *v) {
                         match (pipe, kind) {
-                    (Pipe::Compute, Arg::Srv) => l.SetComputeRootShaderResourceView(*p, *v),
-                    (Pipe::Compute, Arg::Cbv) => l.SetComputeRootConstantBufferView(*p, *v),
-                    (Pipe::Compute, Arg::Uav) => l.SetComputeRootUnorderedAccessView(*p, *v),
-                    (Pipe::Compute, Arg::Table) => {
-                        l.SetComputeRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
-                    }
-                    (Pipe::Graphics, Arg::Srv) => l.SetGraphicsRootShaderResourceView(*p, *v),
-                    (Pipe::Graphics, Arg::Cbv) => l.SetGraphicsRootConstantBufferView(*p, *v),
-                    (Pipe::Graphics, Arg::Uav) => l.SetGraphicsRootUnorderedAccessView(*p, *v),
-                    (Pipe::Graphics, Arg::Table) => {
-                        l.SetGraphicsRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
-                    }
+                            (Pipe::Compute, Arg::Srv) => l.SetComputeRootShaderResourceView(*p, *v),
+                            (Pipe::Compute, Arg::Cbv) => l.SetComputeRootConstantBufferView(*p, *v),
+                            (Pipe::Compute, Arg::Uav) => l.SetComputeRootUnorderedAccessView(*p, *v),
+                            (Pipe::Compute, Arg::Table) => {
+                                l.SetComputeRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
+                            }
+                            (Pipe::Graphics, Arg::Srv) => l.SetGraphicsRootShaderResourceView(*p, *v),
+                            (Pipe::Graphics, Arg::Cbv) => l.SetGraphicsRootConstantBufferView(*p, *v),
+                            (Pipe::Graphics, Arg::Uav) => l.SetGraphicsRootUnorderedAccessView(*p, *v),
+                            (Pipe::Graphics, Arg::Table) => {
+                                l.SetGraphicsRootDescriptorTable(*p, D3D12_GPU_DESCRIPTOR_HANDLE { ptr: *v })
+                            }
+                        }
                     }
                 },
                 Constants(pipe, p, span, at) => {
