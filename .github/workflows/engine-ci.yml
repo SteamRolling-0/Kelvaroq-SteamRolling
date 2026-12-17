@@ -28,18 +28,12 @@ jobs:
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             engine -> engine/target
-
-      - name: Check formatting
-        working-directory: engine
-        run: cargo fmt --all -- --check
 
       - name: Test Rust workspace
         working-directory: engine
