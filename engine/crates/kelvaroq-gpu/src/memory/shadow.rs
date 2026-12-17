@@ -336,6 +336,34 @@ mod pending_tests {
     }
 
     #[test]
+    fn uncovered_parts_handles_unsorted_overlapping_and_nested_snapshots() {
+        let parts = super::uncovered_parts(
+            0,
+            100,
+            vec![(70, 90), (20, 50), (35, 80), (10, 15), (120, 140)],
+        );
+        assert_eq!(parts, vec![(0, 10), (15, 20), (90, 100)]);
+    }
+
+    #[test]
+    fn uncovered_parts_clips_to_the_shadow_and_handles_full_coverage() {
+        assert_eq!(
+            super::uncovered_parts(20, 80, vec![(0, 30), (70, 100)]),
+            vec![(30, 70)]
+        );
+        assert!(super::uncovered_parts(20, 80, vec![(0, 80), (30, 100)]).is_empty());
+        assert!(super::uncovered_parts(40, 40, vec![(0, 100)]).is_empty());
+    }
+
+    #[test]
+    fn uncovered_parts_preserves_gaps_between_adjacent_ranges() {
+        assert_eq!(
+            super::uncovered_parts(0, 64, vec![(8, 16), (24, 32), (40, 48)]),
+            vec![(0, 8), (16, 24), (32, 40), (48, 64)]
+        );
+    }
+
+    #[test]
     fn iteration_visits_every_pending_range_once() {
         let mut pending = Pending::default();
         let ranges = [(0x1000, 0x1100), (0x2000, 0x2200), (0x4000, 0x4400)];
@@ -347,6 +375,41 @@ mod pending_tests {
         let observed: Vec<_> = pending.iter().copied().collect();
         assert_eq!(observed, ranges);
     }
+}
+
+/// Return the portions of [start, end) not already covered by pending
+/// snapshot intervals. Sorting once avoids rebuilding the remaining-parts
+/// vector for every intersecting range.
+fn uncovered_parts(start: usize, end: usize, mut blocked: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
+    if start >= end {
+        return Vec::new();
+    }
+    blocked.retain(|&(from, to)| from < end && start < to);
+    for range in &mut blocked {
+        range.0 = range.0.max(start);
+        range.1 = range.1.min(end);
+    }
+    blocked.retain(|&(from, to)| from < to);
+    blocked.sort_unstable();
+
+    let mut parts = Vec::with_capacity(blocked.len().saturating_add(1));
+    let mut cursor = start;
+    for (from, to) in blocked {
+        if to <= cursor {
+            continue;
+        }
+        if from > cursor {
+            parts.push((cursor, from));
+        }
+        cursor = cursor.max(to);
+        if cursor >= end {
+            break;
+        }
+    }
+    if cursor < end {
+        parts.push((cursor, end));
+    }
+    parts
 }
 
 #[derive(Default)]
@@ -1712,27 +1775,15 @@ impl Shadow {
             pending.push(range);
             return;
         }
-        let mut parts = vec![self.inside(address, len)];
+        let (from, to) = self.inside(address, len);
+        let mut blocked = Vec::new();
         for &(a, e) in pending.iter() {
             if e <= address || a >= address + len || (a, e) == range || pending.closed(&(a, e)) {
                 continue;
             }
-            let (a, e) = self.inside(a, e - a);
-            let mut rest = Vec::with_capacity(parts.len() + 1);
-            for (from, to) in parts {
-                if e <= from || a >= to {
-                    rest.push((from, to));
-                    continue;
-                }
-                if from < a {
-                    rest.push((from, a));
-                }
-                if e < to {
-                    rest.push((e, to));
-                }
-            }
-            parts = rest;
+            blocked.push(self.inside(a, e - a));
         }
+        let parts = uncovered_parts(from, to, blocked);
         pending.push(range);
         let taken: usize = parts.iter().map(|&(from, to)| to.saturating_sub(from)).sum();
         BACK_CLASS[usize::from(!self.window)].fetch_add(taken as u64, Ordering::Relaxed);
