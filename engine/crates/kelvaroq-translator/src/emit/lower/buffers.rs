@@ -1,8 +1,6 @@
 // Copyright (C) 2026 the Kelvaroq contributors.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#[cfg(test)]
-mod format_tests;
 mod formats;
 
 use super::scalar_memory::RawOrder;

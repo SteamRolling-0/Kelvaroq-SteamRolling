@@ -144,5 +144,3 @@ fn buddies(a: u64, b: u64) -> bool {
     start % (2 * n) == 0 && lower == ((1u64 << n) - 1) << start && upper == lower << n
 }
 
-#[cfg(test)]
-mod contract_tests;

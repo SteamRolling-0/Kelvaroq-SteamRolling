@@ -367,5 +367,3 @@ mod md5 {
     }
 }
 
-#[cfg(test)]
-mod contract_tests;

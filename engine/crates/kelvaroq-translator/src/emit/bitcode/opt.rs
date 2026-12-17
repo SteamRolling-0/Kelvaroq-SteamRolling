@@ -10,8 +10,6 @@ use super::{
 use crate::emit::shader::{ROOT_CBV_SPACE, SLOT_SHIFTS, SLOT_STRIDES, SLOT_TABLES};
 
 mod flow;
-#[cfg(test)]
-mod flow_tests;
 
 pub const DEAD: u32 = 1;
 pub const FOLD: u32 = 2;

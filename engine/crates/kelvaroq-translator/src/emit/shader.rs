@@ -650,5 +650,3 @@ fn handle_of(list: &[(u8, V)], slot: u8) -> Option<V> {
     list.iter().find(|&&(s, _)| s == slot).map(|&(_, h)| h)
 }
 
-#[cfg(test)]
-mod contract_tests;

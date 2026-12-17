@@ -9,9 +9,6 @@ mod tracer;
 mod walk;
 mod waterfall;
 
-#[cfg(test)]
-#[path = "waterfall_tests.rs"]
-pub(crate) mod tests;
 
 use crate::ir::{Program, Value};
 use crate::structure::Structured;

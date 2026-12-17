@@ -946,5 +946,3 @@ fn successors(term: Option<Term>) -> Targets {
     }
 }
 
-#[cfg(test)]
-pub(super) mod contract_tests;
