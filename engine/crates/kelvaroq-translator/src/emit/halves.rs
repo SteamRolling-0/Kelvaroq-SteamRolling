@@ -5,16 +5,29 @@ use std::collections::{BTreeSet, HashSet};
 
 use super::{Fields, Inst, Lower, Operand, Reg, Role, RootType, Source};
 use crate::ir::Value;
+use crate::resource::{CODE, MEMORY};
 
 impl<'a> Lower<'a> {
     pub(super) fn table_place(&self, src: &Source) -> Option<(u8, u32)> {
         let Source::Loaded { load, first } = src else {
             return None;
         };
-        let a = self.scalar.get(load)?;
-        let rp = self.x.native.layout.get(a.param)?;
-        (rp.root == RootType::Table && a.dynamic.is_none())
-            .then(|| (rp.slot, a.offset / 4 + u32::from(*first)))
+        if self.x.res.waterfall.loads.contains(load) {
+            return None;
+        }
+        let address = self.scalar.get(load)?;
+        if address.dynamic.is_some()
+            || matches!(address.param, CODE | MEMORY)
+            || address.offset % 4 != 0
+        {
+            return None;
+        }
+        let root = self.x.native.layout.get(address.param)?;
+        if root.root != RootType::Table {
+            return None;
+        }
+        let dword = address.offset.checked_div(4)?.checked_add(u32::from(*first))?;
+        Some((root.slot, dword))
     }
 
     pub(super) fn read_only_as_halves(&self, value: Value) -> bool {
