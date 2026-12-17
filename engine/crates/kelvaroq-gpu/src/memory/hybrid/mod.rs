@@ -68,7 +68,7 @@ pub(crate) fn start() {
             let budget_event = if pressure { crate::host::host().and_then(|h| h.budget_event()) } else { None };
             let mut seconds = 0u64;
             loop {
-                next_second(budget_event, give);
+                next_second(budget_event, give, direct);
                 seconds += 1;
                 if direct {
                     crate::memory::shadow::direct_pass();
@@ -113,7 +113,24 @@ pub(crate) fn start() {
 
 const BUDGET_WAKE_LEAST: std::time::Duration = std::time::Duration::from_millis(250);
 
-fn next_second(event: Option<usize>, give: bool) {
+fn direct_pass_on_pressure(direct_reads: bool, pressure_changed: bool) -> bool {
+    direct_reads && pressure_changed
+}
+
+#[cfg(test)]
+mod pressure_pass_tests {
+    use super::direct_pass_on_pressure;
+
+    #[test]
+    fn direct_pass_runs_only_for_enabled_direct_reads_on_pressure() {
+        assert!(!direct_pass_on_pressure(false, false));
+        assert!(!direct_pass_on_pressure(false, true));
+        assert!(!direct_pass_on_pressure(true, false));
+        assert!(direct_pass_on_pressure(true, true));
+    }
+}
+
+fn next_second(event: Option<usize>, give: bool, direct: bool) {
     use std::time::{Duration, Instant};
     use windows::Win32::Foundation::{HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT};
     let end = Instant::now() + Duration::from_secs(1);
@@ -140,8 +157,12 @@ fn next_second(event: Option<usize>, give: bool) {
             return;
         }
         crate::memory::card_budget::trim::budget_moved();
-        if crate::memory::card_budget::pressure::budget_moved() && give {
+        let pressure_changed = crate::memory::card_budget::pressure::budget_moved();
+        if pressure_changed && give {
             give_back::second();
+        }
+        if direct_pass_on_pressure(direct, pressure_changed) {
+            crate::memory::shadow::direct_pass();
         }
         std::thread::sleep(BUDGET_WAKE_LEAST.min(end.saturating_duration_since(Instant::now())));
     }
