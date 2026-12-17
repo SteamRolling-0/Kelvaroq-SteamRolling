@@ -19,6 +19,7 @@ pub fn host_shader(shader: next::emit::HostShader) -> current::emit::HostShader 
         lds_meetings,
         constant_reads,
         slot_views,
+        direct_cbvs,
     } = shader;
     current::emit::HostShader {
         stage: hw_stage(stage),
@@ -38,7 +39,7 @@ pub fn host_shader(shader: next::emit::HostShader) -> current::emit::HostShader 
         lds_meetings,
         constant_reads,
         slot_views,
-        direct_cbvs: Vec::new(),
+        direct_cbvs,
     }
 }
 
