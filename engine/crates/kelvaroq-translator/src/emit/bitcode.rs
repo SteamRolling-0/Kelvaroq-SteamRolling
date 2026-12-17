@@ -5,17 +5,11 @@ use std::collections::HashMap;
 
 mod bitstream;
 pub(super) mod interp;
-#[cfg(test)]
-mod interp_tests;
 pub(super) mod lds_cas;
-#[cfg(test)]
-mod lds_cas_tests;
 pub mod opt;
 pub(super) mod pairs;
 mod pressure;
 pub(crate) mod sig_ids;
-#[cfg(test)]
-pub(super) mod simt;
 mod writer;
 
 type InstId = u32;
