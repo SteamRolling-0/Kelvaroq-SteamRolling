@@ -278,6 +278,9 @@ impl ReplayState {
 
     fn vertex_buffers(&mut self, start: u32, views: &[D3D12_VERTEX_BUFFER_VIEW]) -> bool {
         if views.is_empty() {
+            // A zero-view call may alter the command-list binding state. Drop
+            // cached slot knowledge so a later bind is never incorrectly elided.
+            self.vertex.clear();
             return true;
         }
         let same = views.iter().enumerate().all(|(i, view)| {
@@ -387,8 +390,18 @@ impl Chunk {
     }
 
     fn issue(&self, list: &ID3D12GraphicsCommandList7, replay: &mut ReplayState) {
+        #[cfg(not(feature = "disable-replay-state-cache"))]
         for command in &self.commands {
             self.issue_one(command, list, replay);
+        }
+
+        #[cfg(feature = "disable-replay-state-cache")]
+        {
+            let _ = replay;
+            for command in &self.commands {
+                // A fresh state means every captured setter is emitted.
+                self.issue_one(command, list, &mut ReplayState::default());
+            }
         }
     }
 
@@ -1554,6 +1567,10 @@ mod replay_cache_tests {
         assert!(state.vertex_buffers(1, &changed));
         assert!(!state.vertex_buffers(1, &changed));
         assert_eq!(state.vertex.get(&0), Some(&VertexKey(10, 20, 4)));
+
+        // Empty calls are forwarded and invalidate cached slot assumptions.
+        assert!(state.vertex_buffers(0, &[]));
+        assert!(state.vertex_buffers(0, &views));
     }
 
     #[test]
