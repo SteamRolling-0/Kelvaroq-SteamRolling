@@ -52,8 +52,11 @@ pub(super) enum Command {
     DepthBounds(f32, f32),
     Global(GlobalBarrier),
     Barriers(Box<Enhanced>),
+    LegacyBarriers(OwnedBarriers),
     Copy(ID3D12Resource, u64, ID3D12Resource, u64, u64),
+    CopyTexture(OwnedCopy),
     Transition(ID3D12Resource, D3D12_RESOURCE_STATES, D3D12_RESOURCE_STATES),
+    Marker(Vec<u16>),
     Call(Call),
 }
 
@@ -87,9 +90,9 @@ impl Command {
             | Command::StencilRef(_)
             | Command::DepthBounds(..) => 0,
             Command::Dispatch(..) | Command::Draw(..) | Command::DrawIndexed(..) | Command::Mesh(..) => work::DRAW,
-            Command::Copy(..) => work::COPY,
-            Command::Global(_) | Command::Barriers(_) | Command::Transition(..) => work::BARRIER,
-            Command::Call(_) => work::OTHER,
+            Command::Copy(..) | Command::CopyTexture(..) => work::COPY,
+            Command::Global(_) | Command::Barriers(_) | Command::LegacyBarriers(_) | Command::Transition(..) => work::BARRIER,
+            Command::Call(_) | Command::Marker(_) => work::OTHER,
         }
     }
 }
@@ -499,10 +502,13 @@ impl Chunk {
                 }
                 Global(barrier) => crate::submission::barriers::record_global(l, *barrier),
                 Barriers(b) => crate::submission::barriers::record_groups(l, &b.globals, &b.textures),
+                LegacyBarriers(barriers) => l.ResourceBarrier(&barriers.barriers),
                 Copy(dst, at, src, from, len) => l.CopyBufferRegion(dst, *at, src, *from, *len),
+                CopyTexture(copy) => copy.record(l),
                 Transition(resource, before, after) => {
                     l.ResourceBarrier(&[crate::host::transition(resource, *before, *after)])
                 }
+                Marker(text) => l.SetMarker(0, Some(text.as_ptr().cast()), 2 * text.len() as u32),
                 Call(call) => {
                     call(l);
                     replay.invalidate();
@@ -1284,7 +1290,7 @@ impl Recording<ID3D12GraphicsCommandList> {
         }));
         let captured = self.capture_wide(|_| {
             let owned = OwnedBarriers::new(barriers);
-            Command::Call(Box::new(move |l| unsafe { l.ResourceBarrier(&owned.barriers) }))
+            Command::LegacyBarriers(owned)
         });
         if !captured {
             unsafe { self.ResourceBarrier(barriers) };
@@ -1305,7 +1311,7 @@ impl Recording<ID3D12GraphicsCommandList> {
         self.guard_sensitive(unsafe { [(*dst).pResource.as_ref().map_or(std::ptr::null_mut(), Interface::as_raw)] });
         let captured = self.capture_wide(|_| {
             let copy = unsafe { OwnedCopy::new(dst, [x, y, z], src, area) };
-            Command::Call(Box::new(move |l| copy.record(l)))
+            Command::CopyTexture(copy)
         });
         if !captured {
             unsafe { self.CopyTextureRegion(dst, x, y, z, src, area) };
@@ -1365,10 +1371,7 @@ impl Recording<ID3D12GraphicsCommandList> {
             false,
             |_| {
                 let owned = text.clone();
-                Command::Call(Box::new(move |l| {
-                    let l: &ID3D12GraphicsCommandList = l;
-                    set(l, &owned)
-                }))
+                Command::Marker(owned)
             },
             |l| set(l, &text),
         );
@@ -1384,7 +1387,7 @@ impl Recording<ID3D12GraphicsCommandList> {
     }
 }
 
-struct OwnedBarriers {
+pub(super) struct OwnedBarriers {
     barriers: Vec<D3D12_RESOURCE_BARRIER>,
     _pins: Vec<ID3D12Resource>,
 }
@@ -1415,7 +1418,7 @@ impl OwnedBarriers {
     }
 }
 
-struct OwnedCopy {
+pub(super) struct OwnedCopy {
     dst: D3D12_TEXTURE_COPY_LOCATION,
     src: D3D12_TEXTURE_COPY_LOCATION,
     at: [u32; 3],
