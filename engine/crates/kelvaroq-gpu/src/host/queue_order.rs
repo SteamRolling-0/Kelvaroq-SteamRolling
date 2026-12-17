@@ -260,19 +260,18 @@ fn meet_with_async(a: &Touch, b: &Touch, async_compute: bool) -> Conflict {
     }
     s.held = a.held.iter().any(|k| b.names(*k)) || b.held.iter().any(|k| a.names(*k));
     if async_compute {
-        s.order |= s.held || async_write_conflict(a, b);
+        s.order |= s.held || buffer_conflict(a, b);
     }
     s.structures = a.structures.meet(&b.structures);
     s
 }
 
-// Byte-range conflicts are handled by the execution graph. Direct3D 12
-// still requires writes to the same resource to be serialized across queues,
-// even when their byte ranges are disjoint. Copy destinations have no guest
-// byte-range metadata here, so identical destinations remain a whole-object
-// hazard as well.
-fn async_write_conflict(a: &Touch, b: &Touch) -> bool {
-    a.writes.iter().any(|key| b.writes.contains(key))
+// Async queues retain the pre-ATLAS whole-resource write ordering until
+// resource-state and host access extents can be proven safe at subresource
+// granularity. Guest byte-range disjointness alone is not sufficient proof.
+fn buffer_conflict(a: &Touch, b: &Touch) -> bool {
+    a.writes.iter().any(|key| b.names(*key))
+        || b.writes.iter().any(|key| a.names(*key))
         || a.copied_into.iter().any(|key| b.copied_into.binary_search(key).is_ok())
 }
 
@@ -628,17 +627,17 @@ mod tests {
     }
 
     #[test]
-    fn async_queue_order_allows_disjoint_read_write_but_serializes_writes() {
+    fn async_queue_order_conservatively_serializes_resource_writes() {
         let empty = FastMap::default();
         let writer = touch_snapshot(&empty, &ranges(1, &[(0, 64)]));
         let disjoint_reader = touch_snapshot(&ranges(1, &[(64, 128)]), &empty);
         let overlapping_reader = touch_snapshot(&ranges(1, &[(32, 96)]), &empty);
         let disjoint_writer = touch_snapshot(&empty, &ranges(1, &[(64, 128)]));
 
-        assert!(!meet_with_async(&writer, &disjoint_reader, true).order);
+        // Preserve the pre-ATLAS whole-resource write hazard across async
+        // queues until GPU-based validation proves finer-grained overlap safe.
+        assert!(meet_with_async(&writer, &disjoint_reader, true).order);
         assert!(meet_with_async(&writer, &overlapping_reader, true).order);
-        // D3D12's cross-queue one-writer rule applies to the resource, not just
-        // the overlapping byte interval.
         assert!(meet_with_async(&writer, &disjoint_writer, true).order);
     }
 
@@ -648,8 +647,8 @@ mod tests {
         let same_destination = Touch { copied_into: vec![0x1000], ..Touch::default() };
         let different_destination = Touch { copied_into: vec![0x2000], ..Touch::default() };
 
-        assert!(async_write_conflict(&a, &same_destination));
-        assert!(!async_write_conflict(&a, &different_destination));
+        assert!(buffer_conflict(&a, &same_destination));
+        assert!(!buffer_conflict(&a, &different_destination));
     }
 
     #[test]
