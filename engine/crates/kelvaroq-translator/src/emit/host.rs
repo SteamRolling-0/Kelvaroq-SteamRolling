@@ -531,6 +531,7 @@ fn partner(vertex: bool, mut outputs: Vec<SigElement>) -> HostShader {
         lds_meetings: [0, 0],
         constant_reads: Vec::new(),
         slot_views: Vec::new(),
+        direct_cbvs: Vec::new(),
     }
 }
 
