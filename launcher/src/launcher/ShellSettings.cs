@@ -511,6 +511,7 @@ internal sealed partial class Shell {
         var info = Card(left,T("versionCard"),null);
         Row(info,T("aboutLauncher"),null,Value(Product.Version));
         Row(info,T("aboutEngine"),null,Value(EngineVersion));
+        Row(info,"Build identity",null,Value("SteamRolling's Experimental Continuation"));
         var links = Card(left,T("aboutCommunity"),null);
         var actions = Actions(links,4);
         Add(actions,IconBtn(T("fluxerCommunity"),delegate { Open(Brand.Fluxer); },"Button",Brand.FluxerMark));
