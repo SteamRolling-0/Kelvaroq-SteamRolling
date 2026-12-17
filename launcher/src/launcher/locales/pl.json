@@ -1231,6 +1231,7 @@
   "benchByCamera": "Test: enzo_frnt i zespół (MIT), zmiany na potrzeby Kelvaroq. Przelot kamery przez strefy ({0}) w południe i o 22:00.",
   "benchByRoute": "Test: enzo_frnt i zespół (MIT), zmiany na potrzeby Kelvaroq. Strefy: {0}, w południe i o 22:00.",
   "benchCredit": "Test: enzo_frnt i zespół (MIT), zmiany na potrzeby Kelvaroq.",
+  "steamRollingCredit": "SteamRolling — niezależna kontynuacja, rozwój i utrzymanie.",
   "benchPrepIncomplete": "Niepełne przygotowanie",
   "benchPrepFirst": "Najpierw kończy się przygotowanie: zostało {0}.",
   "benchPrepFirstPlain": "Najpierw kończy się przygotowanie.",

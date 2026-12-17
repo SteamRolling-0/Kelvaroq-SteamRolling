@@ -1231,6 +1231,7 @@
   "benchByCamera": "Benchmark: enzo_frnt and team (MIT), modified for Kelvaroq. {0} zones flown by the camera, at noon then 22:00.",
   "benchByRoute": "Benchmark: enzo_frnt and team (MIT), modified for Kelvaroq. {0} zones, at noon then 22:00.",
   "benchCredit": "Benchmark: enzo_frnt and team (MIT), modified for Kelvaroq.",
+  "steamRollingCredit": "SteamRolling — independent continuation, development and maintenance.",
   "benchPrepIncomplete": "Preparation incomplete",
   "benchPrepFirst": "The preparation finishes first: {0} left.",
   "benchPrepFirstPlain": "The preparation finishes first.",

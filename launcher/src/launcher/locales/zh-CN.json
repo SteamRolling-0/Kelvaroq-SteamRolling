@@ -1231,6 +1231,7 @@
   "benchByCamera": "基准测试由 enzo_frnt 团队制作（MIT），为 Kelvaroq 修改。正午和 22:00 镜头各飞越 {0} 个区域。",
   "benchByRoute": "基准测试由 enzo_frnt 团队制作（MIT），为 Kelvaroq 修改。正午和 22:00 各测 {0} 个区域。",
   "benchCredit": "基准测试由 enzo_frnt 团队制作（MIT），为 Kelvaroq 修改。",
+  "steamRollingCredit": "SteamRolling — 独立延续、开发与维护。",
   "benchPrepIncomplete": "准备未完成",
   "benchPrepFirst": "先完成准备：还需{0}。",
   "benchPrepFirstPlain": "先完成准备。",

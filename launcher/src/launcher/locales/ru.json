@@ -1231,6 +1231,7 @@
   "benchByCamera": "Бенчмарк: enzo_frnt и команда (MIT), изменён для Kelvaroq. Камера облетает зоны ({0}), в полдень, затем в 22:00.",
   "benchByRoute": "Бенчмарк: enzo_frnt и команда (MIT), изменён для Kelvaroq. Зон: {0}, в полдень, затем в 22:00.",
   "benchCredit": "Бенчмарк: enzo_frnt и команда (MIT), изменён для Kelvaroq.",
+  "steamRollingCredit": "SteamRolling — независимое продолжение, разработка и сопровождение.",
   "benchPrepIncomplete": "Подготовка не завершена",
   "benchPrepFirst": "Сначала завершается подготовка: осталось {0}.",
   "benchPrepFirstPlain": "Сначала завершается подготовка.",

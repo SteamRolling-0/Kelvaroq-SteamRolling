@@ -50,6 +50,8 @@ internal sealed partial class Shell {
             need(l.Code == code,code + ": loaded as " + l.Code);
             string notice = l.Strings.ContainsKey("trademarkNotice") ? l.Strings["trademarkNotice"] : "";
             need(notice.Contains("Kelvaroq") && notice.Contains("GPL-3.0") && notice.Contains("7(e)") && (code == "en" || notice != en),code + ": the notice " + notice);
+            string steamRolling = l.T("steamRollingCredit");
+            need(steamRolling.Contains("SteamRolling"),code + ": the SteamRolling credit " + steamRolling);
             string statement = l.T("licencesStatement");
             need(statement.Contains("NOTICE") && statement.Contains("THIRD_PARTY.md"),code + ": the licenses' line " + statement);
             foreach (var pair in l.Strings) need(FormerNameIn(pair.Value) == null,code + ": " + pair.Key + " names " + FormerNameIn(pair.Value));
@@ -94,6 +96,7 @@ internal sealed partial class Shell {
                 need(shell.lastPageFailure == null && about.Children.Count > 0,code + ": About built" + (shell.lastPageFailure == null ? "" : ": " + shell.lastPageFailure.Message));
                 var words = LogicalTexts(about).Where(t => t != null).ToList();
                 need(words.Contains(shell.T("trademarkNotice")),code + ": the trademark notice shown");
+                need(words.Contains(shell.T("steamRollingCredit")),code + ": the SteamRolling credit shown");
                 need(code != "en" || words.Contains(TrademarkNoticeEn),"en: the notice shown word for word");
                 foreach (string said in words) need(FormerNameIn(said) == null,code + ": About says " + said);
                 var buttons = LogicalAll<Button>(about).ToList();

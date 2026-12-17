@@ -518,6 +518,7 @@ internal sealed partial class Shell {
         Add(actions,Btn("kelvaroq.eu",delegate { Open(Brand.Site); },"Button",GlyphOf(0xE774)));
         HelpCard(left);
         var credits = Card(right,T("credits"),null);
+        var steamRollingCredit = Text(T("steamRollingCredit"),13.5,P("Text")); steamRollingCredit.Margin = new Thickness(0,4,0,4); steamRollingCredit.TextWrapping = TextWrapping.Wrap; credits.Children.Add(steamRollingCredit);
         var benchCredit = Text(T("benchCredit"),12.5,P("Muted")); benchCredit.Margin = new Thickness(0,4,0,2); benchCredit.TextWrapping = TextWrapping.Wrap; credits.Children.Add(benchCredit);
         var openSource = Card(right,T("openSourceLicences"),null);
         Row(openSource,T("licence"),null,Value("GPL-3.0-or-later"));
