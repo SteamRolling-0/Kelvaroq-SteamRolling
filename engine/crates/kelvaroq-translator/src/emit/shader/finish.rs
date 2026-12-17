@@ -234,15 +234,6 @@ impl Shader {
             cbvs.push(Some(m.md_node(fields)));
             bindings.push(cbv(ROOT_CBV_SPACE, u32::from(slot)));
         }
-        let mut direct_cbvs = self.direct_cbvs.clone();
-        direct_cbvs.sort_unstable_by_key(|(register, _)| *register);
-        for (register, _) in direct_cbvs {
-            let id = cbvs.len() as u32;
-            let mut fields = resource_fields(m, id, root, name, DIRECT_CBV_SPACE, register);
-            fields.extend([Some(int_md(m, resource::ROOT_CBV_BYTES)), None]);
-            cbvs.push(Some(m.md_node(fields)));
-            bindings.push(cbv(DIRECT_CBV_SPACE, register));
-        }
         let cbvs = (!cbvs.is_empty()).then(|| m.md_node(cbvs));
 
         let srvs = (!self.root_srvs.is_empty()).then(|| {
