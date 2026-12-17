@@ -438,7 +438,7 @@ impl Translator {
     pub(crate) fn quad_mask_ps(self, first: &[u8]) -> Result<HostShader, ShaderError> {
         match self {
             Translator::Current => current::emit::quad_mask_ps(first),
-            Translator::Next if self.requires_current_profile() => current::emit::quad_mask_ps(first),
+            Translator::Next if self.uses_current(first) => current::emit::quad_mask_ps(first),
             Translator::Next => next::emit::quad_mask_ps(first)
                 .map(convert::host_shader)
                 .map_err(convert::shader_error),
@@ -448,7 +448,11 @@ impl Translator {
     pub(crate) fn rect_list_gs(self, vs: &[u8], ps: Option<&[u8]>) -> Result<Vec<u8>, ShaderError> {
         match self {
             Translator::Current => current::emit::rect_list_gs(vs, ps),
-            Translator::Next if self.requires_current_profile() => current::emit::rect_list_gs(vs, ps),
+            Translator::Next
+                if self.uses_current(vs) || ps.is_some_and(|pixel| self.uses_current(pixel)) =>
+            {
+                current::emit::rect_list_gs(vs, ps)
+            }
             Translator::Next => next::emit::rect_list_gs(vs, ps).map_err(convert::shader_error),
         }
     }
@@ -513,6 +517,7 @@ impl Translator {
     pub(crate) fn live_quad_kills(self, container: &[u8]) -> usize {
         match self {
             Translator::Current => current::emit::live_quad_kills(container),
+            Translator::Next if self.uses_current(container) => current::emit::live_quad_kills(container),
             Translator::Next => next::emit::live_quad_kills(container),
         }
     }
@@ -521,6 +526,7 @@ impl Translator {
     pub(crate) fn lane_reads(self, container: &[u8]) -> [usize; 3] {
         match self {
             Translator::Current => current::emit::lane_reads(container),
+            Translator::Next if self.uses_current(container) => current::emit::lane_reads(container),
             Translator::Next => next::emit::lane_reads(container),
         }
     }
