@@ -1,0 +1,50 @@
+name: Engine CI
+
+on:
+  push:
+    branches:
+      - optimization-development
+  pull_request:
+    branches:
+      - optimization-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Windows engine checks
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            engine -> engine/target
+
+      - name: Check formatting
+        working-directory: engine
+        run: cargo fmt --all -- --check
+
+      - name: Test Rust workspace
+        working-directory: engine
+        run: cargo test --workspace
+
+      - name: Build release engine
+        working-directory: engine
+        run: cargo build --release -p kelvaroq-engine
