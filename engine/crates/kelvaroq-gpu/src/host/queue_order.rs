@@ -39,14 +39,9 @@ impl Touch {
     pub(super) fn of(runs: &[&HostList], card: Option<&CardPlan>, noted: &PreludeNotes, from: u64) -> Touch {
         use std::sync::Arc;
         let mut t = Touch { from, ..Touch::default() };
-        let (mut read_ranges, mut write_ranges, mut step_ranges) = (
-            FastMap::default(),
-            FastMap::default(),
-            FastMap::default(),
-        );
-        let add = |to: &mut FastMap<usize, Vec<(usize, usize)>>, shadow: usize, from: usize, end: usize| {
-            to.entry(shadow).or_default().push((from, end));
-        };
+        let mut accesses = Vec::new();
+        let mut valid_ranges = true;
+
         for list in runs {
             if list.may_hold(touched::NAMED) {
                 for (&key, n) in touched::lock(&list.named).iter() {
@@ -58,10 +53,26 @@ impl Touch {
                 for step in &deferred.copies {
                     match step {
                         Step::Refresh(shadow, address, len, _) | Step::Exact(shadow, address, len, _) => {
-                            add(&mut read_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len)
+                            let resource = Arc::as_ptr(shadow) as usize;
+                            t.reads.insert(resource);
+                            valid_ranges &= append_range(
+                                &mut accesses,
+                                resource,
+                                *address,
+                                *len,
+                                AccessMode::Read,
+                            );
                         }
                         Step::GpuWrite(shadow, address, len) => {
-                            add(&mut write_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len)
+                            let resource = Arc::as_ptr(shadow) as usize;
+                            t.writes.insert(resource);
+                            valid_ranges &= append_range(
+                                &mut accesses,
+                                resource,
+                                *address,
+                                *len,
+                                AccessMode::Write,
+                            );
                         }
                         _ => {}
                     }
@@ -71,15 +82,49 @@ impl Touch {
                 }
             }
             for (shadow, address, len) in list.card_declared.lock().unwrap_or_else(|e| e.into_inner()).iter() {
-                add(&mut write_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len);
+                let resource = Arc::as_ptr(shadow) as usize;
+                t.writes.insert(resource);
+                valid_ranges &= append_range(
+                    &mut accesses,
+                    resource,
+                    *address,
+                    *len,
+                    AccessMode::Write,
+                );
             }
-            for (shadow, address, len, from) in list.card_closed.lock().unwrap_or_else(|e| e.into_inner()).iter() {
-                add(&mut write_ranges, Arc::as_ptr(shadow) as usize, *address, *address + *len);
-                add(&mut step_ranges, Arc::as_ptr(from) as usize, *address, *address + *len);
+            for (shadow, address, len, source) in list.card_closed.lock().unwrap_or_else(|e| e.into_inner()).iter() {
+                let destination = Arc::as_ptr(shadow) as usize;
+                let source = Arc::as_ptr(source) as usize;
+                t.writes.insert(destination);
+                t.steps.insert(source);
+                valid_ranges &= append_range(
+                    &mut accesses,
+                    destination,
+                    *address,
+                    *len,
+                    AccessMode::Write,
+                );
+                valid_ranges &= append_range(
+                    &mut accesses,
+                    source,
+                    *address,
+                    *len,
+                    AccessMode::Read,
+                );
             }
             if list.may_hold(touched::CARD_READS) {
-                for &(shadow, from, end) in touched::lock(&list.card_reads).iter() {
-                    add(&mut step_ranges, shadow, from, end);
+                for &(shadow, start, end) in touched::lock(&list.card_reads).iter() {
+                    t.steps.insert(shadow);
+                    valid_ranges &= match end.checked_sub(start) {
+                        Some(len) => append_range(
+                            &mut accesses,
+                            shadow,
+                            start,
+                            len,
+                            AccessMode::Read,
+                        ),
+                        None => false,
+                    };
                 }
             }
             if list.may_hold(touched::COPIED_INTO) {
@@ -87,6 +132,7 @@ impl Touch {
                 t.copied_into.extend(into.iter().copied());
             }
         }
+
         t.copied_into.sort_unstable();
         t.copied_into.dedup();
         t.structures = StructureBytes::of(runs.iter().map(|list| list.structures()));
@@ -96,17 +142,7 @@ impl Touch {
         if let Some(plan) = card {
             t.card.extend(plan.ranges.iter().map(|r| Arc::as_ptr(&r.shadow) as usize));
         }
-        for ranges in read_ranges
-            .values_mut()
-            .chain(write_ranges.values_mut())
-            .chain(step_ranges.values_mut())
-        {
-            *ranges = crate::memory::shadow::joined(std::mem::take(ranges));
-        }
-        t.range_graph = graph_for_ranges(&read_ranges, &write_ranges, &step_ranges);
-        t.reads.extend(read_ranges.keys().copied());
-        t.writes.extend(write_ranges.keys().copied());
-        t.steps.extend(step_ranges.keys().copied());
+        t.range_graph = valid_ranges.then(|| graph_for_accesses(&accesses)).flatten();
         t
     }
 
@@ -120,10 +156,43 @@ impl Touch {
 }
 
 
-/// Build the compact resource dependency snapshot once per submitted batch.
-/// Invalid ranges deliberately produce no graph so the caller can fall back to
-/// conservative queue serialization.
+/// Append a checked guest-memory range to the submission's access stream.
+/// Zero-length accesses retain their resource identity in Touch's coarse sets,
+/// but do not create a dependency interval.
+fn append_range(
+    accesses: &mut Vec<ResourceAccess>,
+    resource: usize,
+    offset: usize,
+    size: usize,
+    mode: AccessMode,
+) -> bool {
+    if size == 0 {
+        return true;
+    }
+    let (Ok(resource), Ok(offset), Ok(size)) = (
+        u64::try_from(resource),
+        u64::try_from(offset),
+        u64::try_from(size),
+    ) else {
+        return false;
+    };
+    let Some(range) = ResourceRange::buffer(offset, size) else {
+        return false;
+    };
+    accesses.push(ResourceAccess::new(ResourceId::new(resource), range, mode));
+    true
+}
+
+fn graph_for_accesses(accesses: &[ResourceAccess]) -> Option<ExecutionGraph> {
+    let mut graph = ExecutionGraph::default();
+    graph.push(0, accesses).ok()?;
+    Some(graph)
+}
+
+/// Test helper mirroring the previous map-based snapshot construction.
+#[cfg(test)]
 fn graph_for_ranges(
+
     reads: &FastMap<usize, Vec<(usize, usize)>>,
     writes: &FastMap<usize, Vec<(usize, usize)>>,
     steps: &FastMap<usize, Vec<(usize, usize)>>,
