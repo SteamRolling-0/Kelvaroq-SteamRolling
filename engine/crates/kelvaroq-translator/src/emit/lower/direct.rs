@@ -34,7 +34,10 @@ impl Lower<'_> {
             return None;
         }
         let address = self.scalar.get(load)?;
-        if address.dynamic.is_some() || matches!(address.param, CODE | MEMORY) || address.offset % 4 != 0 {
+        if address.dynamic.is_some()
+            || matches!(address.param, CODE | MEMORY)
+            || address.offset % 4 != 0
+        {
             return None;
         }
         let root = self.x.native.layout.get(address.param)?;

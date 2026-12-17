@@ -39,6 +39,14 @@ jobs:
         working-directory: engine
         run: cargo check --workspace --locked
 
+      - name: Check translator host integration
+        working-directory: engine
+        run: cargo check -p kelvaroq-translator --features host --locked
+
+      - name: Check translator comparison integration
+        working-directory: engine
+        run: cargo check -p kelvaroq-translator-bridge --features compare --locked
+
       - name: Build release engine
         working-directory: engine
         run: cargo build --release -p kelvaroq-engine --locked
