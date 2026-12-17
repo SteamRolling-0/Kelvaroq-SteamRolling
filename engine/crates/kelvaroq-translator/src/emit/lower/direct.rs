@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
 
 use super::Lower;
 use crate::emit::shader::{DIRECT_CBVS, DIRECT_ROWS_MAX, USER_DIRECT_ROWS};
@@ -21,11 +20,7 @@ const CBV_BYTES: u32 = 65536;
 const READ_END: u32 = CBV_BYTES - 16 * DIRECT_ROWS_MAX;
 
 fn enabled() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| {
-        std::env::var_os("KELVAROQ_DIRECT_BINDINGS")
-            .is_none_or(|v| v.to_str().map(str::trim) != Some("0"))
-    })
+    crate::emit::direct_bindings()
 }
 
 impl Lower<'_> {
