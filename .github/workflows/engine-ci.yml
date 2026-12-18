@@ -44,6 +44,10 @@ jobs:
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --locked
 
+      - name: Run HLE settings and localization tests
+        working-directory: engine
+        run: cargo test -p kelvaroq-hle --locked
+
       - name: Verify replay cache diagnostic bypass
         working-directory: engine
         run: cargo check -p kelvaroq-gpu --features disable-replay-state-cache --locked

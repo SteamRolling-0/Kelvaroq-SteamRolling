@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn about_credits_include_steamrolling_in_every_language() {
         for lang in Lang::ALL {
-            let credit = text(lang, "menu.about.credits");
+            let credit = get(lang, "menu.about.credits").expect("localized About credits exist");
             assert!(credit.contains("SteamRolling"), "{}: {credit}", lang.code());
         }
     }
