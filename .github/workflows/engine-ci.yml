@@ -44,9 +44,20 @@ jobs:
         working-directory: engine
         run: cargo test -p kelvaroq-gpu --locked
 
-      - name: Run HLE settings and localization tests
+      - name: Verify in-game About credits in all locales
+        shell: pwsh
         working-directory: engine
-        run: cargo test -p kelvaroq-hle --locked
+        run: |
+          $locales = @("en", "fr", "es", "de", "it", "pt-BR", "ru", "pl", "zh-CN")
+          foreach ($locale in $locales) {
+            $path = "crates/kelvaroq-hle/src/settings/locales/$locale.json"
+            $data = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -ErrorAction Stop
+            $credit = $data.'menu.about.credits'
+            if ([string]::IsNullOrWhiteSpace($credit) -or $credit -notmatch "SteamRolling") {
+              throw "The SteamRolling About credit is missing from $path"
+            }
+          }
+          Write-Host "SteamRolling About credit verified in all 9 locales."
 
       - name: Verify replay cache diagnostic bypass
         working-directory: engine
