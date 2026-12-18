@@ -155,7 +155,7 @@
   "menu.quit.ask": "¿Salir?",
   "menu.quit.yes": "Sí",
   "menu.quit.no": "No",
-  "menu.about.credits": "Kelvaroq — © los colaboradores de Kelvaroq, GPL-3.0-or-later. Algunas partes derivan de otros proyectos de código abierto (ver NOTICE). No se permite el uso del nombre, el logotipo ni la identidad visual de Kelvaroq (GPL-3.0, sección 7(e)). Licencias de los componentes de terceros: carpeta licenses.",
+  "menu.about.credits": "Kelvaroq — © los colaboradores de Kelvaroq, GPL-3.0-or-later. Algunas partes derivan de otros proyectos de código abierto (ver NOTICE). No se permite el uso del nombre, el logotipo ni la identidad visual de Kelvaroq (GPL-3.0, sección 7(e)). Licencias de los componentes de terceros: carpeta licenses. SteamRolling — continuación independiente y desarrollo del proyecto.",
   "menu.about.profile": "Perfil de consola",
   "menu.about.gpu": "Tarjeta gráfica",
   "menu.about.system": "Sistema",

@@ -155,7 +155,7 @@
   "menu.quit.ask": "退出吗？",
   "menu.quit.yes": "是",
   "menu.quit.no": "否",
-  "menu.about.credits": "Kelvaroq — © Kelvaroq 贡献者，GPL-3.0-or-later。部分内容源自其他开源项目（见 NOTICE）。不得使用 Kelvaroq 的名称、标志或视觉识别（GPL-3.0 第 7(e) 节）。第三方组件许可文本见 licenses 文件夹。",
+  "menu.about.credits": "Kelvaroq — © Kelvaroq 贡献者，GPL-3.0-or-later。部分内容源自其他开源项目（见 NOTICE）。不得使用 Kelvaroq 的名称、标志或视觉识别（GPL-3.0 第 7(e) 节）。第三方组件许可文本见 licenses 文件夹。 SteamRolling — 本项目的独立延续与开发。",
   "menu.about.profile": "主机配置",
   "menu.about.gpu": "显卡",
   "menu.about.system": "系统",

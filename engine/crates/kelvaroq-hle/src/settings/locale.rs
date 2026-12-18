@@ -62,3 +62,16 @@ pub(crate) fn format(text: &str, args: &[&str]) -> String {
     out.push_str(rest);
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn about_credits_include_steamrolling_in_every_language() {
+        for lang in Lang::ALL {
+            let credit = text(lang, "menu.about.credits");
+            assert!(credit.contains("SteamRolling"), "{}: {credit}", lang.code());
+        }
+    }
+}
