@@ -21,6 +21,10 @@ jobs:
     name: Windows engine validation
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: sccache
+      CARGO_INCREMENTAL: "0"
 
     steps:
       - name: Check out repository
@@ -29,12 +33,18 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache validation Cargo artifacts
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+        with:
+          version: v0.21.0
+
+      - name: Cache validation Cargo registry
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             engine -> engine/target
           shared-key: engine-validation
+          cache-targets: false
 
       - name: Check Rust workspace
         working-directory: engine
@@ -75,6 +85,10 @@ jobs:
     name: Windows release build
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: sccache
+      CARGO_INCREMENTAL: "0"
 
     steps:
       - name: Check out repository
@@ -83,12 +97,18 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache release Cargo artifacts
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+        with:
+          version: v0.21.0
+
+      - name: Cache release Cargo registry
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             engine -> engine/target
           shared-key: engine-release
+          cache-targets: false
 
       - name: Build release engine
         working-directory: engine
