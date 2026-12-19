@@ -237,7 +237,9 @@ impl ReplayState {
         if same {
             return false;
         }
-        self.heaps = Some(heaps.to_vec());
+        let cached = self.heaps.get_or_insert_with(Vec::new);
+        cached.clear();
+        cached.extend_from_slice(heaps);
         // Only descriptor-table root arguments refer to the currently bound
         // heaps. Direct root descriptors and root constants survive a heap
         // change and remain valid cache entries.
@@ -318,9 +320,11 @@ impl ReplayState {
         if same {
             return false;
         }
-        self.viewports = Some(views.iter().map(|view| {
+        let cached = self.viewports.get_or_insert_with(Vec::new);
+        cached.clear();
+        cached.extend(views.iter().map(|view| {
             ViewportKey([view.TopLeftX.to_bits(), view.TopLeftY.to_bits(), view.Width.to_bits(), view.Height.to_bits(), view.MinDepth.to_bits(), view.MaxDepth.to_bits()])
-        }).collect());
+        }));
         true
     }
 
@@ -332,7 +336,9 @@ impl ReplayState {
         if same {
             return false;
         }
-        self.scissors = Some(rects.iter().map(|rect| [rect.left, rect.top, rect.right, rect.bottom]).collect());
+        let cached = self.scissors.get_or_insert_with(Vec::new);
+        cached.clear();
+        cached.extend(rects.iter().map(|rect| [rect.left, rect.top, rect.right, rect.bottom]));
         true
     }
 
@@ -1639,6 +1645,32 @@ mod replay_cache_tests {
         assert!(!state.scissors(&[rect]));
         let smaller = RECT { right: 1280, ..rect };
         assert!(state.scissors(&[smaller]));
+    }
+
+    #[test]
+    fn changed_replay_vectors_reuse_existing_allocations() {
+        let mut state = ReplayState::default();
+
+        assert!(state.heaps(&[None]));
+        let heap_ptr = state.heaps.as_ref().unwrap().as_ptr();
+        assert!(state.heaps(&[None, None]));
+        assert_eq!(state.heaps.as_ref().unwrap().as_ptr(), heap_ptr);
+
+        let a = D3D12_VIEWPORT {
+            TopLeftX: 0.0, TopLeftY: 0.0, Width: 1920.0, Height: 1080.0, MinDepth: 0.0, MaxDepth: 1.0,
+        };
+        let b = D3D12_VIEWPORT { Width: 1280.0, ..a };
+        assert!(state.viewports(&[a]));
+        let viewport_ptr = state.viewports.as_ref().unwrap().as_ptr();
+        assert!(state.viewports(&[b]));
+        assert_eq!(state.viewports.as_ref().unwrap().as_ptr(), viewport_ptr);
+
+        let x = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let y = RECT { right: 1280, ..x };
+        assert!(state.scissors(&[x]));
+        let scissor_ptr = state.scissors.as_ref().unwrap().as_ptr();
+        assert!(state.scissors(&[y]));
+        assert_eq!(state.scissors.as_ref().unwrap().as_ptr(), scissor_ptr);
     }
 
     #[test]
