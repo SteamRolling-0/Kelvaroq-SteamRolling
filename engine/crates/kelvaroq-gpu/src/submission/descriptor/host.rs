@@ -1642,49 +1642,71 @@ fn srv_element_bytes(desc: &D3D12_SHADER_RESOURCE_VIEW_DESC) -> u64 {
     }
 }
 
+// Keep the backing range and descriptor together for one lookup. A placed
+// buffer needs the end of this same read to decide whether to trim padding.
+struct BufferView<'a> {
+    base: u64,
+    width: u64,
+    words: &'a [u32; 10],
+    unordered: bool,
+    placed: bool,
+}
+
+impl<'a> BufferView<'a> {
+    fn of(view: &'a View) -> Option<Self> {
+        match view {
+            View::Shader(r, Some(words)) | View::Unordered(r, _, Some(words)) => {
+                let (data, width) = crate::textures::resource::buffer_bytes(*r as crate::device::object::This)?;
+                Some(Self {
+                    base: data as u64,
+                    width,
+                    words,
+                    unordered: matches!(view, View::Unordered(..)),
+                    placed: false,
+                })
+            }
+            View::Placed(unordered, resource, desc) if resource[0] == 1 => Some(Self {
+                base: u64::from(desc[10]) | u64::from(desc[11]) << 32,
+                width: u64::from(resource[4]) | u64::from(resource[5]) << 32,
+                words: desc.first_chunk()?,
+                unordered: *unordered,
+                placed: true,
+            }),
+            _ => None,
+        }
+    }
+
+    fn range(&self) -> Option<(u64, u64)> {
+        if self.unordered {
+            return uav_byte_range(self.base, self.words);
+        }
+        let desc = decode_srv(self.words);
+        let element = srv_element_bytes(&desc);
+        let buffer = unsafe { desc.Anonymous.Buffer };
+        Some((self.base + buffer.FirstElement * element, u64::from(buffer.NumElements) * element))
+    }
+
+    fn extent(&self, read_end: u64) -> (u64, u64) {
+        let width = if self.placed {
+            crate::memory::shadow::view_extent(self.base, self.width, read_end)
+        } else {
+            self.width
+        };
+        (self.base, width)
+    }
+}
+
 pub(crate) fn buffer_range(view: &View) -> Option<(u64, u64)> {
-    let (base, words): (u64, &[u32; 10]) = match view {
-        View::Shader(r, Some(desc)) => (
-            crate::textures::resource::buffer_bytes(*r as crate::device::object::This)?.0 as u64,
-            desc,
-        ),
-        View::Placed(false, resource, desc) if resource[0] == 1 => (
-            u64::from(desc[10]) | u64::from(desc[11]) << 32,
-            desc[..10].try_into().ok()?,
-        ),
-        View::Unordered(r, _, Some(desc)) => {
-            let base = crate::textures::resource::buffer_bytes(*r as crate::device::object::This)?.0 as u64;
-            return uav_byte_range(base, desc);
-        }
-        View::Placed(true, resource, desc) if resource[0] == 1 => {
-            let base = u64::from(desc[10]) | u64::from(desc[11]) << 32;
-            return uav_byte_range(base, desc[..10].try_into().ok()?);
-        }
-        _ => return None,
-    };
-    let desc = decode_srv(words);
-    let element = srv_element_bytes(&desc);
-    let buffer = unsafe { desc.Anonymous.Buffer };
-    Some((
-        base + buffer.FirstElement * element,
-        u64::from(buffer.NumElements) * element,
-    ))
+    BufferView::of(view)?.range()
 }
 
 pub(crate) fn buffer_extent(view: &View) -> Option<(u64, u64)> {
-    match view {
-        View::Shader(r, Some(_)) | View::Unordered(r, _, Some(_)) => {
-            let (data, len) = crate::textures::resource::buffer_bytes(*r as crate::device::object::This)?;
-            Some((data as u64, len))
-        }
-        View::Placed(_, resource, desc) if resource[0] == 1 => {
-            let base = u64::from(desc[10]) | u64::from(desc[11]) << 32;
-            let width = u64::from(resource[4]) | u64::from(resource[5]) << 32;
-            let read_end = buffer_range(view).map_or(base.saturating_add(width), |(at, len)| at.saturating_add(len));
-            Some((base, crate::memory::shadow::view_extent(base, width, read_end)))
-        }
-        _ => None,
+    let buffer = BufferView::of(view)?;
+    if !buffer.placed {
+        return Some((buffer.base, buffer.width));
     }
+    let (at, len) = buffer.range().unwrap_or((buffer.base, buffer.width));
+    Some(buffer.extent(at.saturating_add(len)))
 }
 
 #[track_caller]
@@ -1726,21 +1748,68 @@ struct BufferAsk {
 }
 
 fn buffer_ask(view: &View) -> Option<BufferAsk> {
-    let (address, len) = buffer_range(view)?;
+    let buffer = BufferView::of(view)?;
+    let (address, len) = buffer.range()?;
     if len == 0 {
         return None;
     }
-    let extent = buffer_extent(view);
     let end = address.saturating_add(len);
-    let watch = extent.map_or((address, end), |(base, width)| {
-        (base.min(address), base.saturating_add(width.max(1)).max(end))
-    });
-    let whole = extent.filter(|&(base, width)| address >= base && address - base < width.max(1));
+    let (base, width) = buffer.extent(end);
+    let watch = (base.min(address), base.saturating_add(width.max(1)).max(end));
+    let whole = (address >= base && address - base < width.max(1)).then_some((base, width));
     Some(BufferAsk {
         read: (address, len),
         whole,
         watch,
     })
+}
+
+#[cfg(test)]
+mod buffer_tests {
+    use super::*;
+
+    const BASE: u64 = 0x1_0000_1234;
+
+    fn placed(unordered: bool, first: u32, count: u32) -> View {
+        let mut resource = [0; 14];
+        resource[0] = 1;
+        resource[4] = 64;
+        let mut desc = [0; 16];
+        desc[1] = 1;
+        // D3D12_BUFFER_SRV starts at byte 16, D3D12_BUFFER_UAV at byte 8.
+        let index = if unordered { 2 } else { 4 };
+        desc[index] = first;
+        desc[index + 2] = count;
+        desc[index + 3] = 4;
+        desc[10] = BASE as u32;
+        desc[11] = (BASE >> 32) as u32;
+        View::Placed(unordered, resource, desc)
+    }
+
+    #[test]
+    fn placed_reads_keep_the_full_watch_range_and_use_byte_offsets() {
+        for unordered in [false, true] {
+            let ask = buffer_ask(&placed(unordered, 3, 2)).unwrap();
+            assert_eq!(ask.read, (BASE + 12, 8));
+            assert_eq!(ask.whole, Some((BASE, 64)));
+            assert_eq!(ask.watch, (BASE, BASE + 64));
+
+            let crossing = buffer_ask(&placed(unordered, 15, 2)).unwrap();
+            assert_eq!(crossing.whole, Some((BASE, 64)));
+            assert_eq!(crossing.watch, (BASE, BASE + 68));
+            let past = buffer_ask(&placed(unordered, 16, 1)).unwrap();
+            assert_eq!(past.whole, None);
+            assert_eq!(past.watch, (BASE, BASE + 68));
+            assert!(buffer_ask(&placed(unordered, 0, 0)).is_none());
+        }
+    }
+
+    #[test]
+    fn non_buffers_are_not_resolved_as_buffer_ranges() {
+        for view in [View::Constant(0, 0), View::Shader(0, None), View::Placed(false, [0; 14], [0; 16])] {
+            assert!(buffer_ask(&view).is_none());
+        }
+    }
 }
 
 fn uav_byte_range(base: u64, words: &[u32; 10]) -> Option<(u64, u64)> {

@@ -3573,21 +3573,35 @@ fn heap_buffer(map: &Buffers, key: (u64, usize)) -> Option<(u64, u64)> {
         .min_by_key(|&(start, end)| (start, std::cmp::Reverse(end)))
 }
 
-fn holding_span<C>(map: &BTreeMap<(u64, usize), Entry<C>>, address: u64, end: u64) -> Option<((u64, usize), u64, u64)> {
+#[cfg(test)]
+mod lookup_tests;
+
+struct Holding<'a, C> {
+    key: (u64, usize),
+    entry: &'a Entry<C>,
+    from: u64,
+}
+
+fn holding_span<C>(map: &BTreeMap<(u64, usize), Entry<C>>, address: u64, end: u64) -> Option<Holding<'_, C>> {
     let mut from = None;
     let mut passed = 0;
     for (k, e) in map.range(..=(address, usize::MAX)).rev().take(64) {
         let from = *from.get_or_insert(k.0);
         if e.end >= end {
-            let until = map
-                .range((std::ops::Bound::Excluded((address, usize::MAX)), std::ops::Bound::Unbounded))
-                .next()
-                .map_or(u64::MAX, |(k, _)| k.0);
-            return Some((*k, from.max(passed), until));
+            return Some(Holding { key: *k, entry: e, from: from.max(passed) });
         }
         passed = passed.max(e.end);
     }
     None
+}
+
+// Only cached answers need the upper bound. Keep the same read lock across
+// both searches so the answer and its validity interval describe one map.
+fn next_start<C>(map: &BTreeMap<(u64, usize), Entry<C>>, address: u64) -> u64 {
+    use std::ops::Bound::{Excluded, Unbounded};
+    map.range((Excluded((address, usize::MAX)), Unbounded))
+        .next()
+        .map_or(u64::MAX, |(k, _)| k.0)
 }
 
 pub(crate) fn view_extent(base: u64, width: u64, read_end: u64) -> u64 {
@@ -3595,16 +3609,18 @@ pub(crate) fn view_extent(base: u64, width: u64, read_end: u64) -> u64 {
         return width;
     }
     let Some(end) = base.checked_add(width) else { return width };
+    // Trimming a view is legal only when the read fits before the padding.
+    // A full-width read cannot benefit from either the cache or the map.
+    // Diagnostics still need the padding and overrun counters below.
+    #[cfg(not(feature = "diagnostics"))]
+    if read_end >= end {
+        return width;
+    }
     if kept(base, end, |_| ()).is_some() {
         return width;
     }
     let map = buffers();
-    if holding(&map, base, end).is_some() {
-        return width;
-    }
-    let Some((_, entry)) = map.range((base, 0)..=(base, usize::MAX)).max_by_key(|(_, e)| e.end) else {
-        return width;
-    };
+    let Some(entry) = padding_candidate(&map, base, end) else { return width };
     let len = entry.end - base;
     let padded = len.next_multiple_of(16) == width;
     let inside = read_end <= entry.end;
@@ -3616,6 +3632,24 @@ pub(crate) fn view_extent(base: u64, width: u64, read_end: u64) -> u64 {
         padded::seen(base, len, width, padded, inside, tail_held, chain);
     }
     if padded && inside { len } else { width }
+}
+
+fn padding_candidate<C>(
+    map: &BTreeMap<(u64, usize), Entry<C>>,
+    base: u64,
+    end: u64,
+) -> Option<&Entry<C>> {
+    // Only a buffer starting exactly at base can supply a shorter extent.
+    // Check that first, before walking up to 64 overlapping predecessors.
+    let (_, entry) = map.range((base, 0)..=(base, usize::MAX)).max_by_key(|(_, e)| e.end)?;
+    if entry.end >= end {
+        return None;
+    }
+    #[cfg(not(feature = "diagnostics"))]
+    if end - entry.end >= 16 {
+        return None;
+    }
+    holding(map, base, end).is_none().then_some(entry)
 }
 
 #[cfg(feature = "diagnostics")]
@@ -3803,22 +3837,21 @@ fn lookup(address: u64, len: u64, end: u64, path: &mut Request) -> Option<Arc<Sh
     'ask: loop {
         let (key, seen, plan, cause) = {
             let map = census::read(&BUFFERS, true);
-            let Some((key, from, until)) = holding_span(&map, address, end) else {
+            let Some(Holding { key, entry, from }) = holding_span(&map, address, end) else {
                 return missed(map, address, end, len, path);
             };
-            let entry = &map[&key];
             if let Some(shadow) = &entry.shadow {
                 #[cfg(feature = "diagnostics")]
                 if entry.object.is_none() && shadow.fed {
                     KEPT_ASKS[1].fetch_add(1, Ordering::Relaxed);
                 }
                 if answers::enabled() {
-                    answers::remember(address, key.0, from, until, entry, shadow);
+                    answers::remember(address, key.0, from, next_start(&map, address), entry, shadow);
                 } else if entry.object.is_none() && shadow.fed {
                     keep(Kept {
                         opened: OPENED.load(Ordering::Acquire),
                         from,
-                        until,
+                        until: next_start(&map, address),
                         end: entry.end,
                         copy: std::rc::Rc::new(shadow.clone()),
                     });

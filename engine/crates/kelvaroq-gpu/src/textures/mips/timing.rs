@@ -13,6 +13,13 @@ pub(super) struct Key {
     pub(super) change: u64,
 }
 
+impl Key {
+    // Key is ordered by handle, then change. Avoid handle + 1 at u64::MAX.
+    fn for_handle(handle: u64) -> std::ops::RangeInclusive<Self> {
+        Self { handle, change: 0 }..=Self { handle, change: u64::MAX }
+    }
+}
+
 #[derive(Clone, Debug)]
 struct Trace {
     key_handle: u64,
@@ -68,11 +75,11 @@ impl Registry {
         first: u32,
         at: u64,
     ) -> Option<Trace> {
-        if self.traces.contains_key(&key) {
+        let std::collections::btree_map::Entry::Vacant(slot) = self.traces.entry(key) else {
             return None;
-        }
+        };
         let trace = Trace::new(key, texinfo, content, first, at);
-        self.traces.insert(key, trace.clone());
+        slot.insert(trace.clone());
         Some(trace)
     }
 
@@ -106,18 +113,12 @@ impl Registry {
     }
 
     fn drawn(&mut self, handle: u64, shown_first: u32, frame: u64, at: u64) -> Option<Trace> {
-        let key = self
+        // This runs once per texture use under REGISTRY. The first eligible
+        // trace in reverse change order is the newest one for this mip.
+        let (_, trace) = self
             .traces
-            .iter()
-            .filter(|(key, trace)| {
-                key.handle == handle
-                    && trace.first == shown_first
-                    && trace.resident.is_some()
-                    && trace.drawn.is_none()
-            })
-            .max_by_key(|(key, _)| key.change)
-            .map(|(key, _)| *key)?;
-        let trace = self.traces.get_mut(&key)?;
+            .range_mut(Key::for_handle(handle))
+            .rfind(|(_, trace)| trace.first == shown_first && trace.resident.is_some() && trace.drawn.is_none())?;
         trace.drawn = Some(at);
         trace.draw_frame = Some(frame);
         Some(trace.clone())
@@ -143,9 +144,8 @@ impl Registry {
     fn release(&mut self, handle: u64) -> Vec<Trace> {
         let keys: Vec<Key> = self
             .traces
-            .keys()
-            .filter(|key| key.handle == handle)
-            .copied()
+            .range(Key::for_handle(handle))
+            .map(|(&key, _)| key)
             .collect();
         keys.into_iter()
             .filter_map(|key| self.traces.remove(&key))
@@ -383,5 +383,39 @@ pub(crate) fn released(handle: u64) {
     ACTIVE.fetch_sub(traces.len() as u64, Relaxed);
     for trace in traces {
         say("incomplete at release", &trace);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn newest_resident_undrawn_change_wins_for_this_handle_and_mip_only() {
+        let mut r = Registry::default();
+        for handle in [0, 1, u64::MAX] {
+            for change in [4, u64::MAX, 0, 9] {
+                let key = Key { handle, change };
+                r.request(key, 0, None, if change == 9 { 2 } else { 1 }, 10).unwrap();
+                if change != u64::MAX {
+                    r.resident(key, 11, 1, true).unwrap();
+                }
+                assert!(r.request(key, 0, None, 3, 12).is_none());
+            }
+        }
+        assert!(r.drawn(2, 1, 1, 13).is_none());
+        assert_eq!(r.drawn(1, 1, 2, 14).unwrap().key_change, 4);
+        assert_eq!(r.drawn(1, 1, 3, 15).unwrap().key_change, 0);
+        assert!(r.drawn(1, 1, 4, 16).is_none());
+        r.resident(Key { handle: 1, change: u64::MAX }, 17, 2, true).unwrap();
+        assert_eq!(r.drawn(1, 1, 4, 18).unwrap().key_change, u64::MAX);
+        assert_eq!(r.presented(2, 19)[0].key_change, 4);
+        let remaining = r.release(1);
+        assert_eq!(remaining.iter().map(|t| t.key_change).collect::<Vec<_>>(), [0, 9, u64::MAX]);
+        assert!(r.presented(4, 20).is_empty());
+        assert_eq!(r.release(0).len(), 4);
+        assert_eq!(r.drawn(u64::MAX, 2, 5, 21).unwrap().key_change, 9);
+        assert_eq!(r.release(u64::MAX).len(), 4);
+        assert!(r.traces.is_empty());
     }
 }

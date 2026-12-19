@@ -42,6 +42,21 @@ impl Planner {
 
     pub(crate) fn plan(&mut self, places: &[Place], out: &mut Vec<Piece>) {
         out.clear();
+        // Sequential uploads are already in the order the sweep would emit.
+        // Check the entire batch first: a late overlap can replace earlier bytes.
+        if ordered_disjoint(places) {
+            for (i, p) in places.iter().enumerate() {
+                let end = p.at.saturating_add(p.len);
+                if p.at < end {
+                    add(out, places, i as u32, p.at, end);
+                }
+            }
+            return;
+        }
+        self.sweep(places, out);
+    }
+
+    fn sweep(&mut self, places: &[Place], out: &mut Vec<Piece>) {
         self.ends.clear();
         for (i, p) in places.iter().enumerate() {
             if p.len == 0 {
@@ -84,6 +99,20 @@ impl Planner {
             self.live = Vec::new();
         }
     }
+}
+
+fn ordered_disjoint(places: &[Place]) -> bool {
+    let mut cursor = (0, 0);
+    for p in places {
+        if p.len == 0 {
+            continue;
+        }
+        if (p.to, p.at) < cursor {
+            return false;
+        }
+        cursor = (p.to, p.at.saturating_add(p.len));
+    }
+    true
 }
 
 impl Default for Planner {
@@ -158,4 +187,66 @@ pub(crate) fn runs(copies: &[(usize, u64, u64)]) -> Vec<Vec<usize>> {
         }
     }
     runs
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn place(to: usize, at: u64, offset: u64, len: u64) -> Place {
+        Place { to, at, from: 7, offset, len }
+    }
+
+    #[test]
+    fn ordered_uploads_coalesce_only_contiguous_sources_and_destinations() {
+        let batch = [
+            place(2, 1, 11, 5),
+            place(1, 0, 0, 0),
+            place(2, 6, 16, 2),
+            place(2, 8, 25, 4),
+            place(2, 14, 29, 2),
+            place(3, 0, 0, 2),
+        ];
+        assert!(ordered_disjoint(&batch));
+        let mut pieces = Vec::new();
+        let mut planner = Planner::new();
+        planner.plan(&batch, &mut pieces);
+        assert_eq!(pieces, [
+            Piece { copy: 0, skip: 0, len: 7 },
+            Piece { copy: 3, skip: 0, len: 4 },
+            Piece { copy: 4, skip: 0, len: 2 },
+            Piece { copy: 5, skip: 0, len: 2 },
+        ]);
+        assert!(planner.ends.is_empty());
+        planner.plan(&[], &mut pieces);
+        assert!(pieces.is_empty());
+    }
+
+    #[test]
+    fn mixed_batches_match_the_sweep_including_late_overwrites() {
+        let mut planner = Planner::new();
+        let mut reference = Planner::new();
+        let mut actual = Vec::new();
+        let mut expected = Vec::new();
+        let options = [
+            place(1, 0, 1, 3),
+            place(1, 3, 4, 2),
+            place(1, 2, 0, 1),
+            place(1, 1, 0, 0),
+            place(2, 0, 0, 4),
+            Place { from: 8, ..place(1, 5, 6, 1) },
+            place(2, u64::MAX - 2, 0, 3),
+        ];
+        for &a in &options {
+            for &b in &options {
+                for &c in &options {
+                    let batch = [a, b, c];
+                    expected.clear();
+                    reference.sweep(&batch, &mut expected);
+                    planner.plan(&batch, &mut actual);
+                    assert_eq!(actual, expected, "{batch:?}");
+                }
+            }
+        }
+    }
 }

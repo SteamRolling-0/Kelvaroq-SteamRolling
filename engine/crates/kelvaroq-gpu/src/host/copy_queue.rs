@@ -408,6 +408,9 @@ impl Host {
             return;
         }
         if copy_pieces() {
+            if let [only] = copies {
+                return self.copy_send_lent(number, &[only.lent()]);
+            }
             let lent: Vec<CopyLent<'_>> = copies.iter().map(CopyUp::lent).collect();
             self.copy_send_lent(number, &lent);
         } else {
@@ -556,15 +559,20 @@ impl Host {
         self.behind_writers(&self.copy_queue, &COPIES_BEHIND, into);
     }
 
-    fn behind_writers(&self, target: &ID3D12CommandQueue, behind: &Mutex<[u64; 2]>, into: impl Iterator<Item = usize>) {
-        let mut into: Vec<usize> = into.collect();
-        into.sort_unstable();
-        into.dedup();
+    fn behind_writers(&self, target: &ID3D12CommandQueue, behind: &Mutex<[u64; 2]>, mut into: impl Iterator<Item = usize>) {
+        // The scatter queue and single-resource uploads have just one target.
+        // Keep that target inline, even for a long list of copies into it.
+        let Some(first) = into.next() else { return };
+        let mut others: Vec<_> = into.filter(|&b| b != first).collect();
+        others.sort_unstable();
+        others.dedup();
         for queue in [crate::submission::queue::host_queues::GRAPHICS, crate::submission::queue::host_queues::COMPUTE] {
             let newest = self.flights(queue, 0, |flights, _| {
                 flights
                     .iter()
-                    .filter(|(_, touch)| touch.is_some_and(|t| t.copied_into.iter().any(|b| into.binary_search(b).is_ok())))
+                    .filter(|(_, touch)| {
+                        touch.is_some_and(|t| t.copied_into.iter().any(|b| *b == first || others.binary_search(b).is_ok()))
+                    })
                     .map(|&(fence, _)| fence)
                     .max()
             });

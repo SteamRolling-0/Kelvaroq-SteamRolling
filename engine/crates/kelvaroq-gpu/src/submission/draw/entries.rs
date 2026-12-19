@@ -382,14 +382,17 @@ impl State {
                         }
                     }
                     let texture = crate::submission::descriptor::host::is_texture_view(taken.view());
-                    if !n.is_some_and(|n| self.seen.ready(list, n, kind, texture).is_some())
+                    let mut ready = n.and_then(|n| self.seen.ready(list, n, kind, texture));
+                    if ready.is_none()
                         && let Some(steady) = after(taken.view(), Some(&taken))
                         && let Some(n) = n
                         && why == 0
                     {
                         self.seen.record_readiness(list, n, steady);
+                        // Only recording can turn a miss into a hit. Recheck the
+                        // access kind here: a read need not satisfy a UAV write.
+                        ready = self.seen.ready(list, n, kind, texture);
                     }
-                    let ready = n.and_then(|n| self.seen.ready(list, n, kind, texture));
                     count(staged_kind);
                     as_constants();
                     return Some(Entry::staged(index, ready, texture));
