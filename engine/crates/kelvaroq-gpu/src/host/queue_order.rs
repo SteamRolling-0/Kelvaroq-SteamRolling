@@ -423,7 +423,9 @@ impl Host {
             for &(fence, touch) in flights {
                 if fence > waited {
                     latest = Some(fence);
-                    named |= touch.is_none_or(&touches);
+                    if !named && touch.is_none_or(&touches) {
+                        named = true;
+                    }
                 }
             }
             Some((latest?, named))
