@@ -418,9 +418,15 @@ impl Host {
     pub(super) fn graphics_send(&self, kind: usize, touches: impl Fn(&Touch) -> bool) {
         self.sends_made.store(true, Ordering::Relaxed);
         let decided = self.flights(crate::submission::queue::host_queues::COMPUTE, 0, |flights, waited| {
-            let live: Vec<_> = flights.iter().filter(|f| f.0 > waited).collect();
-            let latest = live.last()?.0;
-            Some((latest, live.iter().any(|(_, t)| t.is_none_or(&touches))))
+            let mut latest = None;
+            let mut named = false;
+            for &(fence, touch) in flights {
+                if fence > waited {
+                    latest = Some(fence);
+                    named |= touch.is_none_or(&touches);
+                }
+            }
+            Some((latest?, named))
         });
         if let Some(Some((latest, named))) = decided {
             let why = if named { crate::submission::queue::host_queues::WHY_SEND } else { crate::submission::queue::host_queues::WHY_UNTOLD };
