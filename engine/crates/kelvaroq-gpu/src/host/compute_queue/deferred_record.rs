@@ -1651,23 +1651,23 @@ mod replay_cache_tests {
     fn changed_replay_vectors_reuse_existing_allocations() {
         let mut state = ReplayState::default();
 
-        assert!(state.heaps(&[None]));
-        let heap_ptr = state.heaps.as_ref().unwrap().as_ptr();
         assert!(state.heaps(&[None, None]));
+        let heap_ptr = state.heaps.as_ref().unwrap().as_ptr();
+        assert!(state.heaps(&[None]));
         assert_eq!(state.heaps.as_ref().unwrap().as_ptr(), heap_ptr);
 
         let a = D3D12_VIEWPORT {
             TopLeftX: 0.0, TopLeftY: 0.0, Width: 1920.0, Height: 1080.0, MinDepth: 0.0, MaxDepth: 1.0,
         };
         let b = D3D12_VIEWPORT { Width: 1280.0, ..a };
-        assert!(state.viewports(&[a]));
+        assert!(state.viewports(&[a, a]));
         let viewport_ptr = state.viewports.as_ref().unwrap().as_ptr();
         assert!(state.viewports(&[b]));
         assert_eq!(state.viewports.as_ref().unwrap().as_ptr(), viewport_ptr);
 
         let x = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
         let y = RECT { right: 1280, ..x };
-        assert!(state.scissors(&[x]));
+        assert!(state.scissors(&[x, x]));
         let scissor_ptr = state.scissors.as_ref().unwrap().as_ptr();
         assert!(state.scissors(&[y]));
         assert_eq!(state.scissors.as_ref().unwrap().as_ptr(), scissor_ptr);
