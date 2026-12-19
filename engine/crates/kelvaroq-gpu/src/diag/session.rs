@@ -120,6 +120,13 @@ fn line(d: &Path, event: &str, by: Option<&str>) {
         private >> 20,
         working >> 20
     );
+    text.push_str(&format!(
+        ",\"small_profile_armed\":{},\"small_profile_step\":{},\"manual_texture_drop_levels\":{},\"small_profile_card_time\":{}",
+        crate::memory::card_budget::small_profile::armed(),
+        crate::memory::card_budget::small_profile::step(),
+        crate::memory::card_budget::texture_drop(),
+        crate::memory::card_budget::small_profile::card_time_on()
+    ));
     if let Some([budget, used, ..]) = card {
         text.push_str(&format!(",\"vram_mb\":{},\"vram_budget_mb\":{}", used >> 20, budget >> 20));
     }
